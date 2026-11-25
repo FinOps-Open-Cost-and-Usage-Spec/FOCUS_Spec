@@ -20,6 +20,7 @@
 * [x] Untagged build: spec.md and spec.html byte-identical to 12770c1a (sha 5af46a95, 1172cc1e)
 * [x] Demo billedcost.md (with the demo glossary aliases) resolves identically to the demo; Billing Period pilot in scratch: 145 tags, build passes, rerun idempotent
 * [x] Tests: 48 in `specification/tools/semantic/tests`, run locally with pytest; CI for them is a future AI
+* [x] `conversion-rules.md`: each converter rule with its Editorial Guidelines basis and cases; `test_conversion_rules.py` runs the cases (70 tests) and fingerprints the cited guideline sections
 * [ ] User review of #2860 wording; commit and open the PR when asked
 * [ ] Before the first conversion merges (AI #2862): turn the tag steps on by default so CI runs them
 * [ ] Semantic review AIs (later): each kind needs a completeness check before its `semantic:` key can be removed; only `col` has one today (FOCUS004)

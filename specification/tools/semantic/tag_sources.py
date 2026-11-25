@@ -47,8 +47,11 @@ Left alone, and reported as NEEDS-REVIEW where relevant:
 
 With --check it changes nothing. For each file, it reruns the conversion for the
 kinds the file lists as "mechanical" and reports each line the converter would
-change (FOCUS021), so a reference added later in the old style is caught. The
-build runs it on every source file.
+change (FOCUS021), so a reference added later in the old style is caught.
+`make semantic=1` runs it on every source file.
+
+Each rule, its basis in the Editorial Guidelines, and the cases it must handle
+are in conversion-rules.md; tests/test_conversion_rules.py runs those cases.
 
 Usage:
     tag_sources.py --registry semantic-registry.json [--spec-dir DIR] [--kinds col,term,...] FILE...
@@ -425,6 +428,19 @@ def convert(registry, rel, original, kinds):
     return tagger, tagger.run(original)
 
 
+def convert_file(registry, rel, original, kinds):
+    """Convert one file as the command line does: tags, any inferred "dataset:", and the
+    "semantic:" status. Return (tagger, new text, inferred dataset or None)."""
+    front, _ = split_front_matter(original)
+    tagger, converted = convert(registry, rel, original, kinds)
+    dataset = None
+    if tagger.inferred and tagger.used_default and "dataset" not in front:
+        dataset = tagger.inferred
+    status, _ = conversion_status(front)
+    status.update({k: "mechanical" for k in kinds if status.get(k) != "reviewed"})
+    return tagger, set_front_matter(converted, dataset=dataset, semantic=status), dataset
+
+
 def check(registry, rel, original):
     """Report what rerunning the converter would change for the kinds a file lists as mechanical."""
     front, _ = split_front_matter(original)
@@ -470,15 +486,9 @@ def main():
         if args.check:
             problems += check(registry, rel, original)
             continue
-        front, _ = split_front_matter(original)
-        tagger, converted = convert(registry, rel, original, kinds)
-        dataset = None
-        if tagger.inferred and tagger.used_default and "dataset" not in front:
-            dataset = tagger.inferred
-            print(f"{rel}: dataset: {tagger.inferred} inferred")
-        status, _ = conversion_status(front)
-        status.update({k: "mechanical" for k in kinds if status.get(k) != "reviewed"})
-        converted = set_front_matter(converted, dataset=dataset, semantic=status)
+        tagger, converted, dataset = convert_file(registry, rel, original, kinds)
+        if dataset:
+            print(f"{rel}: dataset: {dataset} inferred")
         if converted != original:
             file.write_text(converted, encoding="utf-8")
         skipped = f", {tagger.table_rows_skipped} table row(s) left as is" if tagger.table_rows_skipped else ""
