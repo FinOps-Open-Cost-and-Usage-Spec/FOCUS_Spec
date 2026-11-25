@@ -421,14 +421,17 @@ def collect(src, diag):
         add(**entry)
 
     # Glossary terms: explicit <a name="glossary:key"><b>Term</b></a> anchors
-    front, text = split_front_matter(src.read(spec_dir / "glossary.md"))
+    original = src.read(spec_dir / "glossary.md")
+    front, text = split_front_matter(original)
+    # Report line numbers in the file itself, counting the front matter
+    offset = original.count("\n") - text.count("\n")
     for key in front:
         if key not in FRONT_MATTER_KEYS:
             diag.report("WARN", "REG011", "glossary.md", f'unknown front matter key "{key}"')
     glossary_aliases = front.get("aliases", {}) or {}
     pattern = re.compile(r'<a name="glossary:([^"]+)"><b>(.*?)</b></a>')
     keys = set()
-    for lineno, line in enumerate(text.splitlines(), 1):
+    for lineno, line in enumerate(text.splitlines(), 1 + offset):
         if "glossary:" not in line or not line.lstrip().startswith("<a "):
             continue
         match = pattern.search(line)

@@ -538,24 +538,24 @@ After: unchanged
 
 ## Guideline Sections
 
-Each section of the [Editorial Guidelines](../../../guidelines/contributors/editorial-guidelines.md) that a rule cites, the rules that cite it (separated by semicolons), and a fingerprint of its text. A section is a heading, or an item under it: a bold label in a list, or a row of the conventions table under Normative Requirements. When a test reports that a fingerprint changed, read the section, check the rules that cite it, update them and their cases where the section now says something different, and then update the fingerprint. `python3 tests/test_conversion_rules.py` prints the current table.
+Each guideline section a rule cites, the rules that cite it (separated by semicolons), and a fingerprint of its text. Every section cited here is in the [Editorial Guidelines](../../../guidelines/contributors/editorial-guidelines.md). A section is a heading, or an item under it: a bold label in a list, or a row of the conventions table under Normative Requirements. When a test reports that a fingerprint changed, read the section, check the rules that cite it, update them and their cases where the section now says something different, and then update the fingerprint. `python3 tests/test_conversion_rules.py` prints the current table.
 
-| Section | Cited by | Fingerprint |
-| :--- | :--- | :--- |
-| Comparison Terminology > State and Conditions | Values After a Column Reference | `83a7f50de452` |
-| Display Names > Display Names Formatting | Plain Display Names | `c2cc16ddc187` |
-| Entity References > Entity Display Name References | Plain Display Names | `680a51076100` |
-| Entity References > Entity ID Formatting | Plain Entity IDs | `06337462c8ed` |
-| Linking | Tables Outside Content Constraints | `e5051ff0bcf1` |
-| Linking > Linking on First Occurrence | Entity Links | `eff78a9d8dad` |
-| Normative Requirements > Column & Attribute IDs | Plain Entity IDs | `1b1001dadc90` |
-| Normative Requirements > Column & Attribute Names | Entity Links; Plain Display Names | `f7c107adbdbc` |
-| Normative Requirements > Column Values | Values After a Column Reference; Values of the File's Own Column | `04eff37d0b78` |
-| Normative Requirements > Glossary | Entity Links; Italic Glossary Terms | `f5425e8a09be` |
-| Semantic Tags > Conversion Status | Kinds and Status | `49b1ed4ba69d` |
-| Semantic Tags > Datasets | File Dataset | `025124bde56d` |
-| Semantic Tags > Formatting | Headings, Code, and Raw HTML | `b1df3eec4317` |
-| Semantic Tags > Front Matter | Front Matter | `6483eb89eabc` |
+| Guideline | Section | Cited by | Fingerprint |
+| :--- | :--- | :--- | :--- |
+| `editorial-guidelines.md` | Comparison Terminology > State and Conditions | Values After a Column Reference | `83a7f50de452` |
+| `editorial-guidelines.md` | Display Names > Display Names Formatting | Plain Display Names | `c2cc16ddc187` |
+| `editorial-guidelines.md` | Entity References > Entity Display Name References | Plain Display Names | `680a51076100` |
+| `editorial-guidelines.md` | Entity References > Entity ID Formatting | Plain Entity IDs | `06337462c8ed` |
+| `editorial-guidelines.md` | Linking | Tables Outside Content Constraints | `e5051ff0bcf1` |
+| `editorial-guidelines.md` | Linking > Linking on First Occurrence | Entity Links | `eff78a9d8dad` |
+| `editorial-guidelines.md` | Normative Requirements > Column & Attribute IDs | Plain Entity IDs | `1b1001dadc90` |
+| `editorial-guidelines.md` | Normative Requirements > Column & Attribute Names | Entity Links; Plain Display Names | `f7c107adbdbc` |
+| `editorial-guidelines.md` | Normative Requirements > Column Values | Values After a Column Reference; Values of the File's Own Column | `04eff37d0b78` |
+| `editorial-guidelines.md` | Normative Requirements > Glossary | Entity Links; Italic Glossary Terms | `f5425e8a09be` |
+| `editorial-guidelines.md` | Semantic Tags > Conversion Status | Kinds and Status | `49b1ed4ba69d` |
+| `editorial-guidelines.md` | Semantic Tags > Datasets | File Dataset | `025124bde56d` |
+| `editorial-guidelines.md` | Semantic Tags > Formatting | Headings, Code, and Raw HTML | `b1df3eec4317` |
+| `editorial-guidelines.md` | Semantic Tags > Front Matter | Front Matter | `6483eb89eabc` |
 
 ## Where the Rules and the Guidelines Differ
 

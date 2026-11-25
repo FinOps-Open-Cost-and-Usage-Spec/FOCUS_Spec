@@ -16,7 +16,7 @@ Semantic tags apply to FOCUS 1.6 and later. Text without tags passes through the
 | `compare_rendered.sh` | Builds the published `spec.md` for a base commit and for the working tree, and lists every changed line. | By hand |
 | `classify_rendered.py` | Sorts each difference between two `spec.md` files into whitespace, link added, link removed, link retargeted, italics, or text changed. Called by `compare_rendered.sh`. | By hand |
 
-Each script's docstring describes its options in full. The rules `tag_sources.py` converts by, each with its basis in the Editorial Guidelines and the cases it must handle, are in [Conversion Rules](conversion-rules.md).
+Each script's docstring describes its options in full. How `build_registry.py` finds each kind of entity, and the guideline sections that justify it, are in [Registry Rules](registry-rules.md). The rules `tag_sources.py` converts by, each with its basis in the Editorial Guidelines and the cases it must handle, are in [Conversion Rules](conversion-rules.md).
 
 ## How the Build Uses Them
 
@@ -70,7 +70,7 @@ Everything the scripts write under `tools/semantic/build/` is ignored by git.
 
 ## Tests
 
-The tests run locally with pytest. Running them in CI is proposed in #2867. `test_conversion_rules.py` runs every case in [Conversion Rules](conversion-rules.md) through the converter, and fails when a cited Editorial Guidelines section has changed since the rules were checked against it.
+The tests run locally with pytest. Running them in CI is proposed in #2867. `test_registry_rules.py` and `test_conversion_rules.py` run every case in [Registry Rules](registry-rules.md) and [Conversion Rules](conversion-rules.md), and fail when a guideline section either document cites has changed since the rules were checked against it.
 
 ```bash
 python3 -m pytest specification/tools/semantic/tests
