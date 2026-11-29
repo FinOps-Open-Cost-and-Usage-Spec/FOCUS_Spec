@@ -166,7 +166,28 @@ Authors MUST refer to the [Normative Requirements Guidelines](normative-requirem
 
 ### Semantic Tags
 
-A semantic tag is a Markdown link whose target names the kind of entity a reference means, instead of a location. The build resolves each tag into the links and formatting described in Linking, so the author writes the tag on every mention and does not decide which mention links. Semantic tags apply from FOCUS 1.6. A reference written in the existing conventions (a hand-written link, italics, or plain text) remains valid, and both may appear in the same file. Tags are resolved only when the specification is built with `make semantic=1`. Without it, a tag is published as written.
+A semantic tag is a Markdown link that names the kind of entity a reference means, instead of a location. The build resolves each tag into the links and formatting described in Linking, so the author writes the tag on every mention and does not decide which mention links. Semantic tags apply from FOCUS 1.6. A reference written in the existing conventions (a hand-written link, italics, or plain text) remains valid, and both may appear in the same file. Tags are resolved only when the specification is built with `make semantic=1`. Without it, a tag is published as written.
+
+A semantic tag has two parts, the Tag Text and the Tag Target:
+
+```text
+[<Tag Text>](<Tag Target>)
+```
+
+The Tag Text is the link text, which is what readers see. The Tag Target names the entity, in one of three forms:
+
+```text
+#<Kind>
+#<Kind>:<Explicit ID>
+#<Kind>:<Qualifier>.<Explicit ID>
+```
+
+| Part | Meaning | Example |
+| :--- | :--- | :--- |
+| `#` | Begins every Tag Target. | `#col` |
+| `<Kind>` | The kind of entity, from the table below. | `col` |
+| `<Explicit ID>` | The entity's ID, written when the Tag Text alone does not identify it. For `val`, the Column ID of the column the value belongs to, which is always written. For `term`, the glossary key. | `ResourceType` in `#col:ResourceType` |
+| `<Qualifier>` | The scope the Explicit ID is in. For `col` and `val`, a Dataset ID. For `meta`, the Metadata ID of a collection, or nothing for the top level. | `InvoiceDetail` in `#col:InvoiceDetail.BilledCost`, `Recency` in `#meta:Recency.DatasetInstanceId` |
 
 | Kind | Entity | Example |
 | :--- | :--- | :--- |
@@ -180,9 +201,9 @@ A semantic tag is a Markdown link whose target names the kind of entity a refere
 | `meta` | Metadata field or collection | `[FocusVersion](#meta)`, `[DatasetInstanceId](#meta:Recency.DatasetInstanceId)` |
 | `term` | Glossary term | `[charges](#term)`, `[covered](#term:covered-charge)` |
 
-* **Tag Text:** The link text is what readers see. When it is the entity's ID or Display Name (or a glossary term or its plural), the kind alone identifies the entity. Other text names the entity after a colon (e.g., `[resource type](#col:ResourceType)`).
-* **Datasets:** A column tag in a file under `datasets/<dataset>/` resolves in that dataset. Other files qualify a column that several datasets define (e.g., `#col:CostAndUsage.BilledCost`), or set a default for the file in front matter (`dataset: CostAndUsage`).
-* **Formatting:** Tag text is written without emphasis, and tags are not used in headings. The build applies italics to glossary terms.
+* **Tag Text:** When the Tag Text is the entity's ID or Display Name (or a glossary term or its plural), the Kind alone identifies the entity. Other Tag Text needs an Explicit ID (e.g., `[resource type](#col:ResourceType)`).
+* **Datasets:** A column tag in a file under `datasets/<dataset>/` resolves in that dataset. Other files give a Qualifier for a column that several datasets define (e.g., `#col:CostAndUsage.BilledCost`), or set a default for the file in front matter (`dataset: CostAndUsage`).
+* **Formatting:** Tag Text is written without emphasis, and tags are not used in headings. The build applies italics to glossary terms.
 * **Conversion Status:** A file records, in front matter, the tag kinds it has been converted for. The key is temporary and is removed when the whole specification is converted. `mechanical` means the conversion tool converted the kind, and the build fails when rerunning the tool would change the file. `reviewed` means a person has also decided every reference the tool left, and the build fails on an untagged reference of that kind.
 
 ```yaml

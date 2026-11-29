@@ -553,8 +553,8 @@ Each guideline section a rule cites, the rules that cite it (separated by semico
 | `editorial-guidelines.md` | Normative Requirements > Column Values | Values After a Column Reference; Values of the File's Own Column | `04eff37d0b78` |
 | `editorial-guidelines.md` | Normative Requirements > Glossary | Entity Links; Italic Glossary Terms | `f5425e8a09be` |
 | `editorial-guidelines.md` | Semantic Tags > Conversion Status | Kinds and Status | `49b1ed4ba69d` |
-| `editorial-guidelines.md` | Semantic Tags > Datasets | File Dataset | `025124bde56d` |
-| `editorial-guidelines.md` | Semantic Tags > Formatting | Headings, Code, and Raw HTML | `b1df3eec4317` |
+| `editorial-guidelines.md` | Semantic Tags > Datasets | File Dataset | `d885a3bfa915` |
+| `editorial-guidelines.md` | Semantic Tags > Formatting | Headings, Code, and Raw HTML | `ff8d53b384bc` |
 | `editorial-guidelines.md` | Semantic Tags > Front Matter | Front Matter | `6483eb89eabc` |
 
 ## Where the Rules and the Guidelines Differ
