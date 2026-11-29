@@ -72,7 +72,7 @@ def resolve(body, path="supported_features/sample.md", front=TRACKED):
 
 def run(body, path="supported_features/sample.md", front=TRACKED):
     """Resolve body as the content of one source file; return the codes reported."""
-    return re.findall(r"(?:WARN|ERROR) (FOCUS\d+)", resolve(body, path, front)[1])
+    return re.findall(r"(?:INFO|WARN|ERROR) (FOCUS\d+)", resolve(body, path, front)[1])
 
 
 IN_CU = f"{CU}/columns/billedcost.md"

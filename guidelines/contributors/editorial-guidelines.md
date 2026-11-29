@@ -227,7 +227,6 @@ The Tag Text is the link text, which is what readers see. The Tag Target names t
 * **Values:** A value tag (`val`) MUST adhere to the following requirements:
   * The Tag Text MUST be enclosed in double quotes (e.g., `["Usage"](#val:ChargeCategory)`).
   * The Tag Text MUST be one of the allowed values of the column the Explicit ID identifies.
-  * A value tag outside its column's own file SHOULD be on a line that names the column.
 
 * **Formatting:** Semantic tags MUST adhere to the following requirements:
   * The Tag Text MUST NOT contain emphasis.

@@ -120,7 +120,7 @@ Reported by `resolve_semantic.py`, except FOCUS021, which `tag_sources.py --chec
 | FOCUS012 | Warning | The tag text and the entity's ID or Display Name differ only in case |
 | FOCUS013 | Warning | A glossary term is written in a case the glossary conventions do not allow |
 | FOCUS014 | Error | A value tag's text is not in double quotes |
-| FOCUS015 | Warning | A value tag sits on a line that does not name its column |
+| FOCUS015 | Info | A value tag sits on a line that does not name its column; a reviewer checks that the tag names the right column |
 | FOCUS016 | Error | Emphasis inside a tag; the build sets the style |
 | FOCUS017 | Error | A tag in a heading |
 | FOCUS018 | Error | An explicit ID or dataset qualifier that changes nothing |

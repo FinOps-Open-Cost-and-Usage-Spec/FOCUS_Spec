@@ -200,6 +200,7 @@ class SemanticResolver:
         self.column_id = re.compile(r"(?<![\w.\[/#-])(" + "|".join(ids) + r")(?![\w\]])") if ids else None
         self.errors = 0
         self.warnings = 0
+        self.infos = 0
         self.resolved = 0
 
     @property
@@ -209,8 +210,10 @@ class SemanticResolver:
     def report(self, level, code, message):
         if level == "ERROR":
             self.errors += 1
-        else:
+        elif level == "WARN":
             self.warnings += 1
+        else:
+            self.infos += 1
         print(f"{self.frame.path}:{self.frame.line}: {level} {code} {message}", file=sys.stderr)
 
     def is_home(self, entity):
@@ -284,7 +287,8 @@ class SemanticResolver:
         # The value tag's own target names the column, so leave value targets out
         text = re.sub(r"\]\(#val:[^)]*\)", "]", self.line_text)
         if column not in text and display.lower() not in text.lower():
-            self.report("WARN", "FOCUS015", f'value "{entity["value"]}" of {column}, '
+            # Information only: prose often names the column in an earlier sentence or a table header
+            self.report("INFO", "FOCUS015", f'value "{entity["value"]}" of {column}, '
                                             f'but the line does not name {column}')
 
     def check_case(self, kind, ident, plain, entity, scope, before):
@@ -437,7 +441,7 @@ def main():
     lines = args.input.read_text(encoding="utf-8").splitlines(keepends=True)
     args.output.write_text("".join(resolver.run(lines)), encoding="utf-8")
     print(f"Semantic references: {resolver.resolved} resolved, {resolver.errors} error(s), "
-          f"{resolver.warnings} warning(s)", file=sys.stderr)
+          f"{resolver.warnings} warning(s), {resolver.infos} info", file=sys.stderr)
     if resolver.errors and resolver.strict:
         sys.exit(1)
 
