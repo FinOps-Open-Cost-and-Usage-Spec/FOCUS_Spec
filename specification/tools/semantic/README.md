@@ -127,5 +127,6 @@ Reported by `resolve_semantic.py`, except FOCUS021, which `tag_sources.py --chec
 | FOCUS019 | Error | A requirement mixes ColumnIds and Display Names |
 | FOCUS020 | Error | `semantic:` front matter names an unknown kind or status |
 | FOCUS021 | Error | A file lists a kind as `mechanical`, but rerunning the converter would change a line (`tag_sources.py --check`) |
+| FOCUS022 | Error | A tag in a file whose front matter has no `semantic:` key; during the migration, only files that record their conversion status hold tags (reported once per file) |
 
 Codes not listed here were retired during the prototype and are not reused.

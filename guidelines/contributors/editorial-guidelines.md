@@ -164,9 +164,13 @@ Authors MUST refer to the [Normative Requirements Guidelines](normative-requirem
 
 * In the **Glossary** file, entity references MUST be linked only on their first occurrence within each glossary entry, rather than once per source markdown file.
 
+* A [semantic tag](#semantic-tags) MAY be written at every occurrence of an entity reference. First-occurrence linking applies to the links the build resolves semantic tags into, not to the semantic tags themselves.
+
 ### Semantic Tags
 
-A semantic tag is a Markdown link that names the kind of entity a reference means, instead of a location. The build resolves each tag into the links and formatting described in Linking, so the author writes the tag on every mention and does not decide which mention links. Semantic tags apply from FOCUS 1.6. A reference written in the existing conventions (a hand-written link, italics, or plain text) remains valid, and both may appear in the same file. Tags are resolved only when the specification is built with `make semantic=1`. Without it, a tag is published as written.
+A semantic tag is a Markdown link that names the kind of entity a reference means, instead of a location. The build resolves each semantic tag into the links and formatting described in [Linking](#linking), so a semantic tag can be written at every mention of an entity. Semantic tags apply from FOCUS 1.6.
+
+> **Note:** Semantic tags are resolved only when the specification is built with `make semantic=1`. Without it, a semantic tag is published as written.
 
 A semantic tag has two parts, the Tag Text and the Tag Target:
 
@@ -201,10 +205,44 @@ The Tag Text is the link text, which is what readers see. The Tag Target names t
 | `meta` | Metadata field or collection | `[FocusVersion](#meta)`, `[DatasetInstanceId](#meta:Recency.DatasetInstanceId)` |
 | `term` | Glossary term | `[charges](#term)`, `[covered](#term:covered-charge)` |
 
-* **Tag Text:** When the Tag Text is the entity's ID or Display Name (or a glossary term or its plural), the Kind alone identifies the entity. Other Tag Text needs an Explicit ID (e.g., `[resource type](#col:ResourceType)`).
-* **Datasets:** A column tag in a file under `datasets/<dataset>/` resolves in that dataset. Other files give a Qualifier for a column that several datasets define (e.g., `#col:CostAndUsage.BilledCost`), or set a default for the file in front matter (`dataset: CostAndUsage`).
-* **Formatting:** Tag Text is written without emphasis, and tags are not used in headings. The build applies italics to glossary terms.
-* **Conversion Status:** A file records, in front matter, the tag kinds it has been converted for. The key is temporary and is removed when the whole specification is converted. `mechanical` means the conversion tool converted the kind, and the build fails when rerunning the tool would change the file. `reviewed` means a person has also decided every reference the tool left, and the build fails on an untagged reference of that kind.
+* **Use:** An entity reference MAY be written as a semantic tag, as Conversion Status allows. A reference written in the existing conventions (a hand-written link, italics, or plain text) remains valid, and both MAY appear in the same file.
+
+* **Tag Form:** A semantic tag MUST adhere to the following requirements:
+  * A semantic tag MUST have the form `[<Tag Text>](<Tag Target>)`.
+  * The Tag Target MUST have one of the three forms above.
+  * The Kind MUST be one of the kinds in the table above.
+  * The Tag Target MUST identify exactly one entity.
+
+* **Tag Text:** The Tag Text and the Tag Target MUST adhere to the following requirements:
+  * The Tag Target MUST include an Explicit ID when the Tag Text is not the entity's ID, Display Name, or alias, or, for a glossary term, the term or its plural (e.g., `[resource type](#col:ResourceType)`).
+  * The Tag Target MUST NOT include an Explicit ID when the Tag Text alone identifies the same entity.
+  * The Tag Text SHOULD NOT name an entity other than the one the Explicit ID identifies.
+  * The Tag Text of an entity other than a glossary term SHOULD match the capitalization of the entity's ID or Display Name, unless the Tag Target includes an Explicit ID.
+  * The Tag Text of a glossary term SHOULD be lowercase, as in the glossary, except at the start of a sentence.
+
+* **Datasets:** A column tag in a file under `datasets/<dataset>/` resolves in that dataset. Column tags MUST adhere to the following requirements:
+  * A column tag in a file outside `datasets/` MUST include a Qualifier when several datasets define the column, unless the file's front matter sets `dataset:` (e.g., `#col:CostAndUsage.BilledCost`).
+  * A column tag MUST NOT include a Qualifier that names the file's own dataset.
+
+* **Values:** A value tag (`val`) MUST adhere to the following requirements:
+  * The Tag Text MUST be enclosed in double quotes (e.g., `["Usage"](#val:ChargeCategory)`).
+  * The Tag Text MUST be one of the allowed values of the column the Explicit ID identifies.
+  * A value tag outside its column's own file SHOULD be on a line that names the column.
+
+* **Formatting:** Semantic tags MUST adhere to the following requirements:
+  * The Tag Text MUST NOT contain emphasis.
+  * A heading MUST NOT contain a semantic tag.
+
+> **Note:** The build applies italics to glossary terms, so the Tag Text of a glossary term is written without them.
+
+* **Conversion Status:** During the migration to semantic tags, the `semantic:` front matter records the tag kinds a file has been converted for, and MUST adhere to the following requirements:
+  * A file that contains a semantic tag MUST contain `semantic:` front matter.
+  * Each key MUST be a Kind.
+  * Each value MUST be `mechanical` or `reviewed`.
+  * In a file that lists a Kind as `mechanical`, each reference of that Kind that the [conversion rules](../../specification/tools/semantic/conversion-rules.md) convert MUST be a semantic tag.
+  * In a file that lists a Kind as `reviewed`, each reference of that Kind MUST be a semantic tag.
+
+> **Note:** `mechanical` means the conversion tool converted the Kind. `reviewed` means a person has also decided every reference the tool left. Today the build checks `reviewed` only for `col`, by reporting an untagged ColumnId; the checks for the other Kinds are added during the migration. The `semantic:` key and these requirements are temporary, and are revised when the whole specification is converted.
 
 ```yaml
 ---
@@ -214,10 +252,13 @@ semantic:
 ---
 ```
 
-* **Front Matter:** A source file may start with YAML front matter. The build removes it, so readers never see it. Three keys are recognized. Any other key in a file that defines an entity is reported (REG011):
-  * `dataset:` sets the dataset that unqualified column tags resolve in, for a file outside `datasets/`.
-  * `semantic:` records the tag kinds the file has been converted for (see Conversion Status). It is temporary.
-  * `aliases:` lists other names that resolve to the entity a file defines (e.g., `aliases: [invoice issuer name]`). In `glossary.md`, aliases are listed under the glossary key (e.g., `covered-charge: [covered]`). An alias is added only when the specification uses that name in several places. For a single use, write the explicit ID instead (e.g., `[covered](#term:covered-charge)`).
+* **Front Matter:** A source file MAY start with YAML front matter, which SHOULD adhere to the following requirements:
+  * The front matter SHOULD contain only the keys `dataset:`, `semantic:`, and `aliases:`.
+  * A `dataset:` value MUST be a Dataset ID.
+  * A file under `datasets/` SHOULD NOT contain `dataset:`.
+  * An `aliases:` entry SHOULD be a name the specification uses in several places. A name used once SHOULD be written with an Explicit ID instead (e.g., `[covered](#term:covered-charge)`).
+
+> **Note:** The build removes front matter, so readers never see it. `dataset:` sets the dataset that unqualified column tags resolve in, for a file outside `datasets/`. `aliases:` lists other names that resolve to the entity a file defines (e.g., `aliases: [invoice issuer name]`). In `glossary.md`, aliases are listed under the glossary key (e.g., `covered-charge: [covered]`).
 
 The tools and their checks are in `specification/tools/semantic/`.
 

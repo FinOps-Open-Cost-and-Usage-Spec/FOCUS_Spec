@@ -47,9 +47,12 @@ ENTRIES = [
 
 
 REVIEWED_COL = "---\nsemantic:\n  col: reviewed\n---\n\n"
+# During the migration, only a file with "semantic:" front matter may hold tags (FOCUS022),
+# so test files have it unless a test gives other front matter
+TRACKED = "---\nsemantic:\n---\n\n"
 
 
-def resolve(body, path="supported_features/sample.md", front=""):
+def resolve(body, path="supported_features/sample.md", front=TRACKED):
     """Resolve body as the content of one source file; return (output, diagnostics).
 
     front is the file's front matter, which the build reads from the source file;
@@ -67,7 +70,7 @@ def resolve(body, path="supported_features/sample.md", front=""):
     return "".join(out), err.getvalue()
 
 
-def run(body, path="supported_features/sample.md", front=""):
+def run(body, path="supported_features/sample.md", front=TRACKED):
     """Resolve body as the content of one source file; return the codes reported."""
     return re.findall(r"(?:WARN|ERROR) (FOCUS\d+)", resolve(body, path, front)[1])
 
@@ -163,6 +166,15 @@ def test_completeness_check_runs_only_for_reviewed_kinds():
 
 def test_checks_on_present_tags_run_without_status():
     assert run("[charge category](#col)") == ["FOCUS012"]
+
+
+def test_tags_need_semantic_front_matter():
+    """During the migration, a file without "semantic:" front matter holds no tags (FOCUS022),
+    reported once per file; text without tags needs no front matter."""
+    assert run("[ChargeCategory](#col) and [charge](#term).", front="") == ["FOCUS022"]
+    assert run("[ChargeCategory](#col).", front="---\naliases: [category]\n---\n\n") == ["FOCUS022"]
+    assert run("ChargeCategory and [Charge Category](#datamodel.costandusage.chargecategory).", front="") == []
+    assert run("[ChargeCategory](#col).", front="---\nsemantic:\n  term: mechanical\n---\n\n") == []
 
 
 @pytest.mark.parametrize("front", [

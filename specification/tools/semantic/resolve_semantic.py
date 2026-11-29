@@ -60,6 +60,9 @@ kind has been converted in it. The keys are the tag kinds and the values are
   the converter for that kind would change the file.
 * FOCUS020 reports a "semantic:" value that is not a mapping of known kinds to
   known statuses.
+* FOCUS022 reports a tag in a file whose front matter has no "semantic:" key,
+  once per file. During the migration, only files that record their conversion
+  status hold tags.
 
 Diagnostics go to stderr as "<source file>:<line>: <LEVEL> <code> <message>".
 Errors (unknown entities, invalid values, ambiguous columns) make the exit
@@ -151,6 +154,9 @@ class Frame:
         self.seen = set()
         self.declared = None
         self.semantic, self.semantic_problems = {}, []
+        # During the migration, a file may hold tags only when its front matter has "semantic:"
+        self.tracked = False
+        self.untracked_reported = False
         self.collection = registry.collection_of(path)
         self.dataset = next((e["dataset"] for e in registry.by_type["col"] if e["source"] == path), None)
         if self.dataset is None:
@@ -169,6 +175,7 @@ class Frame:
                 self.declared = front.get("dataset") or None
                 self.dataset = self.declared
             self.semantic, self.semantic_problems = conversion_status(front)
+            self.tracked = "semantic" in front
 
     def reviewed(self, kind):
         return self.semantic.get(kind) == "reviewed"
@@ -228,6 +235,11 @@ class SemanticResolver:
         if wrapped:
             self.report("ERROR", "FOCUS016", f'emphasis inside the tag "{raw}"; the build sets the style, '
                                              f'so write [{plain}](#{kind}{":" + ident if ident else ""})')
+        if not self.frame.tracked and not self.frame.untracked_reported:
+            self.frame.untracked_reported = True
+            self.report("ERROR", "FOCUS022", f'tag "{match.group(0)}" in a file with no "semantic:" front matter; '
+                                             f'during the migration, only files that list their converted kinds '
+                                             f'hold tags')
         if self.in_heading:
             self.report("ERROR", "FOCUS017", f'tag "{match.group(0)}" in a heading; write the heading as plain text')
         entity, error = self.registry.find(kind, ident, plain, self.frame.dataset, self.frame.collection)

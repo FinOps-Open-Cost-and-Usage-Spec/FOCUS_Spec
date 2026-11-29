@@ -494,7 +494,7 @@ aliases: [class]
 
 **Basis:** [Semantic Tags > Conversion Status](../../../guidelines/contributors/editorial-guidelines.md#semantic-tags)
 
-Each converted kind is recorded as `mechanical` in the file's `semantic:` front matter, in the order of the tag kinds. A kind already listed as `reviewed` keeps that status. A kind the run does not convert is left as written.
+Each converted kind is recorded as `mechanical` in the file's `semantic:` front matter, in the order of the tag kinds. A kind already listed as `reviewed` keeps that status. A kind the run does not convert is left as written. Because every converted file gets `semantic:` front matter, a converted file meets the requirement that a file with a semantic tag has it.
 
 ```text
 File: datasets/cost_and_usage/columns/chargeclass.md
@@ -546,16 +546,16 @@ Each guideline section a rule cites, the rules that cite it (separated by semico
 | `editorial-guidelines.md` | Display Names > Display Names Formatting | Plain Display Names | `c2cc16ddc187` |
 | `editorial-guidelines.md` | Entity References > Entity Display Name References | Plain Display Names | `680a51076100` |
 | `editorial-guidelines.md` | Entity References > Entity ID Formatting | Plain Entity IDs | `06337462c8ed` |
-| `editorial-guidelines.md` | Linking | Tables Outside Content Constraints | `e5051ff0bcf1` |
+| `editorial-guidelines.md` | Linking | Tables Outside Content Constraints | `501cda2751c7` |
 | `editorial-guidelines.md` | Linking > Linking on First Occurrence | Entity Links | `eff78a9d8dad` |
 | `editorial-guidelines.md` | Normative Requirements > Column & Attribute IDs | Plain Entity IDs | `1b1001dadc90` |
 | `editorial-guidelines.md` | Normative Requirements > Column & Attribute Names | Entity Links; Plain Display Names | `f7c107adbdbc` |
 | `editorial-guidelines.md` | Normative Requirements > Column Values | Values After a Column Reference; Values of the File's Own Column | `04eff37d0b78` |
 | `editorial-guidelines.md` | Normative Requirements > Glossary | Entity Links; Italic Glossary Terms | `f5425e8a09be` |
-| `editorial-guidelines.md` | Semantic Tags > Conversion Status | Kinds and Status | `49b1ed4ba69d` |
-| `editorial-guidelines.md` | Semantic Tags > Datasets | File Dataset | `d885a3bfa915` |
-| `editorial-guidelines.md` | Semantic Tags > Formatting | Headings, Code, and Raw HTML | `ff8d53b384bc` |
-| `editorial-guidelines.md` | Semantic Tags > Front Matter | Front Matter | `6483eb89eabc` |
+| `editorial-guidelines.md` | Semantic Tags > Conversion Status | Kinds and Status | `092d8f6cf3e3` |
+| `editorial-guidelines.md` | Semantic Tags > Datasets | File Dataset | `4c9111e1f098` |
+| `editorial-guidelines.md` | Semantic Tags > Formatting | Headings, Code, and Raw HTML | `f3cee738b420` |
+| `editorial-guidelines.md` | Semantic Tags > Front Matter | Front Matter | `09afe4e70f2d` |
 
 ## Where the Rules and the Guidelines Differ
 

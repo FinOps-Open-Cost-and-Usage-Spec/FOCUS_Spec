@@ -827,9 +827,9 @@ Each guideline section a rule cites, the rules that cite it (separated by semico
 | `editorial-guidelines.md` | Normative Requirements > Glossary | Glossary Terms | `f5425e8a09be` |
 | `editorial-guidelines.md` | Section Structure > Consistent Subsection Order | Columns | `6e1091fb50a6` |
 | `editorial-guidelines.md` | Section Structure > Consistent Subsection Titles | Datasets; Attributes; Operating Model Conditions; Metadata | `c910eb977165` |
-| `editorial-guidelines.md` | Semantic Tags > Datasets | Front Matter | `d885a3bfa915` |
-| `editorial-guidelines.md` | Semantic Tags > Front Matter | Names and Aliases; Front Matter | `6483eb89eabc` |
-| `editorial-guidelines.md` | Semantic Tags > Tag Text | Names and Aliases | `5b91577924e8` |
+| `editorial-guidelines.md` | Semantic Tags > Datasets | Front Matter | `4c9111e1f098` |
+| `editorial-guidelines.md` | Semantic Tags > Front Matter | Names and Aliases; Front Matter | `09afe4e70f2d` |
+| `editorial-guidelines.md` | Semantic Tags > Tag Text | Names and Aliases | `3355fa1f7dca` |
 | `markdownpp-guidelines.md` | File-Level Header Structure | Columns | `e9df172c7212` |
 | `markdownpp-guidelines.md` | Key Modifications > Automatic Anchor Generation | Datasets; JSON Schemas | `4cfc08ad3fb6` |
 | `normative-requirements-guidelines.md` | Cross-Dataset Column Definitions > Same Column Names Across Datasets | Columns | `fb22cfd8a208` |
