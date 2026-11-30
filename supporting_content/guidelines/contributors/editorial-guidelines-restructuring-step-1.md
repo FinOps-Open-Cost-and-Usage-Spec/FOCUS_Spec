@@ -267,7 +267,7 @@ To ensure consistent language when describing relationships and evaluations betw
 #### Exceptions
 
 <!-- ED-CAL-09 -->
-* **Not Permitted in Requirements Sections:** Exceptions MUST NOT appear in Requirements sections of the specification. If a condition represents a normative constraint, authors MUST express it explicitly using structured requirement patterns (e.g., "when", "unless") instead.
+* **Where Exceptions Appear:** Exception callouts MAY be used only in guideline documents and in non-normative explanation. If a condition represents a normative constraint, authors MUST express it explicitly using structured requirement patterns (e.g., "when", "unless") instead.
 
 <!-- ED-CAL-10 -->
 * **No Blockquote Usage:** Exceptions MUST NOT be expressed using blockquote syntax (which is strictly reserved for Notes).
