@@ -214,11 +214,15 @@ The Tag Text is the link text, which is what readers see. The Tag Target names t
   * The Tag Target MUST identify exactly one entity.
 
 * **Tag Text:** The Tag Text and the Tag Target MUST adhere to the following requirements:
+  * The conventions for how an entity reference is worded apply to its Tag Text, at the same level (e.g., whether it uses the entity's ID or Display Name, its capitalization, and its spelling). See [Entity References](#entity-references), [Display Names](#display-names), and the FOCUS Entity Reference Conventions in the [Normative Requirements Guidelines](normative-requirements-guidelines.md#focus-entity-reference-conventions).
+  * The conventions for how an entity reference is formatted or linked do not apply to its Tag Text (e.g., italics for glossary terms and linking on first occurrence). The build applies them, and the Tag Text is written as plain text (see Formatting).
   * The Tag Target MUST include an Explicit ID when the Tag Text is not the entity's ID, Display Name, or alias, or, for a glossary term, the term or its plural (e.g., `[resource type](#col:ResourceType)`).
   * The Tag Target MUST NOT include an Explicit ID when the Tag Text alone identifies the same entity.
   * The Tag Text SHOULD NOT name an entity other than the one the Explicit ID identifies.
   * The Tag Text of an entity other than a glossary term SHOULD match the capitalization of the entity's ID or Display Name, unless the Tag Target includes an Explicit ID.
   * The Tag Text of a glossary term SHOULD be lowercase, as in the glossary, except at the start of a sentence.
+
+> **Note:** The Tag Text is the text readers see, so its wording is held to the same editorial standard as the rest of the specification, while its formatting and links come from the build. The build reports some wording conventions for Tag Text: case that differs from the entity's ID, Display Name, or glossary term, a Display Name in a requirement, and a requirement that mixes IDs and Display Names.
 
 * **Datasets:** A column tag in a file under `datasets/<dataset>/` resolves in that dataset. Column tags MUST adhere to the following requirements:
   * A column tag in a file outside `datasets/` MUST include a Qualifier when several datasets define the column, unless the file's front matter sets `dataset:` (e.g., `#col:CostAndUsage.BilledCost`).
