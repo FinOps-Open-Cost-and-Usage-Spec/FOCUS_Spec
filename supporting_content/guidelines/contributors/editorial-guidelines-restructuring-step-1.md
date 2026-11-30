@@ -375,9 +375,9 @@ To ensure consistent language when describing relationships and evaluations betw
 ```
 
 <!-- ED-TBL-02 -->
-* **Markdown Table Spacing:**
-  * When a markdown table has a maximum row width of less than 120 characters, the table SHOULD be padded with spaces to align the vertical pipes visually.
-  * When a markdown table has a maximum row width of 120 characters or more, the table SHOULD use exactly one space after values without additional padding.
+* **Markdown Table Spacing:** For this rule, a table's width is measured in the Markdown source as if padded, with every column as wide as its longest cell or three characters, whichever is greater, and exactly one space between each pipe and the cell content.
+  * When the width is less than 120 characters, the table SHOULD be padded so that the pipes align vertically in all rows.
+  * When the width is 120 characters or more, the table SHOULD use exactly one space between each pipe and the cell content, without additional padding.
 
 ## Column Editorial Rules
 
