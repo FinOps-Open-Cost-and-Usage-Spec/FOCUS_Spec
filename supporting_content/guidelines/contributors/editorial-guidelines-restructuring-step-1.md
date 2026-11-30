@@ -38,6 +38,8 @@ The "Editorial Style Guidelines" section ensures consistency and clarity across 
 <!-- ED-SCP-03 -->
 * **Entity Scope:** These rules apply to all entities defined in the FOCUS specification (e.g., Columns, Attributes, Datasets, Objects).
 
+> **Note:** These rules are written for Markdown sources under `specification/`. Guideline documents under `guidelines/` follow them where they apply. Known exceptions include the restriction of normative keywords to Requirements sections and the linking rules, whose link targets differ in guideline documents.
+
 <!-- ED-SCP-05 -->
 These guidelines can be modified through a Pull Request (PR), which the members must review and agree upon. This process ensures that any changes are thoughtfully considered and maintains the overall integrity of our editorial standards.
 
