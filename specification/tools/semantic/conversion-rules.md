@@ -247,7 +247,27 @@ Before: The "Charge Category" label and the charge category.
 After: unchanged
 ```
 
-**Known failure modes:** Title Case words that mean the concept rather than the entity become a tag.
+A plural of a Display Name of more than one word is not the entity's name, so a tag for it needs an Explicit ID. The converter leaves the plural as written and reports it, with the tag that would name the entity. A plural that is itself a name or a glossary term is left to the rules above.
+
+```text
+File: datasets/cost_and_usage/columns/billedcost.md
+Before: Multiple Billed Costs are summed, and Charge Categories differ.
+After: unchanged
+Review: plural display name "Billed Costs" of col BilledCost; a tag for it needs an Explicit ID, e.g., [Billed Costs](#col:BilledCost)
+Review: plural display name "Charge Categories" of col ChargeCategory
+```
+
+```text
+File: supported_features/sample.md
+Before: Charge Classes and Billed Costs.
+After: unchanged
+Review: plural display name "Charge Classes" of col ChargeClass; a tag for it needs an Explicit ID, e.g., [Charge Classes](#col:CostAndUsage.ChargeClass)
+Review: plural display name "Billed Costs"; col "BilledCost" exists in several datasets
+```
+
+Glossary terms are different: a plural of a glossary term resolves to the term, so `*charges*` becomes `[charges](#term)` (see [Italic Glossary Terms](#italic-glossary-terms)).
+
+**Known failure modes:** Title Case words that mean the concept rather than the entity become a tag. A plural is formed by the regular English rules on the last word, so an irregular plural is not found.
 
 ### Values After a Column Reference
 

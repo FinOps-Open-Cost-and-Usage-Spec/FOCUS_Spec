@@ -41,6 +41,9 @@ Left alone, and reported as NEEDS-REVIEW where relevant:
 * Display Names that are also a glossary term, that several entities share, or
   that are one word (other than the file's own entity), because plain prose may
   or may not mean the entity.
+* Plurals of Display Names of more than one word (e.g., Billed Costs). A plural
+  is not the entity's name, so a tag for it needs an Explicit ID; the report
+  gives the tag (e.g., [Billed Costs](#col:BilledCost)).
 * ColumnIds that exist in several datasets when no single dataset can be
   inferred for the file.
 * ColumnIds that are not in the file's dataset; they need a qualifier.
@@ -117,6 +120,7 @@ class Tagger:
              if e["source"] == path), None)
         self.name_reason = {}
         self.name_re = self.build_names()
+        self.plural_names, self.plural_re = self.build_plurals()
         self.changes = 0
         self.lineno = 0
         self.review = []
@@ -146,6 +150,53 @@ class Tagger:
         if not phrases:
             return None
         return re.compile(r"(?<![\w/#-])(" + "|".join(re.escape(n) for n in phrases) + r")(?![\w-])")
+
+    @staticmethod
+    def plural(name):
+        """The regular English plural of a name, formed on its last word (Charge Category -> Charge Categories)."""
+        if re.search(r"[^aeiou]y$", name):
+            return name[:-1] + "ies"
+        if re.search(r"(s|x|z|ch|sh)$", name):
+            return name + "es"
+        return name + "s"
+
+    def build_plurals(self):
+        """Plurals of the multi-word Display Names that may be tagged in prose. A plural is not the
+        entity's name, so a tag for it needs an Explicit ID: the converter reports it for a person."""
+        plurals = {}
+        for t in ("col", "attr", "omc", "ds", "obj", "schema", "meta"):
+            for e in self.registry.by_type[t]:
+                if " " in e["display"]:
+                    plurals.setdefault(self.plural(e["display"]), []).append(e)
+        # A plural that is itself a name (or a glossary term) is left to the rules for names
+        plurals = {p: es for p, es in plurals.items()
+                   if not (self.name_re and self.name_re.fullmatch(p))
+                   and self.registry.find("term", None, p, None)[0] is None}
+        if not plurals:
+            return {}, None
+        return plurals, re.compile(r"(?<![\w/#-])(" + "|".join(re.escape(p) for p in sorted(plurals, key=len, reverse=True))
+                                   + r")(?![\w-])")
+
+    def report_plurals(self, chunk, lineno):
+        """Report plural Display Names left in plain text, with the tag that would name the entity."""
+        if self.plural_re is None:
+            return chunk
+        for m in self.plural_re.finditer(chunk):
+            phrase = m.group(1)
+            if chunk[:m.start()].count('"') % 2:
+                continue  # inside a quoted value
+            entities = self.plural_names[phrase]
+            kind = entities[0]["type"]
+            if not self.ok(kind):
+                continue
+            singular = entities[0]["display"]
+            entity, error = self.registry.find(kind, None, singular, self.dataset, self.collection)
+            if entity is None:
+                self.note(lineno, f'plural display name "{phrase}"; {error}')
+            else:
+                self.note(lineno, f'plural display name "{phrase}" of {kind} {entity["id"]}; '
+                                  f'a tag for it needs an Explicit ID, e.g., {self.reference(kind, entity, phrase)}')
+        return chunk
 
     def infer_dataset(self, text):
         """Pick the one dataset a file with none of its own is about, when its columns agree.
@@ -284,6 +335,7 @@ class Tagger:
         text = ITALIC.sub(self.convert_italic, text)
         # Each step produces links; the next only touches what is still outside links
         text = self.map_plain(text, lambda c: self.tag_names(c, lineno))
+        text = self.map_plain(text, lambda c: self.report_plurals(c, lineno))
         return self.map_plain(text, lambda c: self.tag_ids_and_values(c, lineno))
 
     @staticmethod
