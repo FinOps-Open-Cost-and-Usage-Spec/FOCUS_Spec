@@ -24,9 +24,9 @@ The data generator emits three *allocated charge* rows. Per DataGeneratorCalcula
 
 Rows for the period:
 
-1. **Allocated charge — Orders Service** (Row 1): 40% of the origin charge allocated to `pod-orders-01`. ServiceName is "Aura Container Runtime" and ServiceCategory is "Compute" (preserved from the origin charge). AllocatedResourceId is `pod-orders-01`, AllocatedServiceName is "Aura Order Management". EffectiveCost is $40.00.
-2. **Allocated charge — ML Inference Service** (Row 2): 35% allocated to `pod-scoring-01`. ServiceName remains "Aura Container Runtime". AllocatedResourceId is `pod-scoring-01`, AllocatedServiceName is "Aura ML Inference". EffectiveCost is $35.00.
-3. **Allocated charge — Web Frontend Service** (Row 3): 25% allocated to `pod-frontend-01`. ServiceName remains "Aura Container Runtime". AllocatedResourceId is `pod-frontend-01`, AllocatedServiceName is "Aura Edge Delivery". EffectiveCost is $25.00.
+1. **Allocated charge - Orders Service** (Row 1): 40% of the origin charge allocated to `pod-orders-01`. ServiceName is "Aura Container Runtime" and ServiceCategory is "Compute" (preserved from the origin charge). AllocatedResourceId is `pod-orders-01`, AllocatedServiceName is "Aura Order Management". EffectiveCost is $40.00.
+2. **Allocated charge - ML Inference Service** (Row 2): 35% allocated to `pod-scoring-01`. ServiceName remains "Aura Container Runtime". AllocatedResourceId is `pod-scoring-01`, AllocatedServiceName is "Aura ML Inference". EffectiveCost is $35.00.
+3. **Allocated charge - Web Frontend Service** (Row 3): 25% allocated to `pod-frontend-01`. ServiceName remains "Aura Container Runtime". AllocatedResourceId is `pod-frontend-01`, AllocatedServiceName is "Aura Edge Delivery". EffectiveCost is $25.00.
 
 The three allocated charge EffectiveCost values sum to $40.00 + $35.00 + $25.00 = $100.00, matching the origin charge total, which satisfies the DataGeneratorCalculatedSplitCostAllocationHandling requirement that a summable metric sums to the origin charge across the allocated charges.
 
