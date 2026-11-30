@@ -282,7 +282,7 @@ To ensure consistent language when describing relationships and evaluations betw
 * **Structural Relationship and Placement:** Exceptions MUST be clearly associated with the content they modify and SHOULD be placed immediately after it.
 
 <!-- ED-CAL-14 -->
-* **Single-Line Exceptions:** An exception containing a single statement MUST be written as a single line of plain text immediately following the label.
+* **Single-Line Exceptions:** An exception containing a single statement MUST be written as plain text on the same line as the label.
 * **Multi-Line Exceptions:** An exception spanning multiple statements MUST be expressed as a bullet list. A blank line MUST separate the label from the bullet list.
 * **Example** (Markdown, illustrative):
 
