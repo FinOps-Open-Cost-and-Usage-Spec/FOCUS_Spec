@@ -279,7 +279,7 @@ To ensure consistent language when describing relationships and evaluations betw
 * **Consistent Terminology:** Only the term `Exception` or `Exceptions` MUST be used. Variants such as `Special Case`, `Caveat`, or similar terms MUST NOT be used.
 
 <!-- ED-CAL-13 -->
-* **Structural Relationship:** Exceptions MUST be directly associated with the content they modify and SHOULD appear immediately after the relevant content.
+* **Structural Relationship and Placement:** Exceptions MUST be clearly associated with the content they modify and SHOULD be placed immediately after it.
 
 <!-- ED-CAL-14 -->
 * **Single-Line Exceptions:** An exception containing a single statement MUST be written as a single line of plain text immediately following the label.
