@@ -348,6 +348,7 @@ To ensure consistent language when describing relationships and evaluations betw
 
 <!-- ED-COD-05 -->
 <!-- ED-COD-05: no working_draft source -->
+* **Valid SQL:** Every block fenced as `sql` in `datasets/` and `supported_features/` MUST be valid SQL, and its column references MUST be FOCUS Column IDs, custom columns (`x_` prefix) or names defined in the query (e.g., column aliases, CTE names, table aliases).
 
 ### Tables
 
