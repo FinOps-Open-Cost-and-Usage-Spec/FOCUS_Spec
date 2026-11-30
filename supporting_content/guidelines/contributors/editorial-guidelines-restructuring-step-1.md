@@ -311,7 +311,7 @@ To ensure consistent language when describing relationships and evaluations betw
 * **Informative Status Note Scope:**
   * Each note MUST refer only to the section identified by that heading (e.g., "The Appendix").
   * The note MUST NOT be placed under the subheadings of that heading, including a heading originating from a nested file.
-  * The Conventions section in `specification/overview.md` MUST identify the same headings and exceptions as the corresponding notes.
+  * The Conventions section in `specification/overview.md` MUST identify the same headings and exceptions as the corresponding notes, and SHOULD link to each of those headings.
 * **Example** (Markdown, illustrative):
 
   ```md
