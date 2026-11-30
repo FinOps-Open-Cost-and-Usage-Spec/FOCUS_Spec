@@ -46,7 +46,7 @@ These guidelines can be modified through a Pull Request (PR), which the members 
 ### Document Structure
 
 <!-- ED-STR-01 -->
-* **Consistent Subsection Order:** Sections for the same entity type SHOULD follow a consistent subsection order (e.g., Title, Requirements, Entity ID, Display Name, Description, Content Constraints, Version Introduced).
+* **Consistent Subsection Order:** Sections for the same entity type SHOULD follow a consistent subsection order (e.g., Requirements, Column ID, Display Name, Description, Content Constraints, Version Introduced).
 
   > **Note:** The subsection order examples in this section are illustrative unless a canonical order is explicitly defined for a specific entity type.
 
