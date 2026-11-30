@@ -338,7 +338,7 @@ Review: col "BilledCost" exists in several datasets
 
 ### Headings, Code, and Raw HTML
 
-**Basis:** [Semantic Tags > Formatting](../../../guidelines/contributors/editorial-guidelines.md#semantic-tags) for headings. None in the Editorial Guidelines for code and raw HTML: code is shown as written, and the resolver does not read HTML.
+**Basis:** [Semantic Tags > Formatting](../../../guidelines/contributors/editorial-guidelines.md#semantic-tags) and [Header Syntax](../../../guidelines/contributors/markdownpp-guidelines.md#header-syntax) for headings. None in the Editorial Guidelines for code and raw HTML: code is shown as written, and the resolver does not read HTML.
 
 Headings, code spans, code blocks, and lines that start with an HTML tag are left as written. The second case shows the same references converted in prose.
 
@@ -544,7 +544,7 @@ After: unchanged
 
 ## Guideline Sections
 
-Each guideline section a rule cites, the rules that cite it (separated by semicolons), and a fingerprint of its text. Every section cited here is in the [Editorial Guidelines](../../../guidelines/contributors/editorial-guidelines.md). A section is a heading, or an item under it: a bold label in a list, or a row of the conventions table under Normative Requirements. When a test reports that a fingerprint changed, read the section, check the rules that cite it, update them and their cases where the section now says something different, and then update the fingerprint. `python3 tests/test_conversion_rules.py` prints the current table.
+Each guideline section a rule cites, the rules that cite it (separated by semicolons), and a fingerprint of its text. A section is a heading, or an item under it: a bold label in a list, or a row of the conventions table under Normative Requirements. When a test reports that a fingerprint changed, read the section, check the rules that cite it, update them and their cases where the section now says something different, and then update the fingerprint. `python3 tests/test_conversion_rules.py` prints the current table.
 
 | Guideline | Section | Cited by | Fingerprint |
 | :--- | :--- | :--- | :--- |
@@ -560,8 +560,9 @@ Each guideline section a rule cites, the rules that cite it (separated by semico
 | `editorial-guidelines.md` | Normative Requirements > Glossary | Entity Links; Italic Glossary Terms | `f5425e8a09be` |
 | `editorial-guidelines.md` | Semantic Tags > Conversion Status | Kinds and Status | `092d8f6cf3e3` |
 | `editorial-guidelines.md` | Semantic Tags > Datasets | File Dataset | `eb6aba9247a4` |
-| `editorial-guidelines.md` | Semantic Tags > Formatting | Headings, Code, and Raw HTML | `f3cee738b420` |
+| `editorial-guidelines.md` | Semantic Tags > Formatting | Headings, Code, and Raw HTML | `d752607bcc0c` |
 | `editorial-guidelines.md` | Semantic Tags > Front Matter | Front Matter | `09afe4e70f2d` |
+| `markdownpp-guidelines.md` | Header Syntax | Headings, Code, and Raw HTML | `4a7e36b8f42c` |
 
 ## Where the Rules and the Guidelines Differ
 

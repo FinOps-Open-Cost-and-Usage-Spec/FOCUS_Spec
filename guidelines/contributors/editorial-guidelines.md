@@ -240,7 +240,7 @@ The Tag Text is the link text, which is what readers see. The Tag Target names t
   * The Tag Text MUST NOT contain emphasis.
   * A heading MUST NOT contain a semantic tag.
 
-> **Note:** The build applies italics to glossary terms, so the Tag Text of a glossary term is written without them.
+> **Note:** The build applies italics to glossary terms, so the Tag Text of a glossary term is written without them. Heading text sets the heading's anchor and its table of contents entry, and the registry reads some entity names from headings, so headings stay plain text (see Header Syntax in the [MarkdownPP Guidelines](markdownpp-guidelines.md#header-syntax)).
 
 * **Conversion Status:** During the migration to semantic tags, the `semantic:` front matter records the tag kinds a file has been converted for, and MUST adhere to the following requirements:
   * A file that contains a semantic tag MUST contain `semantic:` front matter.
