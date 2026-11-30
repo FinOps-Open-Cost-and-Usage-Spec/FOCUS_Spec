@@ -168,7 +168,7 @@ Authors MUST refer to the [Normative Requirements Guidelines](normative-requirem
 
 ### Semantic Tags
 
-A semantic tag is a Markdown link that names the kind of entity a reference means, instead of a location. The build resolves each semantic tag into the links and formatting described in [Linking](#linking), so a semantic tag can be written at every mention of an entity. Semantic tags apply from FOCUS 1.6.
+A semantic tag is a Markdown link that names the kind of entity a reference means, instead of a location. The build resolves each semantic tag into the links and formatting that these guidelines set out for the reference it stands for: [Linking](#linking) decides which mentions are linked, and the conventions table under [Normative Requirements](#normative-requirements) decides how each kind of reference is formatted (e.g., italics for glossary terms). So a semantic tag can be written at every mention of an entity. Semantic tags apply from FOCUS 1.6.
 
 > **Note:** Semantic tags are resolved only when the specification is built with `make semantic=1`. Without it, a semantic tag is published as written.
 
