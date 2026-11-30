@@ -79,8 +79,9 @@ DEFINITION_SECTIONS = {"Column ID", "Display Name", "Attribute ID", "Attribute N
 
 
 class Tagger:
-    def __init__(self, registry, path, declared=None, kinds=None):
+    def __init__(self, registry, path, declared=None, kinds=None, infer=True):
         self.registry = registry
+        self.infer = infer
         self.kinds = set(kinds or TYPES)
         self.path = path
         cols = registry.by_type["col"]
@@ -153,7 +154,7 @@ class Tagger:
         form (hard-coded link, tag, plain ColumnId, plain Display Name). Reading tags as well
         as links keeps the decision the same after the file is converted.
         """
-        if self.dataset or not self.ok("col"):
+        if self.dataset or not self.infer or not self.ok("col"):
             return
         evidence = set()
         body = re.sub(r"```.*?```", "", text, flags=re.S)
@@ -187,6 +188,9 @@ class Tagger:
 
     def reference(self, kind, entity, text):
         """Shortest semantic link for an entity, given the visible text."""
+        if kind == "col" and self.dataset is None:
+            # A file with no dataset names the column's dataset, whatever the text (FOCUS023)
+            return f'[{text}](#col:{entity["dataset"]}.{entity["id"]})'
         found, _ = self.registry.find(kind, None, text, self.dataset, self.collection)
         if found is entity:
             if kind == "col" and len(self.col_datasets.get(entity["id"], ())) > 1:
@@ -425,7 +429,13 @@ def convert(registry, rel, original, kinds):
     """Convert one file; return (tagger, converted text without front matter changes)."""
     front, _ = split_front_matter(original)
     tagger = Tagger(registry, rel, front.get("dataset") or None, kinds)
-    return tagger, tagger.run(original)
+    converted = tagger.run(original)
+    if tagger.inferred and not (tagger.used_default and "dataset" not in front):
+        # The inferred dataset is not written to the front matter, so the file still has no
+        # dataset: convert again without it, which names each column's dataset (FOCUS023)
+        tagger = Tagger(registry, rel, front.get("dataset") or None, kinds, infer=False)
+        converted = tagger.run(original)
+    return tagger, converted
 
 
 def convert_file(registry, rel, original, kinds):

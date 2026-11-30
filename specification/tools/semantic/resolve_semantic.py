@@ -60,6 +60,9 @@ kind has been converted in it. The keys are the tag kinds and the values are
   the converter for that kind would change the file.
 * FOCUS020 reports a "semantic:" value that is not a mapping of known kinds to
   known statuses.
+* FOCUS023 warns when a column tag in a file with no dataset has no
+  Qualifier. Naming the dataset shows where the column comes from, and keeps the
+  tag resolving if another dataset later defines the same column.
 * FOCUS022 reports a tag in a file whose front matter has no "semantic:" key,
   once per file. During the migration, only files that record their conversion
   status hold tags.
@@ -265,6 +268,7 @@ class SemanticResolver:
             return plain
         self.check_case(kind, ident, plain, entity, scope, self.prefix + match.string[:match.start()])
         self.check_redundant(kind, ident, plain, entity, scope)
+        self.check_qualifier(kind, ident, plain, entity)
         if kind == "col" and self.in_requirement:
             self.column_forms.add("ID" if plain in (entity["id"], f"{scope}.{entity['id']}") else "Display Name")
 
@@ -325,13 +329,18 @@ class SemanticResolver:
                                                  f'gives; write [{plain}](#{kind})')
         elif kind == "col" and "." not in plain:
             dataset = ident.split(".")[0]
-            shared = [c for c in self.registry.by_type["col"] if c["id"] == entity["id"]]
             if dataset == self.frame.dataset:
                 self.report("ERROR", "FOCUS018", f"qualifier {dataset} is this file's dataset; "
                                                  f"write (#col:{entity['id']})")
-            elif self.frame.dataset is None and len(shared) == 1:
-                self.report("ERROR", "FOCUS018", f"qualifier {dataset} is the only dataset with "
-                                                 f"{entity['id']}; write (#col:{entity['id']})")
+
+    def check_qualifier(self, kind, ident, plain, entity):
+        """A column tag in a file with no dataset names the column's dataset, so the source shows
+        where the column comes from and the tag still resolves if another dataset adds the column."""
+        if kind != "col" or self.frame.dataset is not None or "." in (ident or "") or "." in plain:
+            return
+        self.report("WARN", "FOCUS023", f'column tag "[{plain}](#col{":" + ident if ident else ""})" in a file '
+                                        f'with no dataset has no Qualifier; write '
+                                        f'(#col:{entity["dataset"]}.{entity["id"]})')
 
     def check_untagged(self, segment):
         # A completeness check: it applies only where the file lists col as reviewed

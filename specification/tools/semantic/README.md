@@ -123,10 +123,11 @@ Reported by `resolve_semantic.py`, except FOCUS021, which `tag_sources.py --chec
 | FOCUS015 | Info | A value tag sits on a line that does not name its column; a reviewer checks that the tag names the right column |
 | FOCUS016 | Error | Emphasis inside a tag; the build sets the style |
 | FOCUS017 | Error | A tag in a heading |
-| FOCUS018 | Error | An explicit ID or dataset qualifier that changes nothing |
+| FOCUS018 | Error | An explicit ID the tag text already gives, or a dataset qualifier that names the file's own dataset |
 | FOCUS019 | Error | A requirement mixes ColumnIds and Display Names |
 | FOCUS020 | Error | `semantic:` front matter names an unknown kind or status |
 | FOCUS021 | Error | A file lists a kind as `mechanical`, but rerunning the converter would change a line (`tag_sources.py --check`) |
 | FOCUS022 | Error | A tag in a file whose front matter has no `semantic:` key; during the migration, only files that record their conversion status hold tags (reported once per file) |
+| FOCUS023 | Warning | A column tag in a file with no dataset has no dataset qualifier |
 
 Codes not listed here were retired during the prototype and are not reused.

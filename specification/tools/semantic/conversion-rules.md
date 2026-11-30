@@ -55,7 +55,7 @@ These rules carry over what today's markup already says, without reading the pro
 
 **Basis:** [Linking > Linking on First Occurrence](../../../guidelines/contributors/editorial-guidelines.md#linking), [Normative Requirements > Column & Attribute Names](../../../guidelines/contributors/editorial-guidelines.md#normative-requirements), [Normative Requirements > Glossary](../../../guidelines/contributors/editorial-guidelines.md#normative-requirements)
 
-A hand-written link to an entity's anchor becomes the shortest tag that resolves to the same entity. Emphasis that wraps the whole link text is dropped, since the build sets the style. When the link text does not name the entity, the tag carries an explicit ID. A column link keeps its dataset when the file's dataset does not settle it. A column tag with a dataset qualifier the file's dataset makes unnecessary loses the qualifier, unless the link text is qualified too.
+A hand-written link to an entity's anchor becomes the shortest tag that resolves to the same entity. Emphasis that wraps the whole link text is dropped, since the build sets the style. When the link text does not name the entity, the tag carries an explicit ID. In a file with no dataset, a column tag names the column's dataset (a Qualifier), as the Editorial Guidelines recommend. A column tag with a dataset qualifier the file's dataset makes unnecessary loses the qualifier, unless the link text is qualified too.
 
 ```text
 File: datasets/cost_and_usage/columns/billedcost.md
@@ -70,6 +70,12 @@ After: The [category](#col:ChargeCategory) of the charge.
 ```
 
 ```text
+File: supported_features/sample.md
+Before: See the [category definition](#datamodel.costandusage.chargecategory).
+After: See the [category definition](#col:CostAndUsage.ChargeCategory).
+```
+
+```text
 File: datasets/cost_and_usage/columns/billedcost.md
 Before: [BilledCost](#col:CostAndUsage.BilledCost) MUST be a number.
 After: [BilledCost](#col) MUST be a number.
@@ -78,7 +84,7 @@ After: [BilledCost](#col) MUST be a number.
 ```text
 File: supported_features/sample.md
 Before: [Billed Cost](#datamodel.invoicedetail.billedcost) and ChargeCategory.
-After: [Billed Cost](#col:InvoiceDetail.BilledCost) and [ChargeCategory](#col).
+After: [Billed Cost](#col:InvoiceDetail.BilledCost) and [ChargeCategory](#col:CostAndUsage.ChargeCategory).
 ```
 
 ```text
@@ -92,7 +98,7 @@ A link whose text names a different entity than its target is converted to its t
 ```text
 File: supported_features/sample.md
 Before: A [Charge Class](#datamodel.costandusage.chargecategory) link.
-After: A [Charge Class](#col:ChargeCategory) link.
+After: A [Charge Class](#col:CostAndUsage.ChargeCategory) link.
 Review: link text "Charge Class" names ChargeClass, but the link points to ChargeCategory
 ```
 
@@ -139,7 +145,7 @@ After: unchanged
 
 **Basis:** [Normative Requirements > Column & Attribute IDs](../../../guidelines/contributors/editorial-guidelines.md#normative-requirements), [Entity References > Entity ID Formatting](../../../guidelines/contributors/editorial-guidelines.md#entity-references)
 
-A ColumnId, dataset ID, attribute ID, operating model condition ID, JSON object or schema ID, or metadata ID of more than one word, written as plain text, becomes a tag. This includes the file's own entity. A column resolves in the file's dataset. When it is not in the file's dataset but only one other dataset defines it, the tag names that dataset.
+A ColumnId, dataset ID, attribute ID, operating model condition ID, JSON object or schema ID, or metadata ID of more than one word, written as plain text, becomes a tag. This includes the file's own entity. A column resolves in the file's dataset. When it is not in the file's dataset but only one other dataset defines it, the tag names that dataset. In a file with no dataset, every column tag names its dataset.
 
 ```text
 File: datasets/cost_and_usage/columns/billedcost.md
@@ -187,7 +193,7 @@ Review: col "BilledCost" exists in several datasets (CostAndUsage, InvoiceDetail
 ```text
 File: supported_features/sample.md
 Before: Tags are key-value pairs.
-After: [Tags](#col) are key-value pairs.
+After: [Tags](#col:CostAndUsage.Tags) are key-value pairs.
 ```
 
 One-word metadata IDs (e.g., Schema) are not converted, because they are also ordinary words.
@@ -217,7 +223,7 @@ After: [Data Generator](#meta) sets it.
 ```text
 File: supported_features/sample.md
 Before: Charge Category and Billing Period and Date/Time Format.
-After: [Charge Category](#col) and Billing Period and [Date/Time Format](#attr).
+After: [Charge Category](#col:CostAndUsage.ChargeCategory) and Billing Period and [Date/Time Format](#attr).
 Review: plain display name "Billing Period"; also a glossary term
 ```
 
@@ -266,7 +272,7 @@ After: unchanged
 ```text
 File: supported_features/sample.md
 Before: When ChargeCategory is "Tax", ChargeClass MUST be "Correction".
-After: When [ChargeCategory](#col) is ["Tax"](#val:CostAndUsage.ChargeCategory), [ChargeClass](#col) MUST be ["Correction"](#val:CostAndUsage.ChargeClass).
+After: When [ChargeCategory](#col:CostAndUsage.ChargeCategory) is ["Tax"](#val:CostAndUsage.ChargeCategory), [ChargeClass](#col:CostAndUsage.ChargeClass) MUST be ["Correction"](#val:CostAndUsage.ChargeClass).
 ```
 
 ### Values of the File's Own Column
@@ -293,7 +299,7 @@ After: unchanged
 
 **Basis:** [Semantic Tags > Datasets](../../../guidelines/contributors/editorial-guidelines.md#semantic-tags)
 
-A file outside `datasets/` with no `dataset:` front matter gets one when every column it references that only one dataset defines is in the same dataset, and it uses a column that several datasets define. That column then resolves in the inferred dataset. Evidence is every such column, in any form: a hand-written link, a tag, a plain ColumnId, or a plain Display Name.
+A file outside `datasets/` with no `dataset:` front matter gets one when every column it references that only one dataset defines is in the same dataset, and it uses a column that several datasets define. That column then resolves in the inferred dataset, and the file's column tags need no Qualifier. When no dataset is added, every column tag names its dataset instead. Evidence is every such column, in any form: a hand-written link, a tag, a plain ColumnId, or a plain Display Name.
 
 ```text
 File: appendix/example.md
@@ -553,7 +559,7 @@ Each guideline section a rule cites, the rules that cite it (separated by semico
 | `editorial-guidelines.md` | Normative Requirements > Column Values | Values After a Column Reference; Values of the File's Own Column | `04eff37d0b78` |
 | `editorial-guidelines.md` | Normative Requirements > Glossary | Entity Links; Italic Glossary Terms | `f5425e8a09be` |
 | `editorial-guidelines.md` | Semantic Tags > Conversion Status | Kinds and Status | `092d8f6cf3e3` |
-| `editorial-guidelines.md` | Semantic Tags > Datasets | File Dataset | `4c9111e1f098` |
+| `editorial-guidelines.md` | Semantic Tags > Datasets | File Dataset | `eb6aba9247a4` |
 | `editorial-guidelines.md` | Semantic Tags > Formatting | Headings, Code, and Raw HTML | `f3cee738b420` |
 | `editorial-guidelines.md` | Semantic Tags > Front Matter | Front Matter | `09afe4e70f2d` |
 

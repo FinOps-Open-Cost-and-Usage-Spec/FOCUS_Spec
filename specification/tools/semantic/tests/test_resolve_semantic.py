@@ -70,9 +70,13 @@ def resolve(body, path="supported_features/sample.md", front=TRACKED):
     return "".join(out), err.getvalue()
 
 
-def run(body, path="supported_features/sample.md", front=TRACKED):
-    """Resolve body as the content of one source file; return the codes reported."""
-    return re.findall(r"(?:INFO|WARN|ERROR) (FOCUS\d+)", resolve(body, path, front)[1])
+def run(body, path="supported_features/sample.md", front=TRACKED, qualifiers=False):
+    """Resolve body as the content of one source file; return the codes reported.
+
+    The default file has no dataset, where every unqualified column tag gets FOCUS023.
+    Most tests are about other checks, so FOCUS023 is left out unless qualifiers is True."""
+    codes = re.findall(r"(?:INFO|WARN|ERROR) (FOCUS\d+)", resolve(body, path, front)[1])
+    return codes if qualifiers else [c for c in codes if c != "FOCUS023"]
 
 
 IN_CU = f"{CU}/columns/billedcost.md"
@@ -107,7 +111,7 @@ def test_clean(body):
     ("## About [ChargeCategory](#col)", "FOCUS017"),
     ("[ChargeCategory](#col:ChargeCategory)", "FOCUS018"),
     ("[Charge Category](#col:ChargeCategory)", "FOCUS018"),
-    ("[ContractApplied](#col:CostAndUsage.ContractApplied)", "FOCUS018"),
+    ("[ContractApplied](#col:CostAndUsage.ContractApplied)", None),
 ])
 def test_reported(body, code):
     codes = run(body)
@@ -162,6 +166,17 @@ def test_completeness_check_runs_only_for_reviewed_kinds():
     assert run(body, front="---\nsemantic:\n  col: mechanical\n---\n\n") == []
     assert run(body, front="---\nsemantic:\n  term: reviewed\n---\n\n") == []
     assert run(body, front=REVIEWED_COL) == ["FOCUS004"]
+
+
+def test_column_tags_in_a_file_with_no_dataset_name_their_dataset():
+    """A column tag in a file with no dataset SHOULD include a Qualifier (FOCUS023)."""
+    assert run("[ChargeCategory](#col) is set.", qualifiers=True) == ["FOCUS023"]
+    assert run("[charge category](#col:ChargeCategory) is set.", qualifiers=True) == ["FOCUS023"]
+    assert run("[ChargeCategory](#col:CostAndUsage.ChargeCategory) is set.", qualifiers=True) == []
+    # A file with a dataset, from its location or its front matter, needs none
+    assert run("[ChargeCategory](#col) is set.", path=IN_CU, qualifiers=True) == []
+    assert run("[ChargeCategory](#col) is set.", front="---\ndataset: CostAndUsage\nsemantic:\n---\n\n",
+               qualifiers=True) == []
 
 
 def test_checks_on_present_tags_run_without_status():

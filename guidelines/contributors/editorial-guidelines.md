@@ -225,8 +225,12 @@ The Tag Text is the link text, which is what readers see. The Tag Target names t
 > **Note:** The Tag Text is the text readers see, so its wording is held to the same editorial standard as the rest of the specification, while its formatting and links come from the build. The build reports some wording conventions for Tag Text: case that differs from the entity's ID, Display Name, or glossary term, a Display Name in a requirement, and a requirement that mixes IDs and Display Names.
 
 * **Datasets:** A column tag in a file under `datasets/<dataset>/` resolves in that dataset. Column tags MUST adhere to the following requirements:
+  * A column tag in a file that has a dataset MUST include a Qualifier when the column is not defined in that dataset (e.g., `#col:BillingPeriod.BillingPeriodStatus` in a Cost and Usage column file).
   * A column tag in a file outside `datasets/` MUST include a Qualifier when several datasets define the column, unless the file's front matter sets `dataset:` (e.g., `#col:CostAndUsage.BilledCost`).
+  * A column tag in a file with no dataset SHOULD include a Qualifier when only one dataset defines the column.
   * A column tag MUST NOT include a Qualifier that names the file's own dataset.
+
+> **Note:** A file has a dataset when it is under `datasets/<dataset>/` or its front matter sets `dataset:`. In a file with no dataset, the Qualifier shows which dataset a column comes from, and the tag still resolves when another dataset later defines the same column.
 
 * **Values:** A value tag (`val`) MUST adhere to the following requirements:
   * The Tag Text MUST be enclosed in double quotes (e.g., `["Usage"](#val:ChargeCategory)`).
