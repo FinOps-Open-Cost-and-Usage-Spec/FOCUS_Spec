@@ -70,7 +70,7 @@ Everything the scripts write under `tools/semantic/build/` is ignored by git.
 
 ## Tests
 
-The tests run locally with pytest. Running them in CI is proposed in #2867. `test_registry_rules.py` and `test_conversion_rules.py` run every case in [Registry Rules](registry-rules.md) and [Conversion Rules](conversion-rules.md), and fail when a guideline section either document cites has changed since the rules were checked against it.
+The tests run locally with pytest. Running them in CI is proposed in #2867. `test_include_front_matter.py` checks that front matter, such as aliases, never reaches the assembled specification. `test_registry_rules.py` and `test_conversion_rules.py` run every case in [Registry Rules](registry-rules.md) and [Conversion Rules](conversion-rules.md), and fail when a guideline section either document cites has changed since the rules were checked against it.
 
 ```bash
 python3 -m pytest specification/tools/semantic/tests

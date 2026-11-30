@@ -265,7 +265,15 @@ semantic:
   * A file under `datasets/` SHOULD NOT contain `dataset:`.
   * An `aliases:` entry SHOULD be a name the specification uses in several places. A name used once SHOULD be written with an Explicit ID instead (e.g., `[covered](#term:covered-charge)`).
 
-> **Note:** The build removes front matter, so readers never see it. `dataset:` sets the dataset that unqualified column tags resolve in, for a file outside `datasets/`. `aliases:` lists other names that resolve to the entity a file defines (e.g., `aliases: [invoice issuer name]`). In `glossary.md`, aliases are listed under the glossary key (e.g., `covered-charge: [covered]`).
+> **Note:** The build removes front matter, so readers never see it. `dataset:` sets the dataset that unqualified column tags resolve in, for a file outside `datasets/`. `aliases:` lists other names that resolve to the entity a file defines (e.g., `aliases: [invoice issuer name]`). In `glossary.md`, which defines many entities, `aliases:` instead maps each glossary key to the list of its aliases:
+
+```yaml
+---
+aliases:
+  covered-charge: [covered]
+  charge: [charged item]
+---
+```
 
 The tools and their checks are in `specification/tools/semantic/`.
 
