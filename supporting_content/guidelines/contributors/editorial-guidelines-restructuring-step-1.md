@@ -28,10 +28,8 @@ The "Editorial Style Guidelines" section ensures consistency and clarity across 
 ## Scope and Governance
 
 <!-- ED-SCP-01 (absorbs ED-REF-05) -->
-Normative requirements are defined and authored exclusively according to the Normative Requirements Guidelines.
-Authors MUST refer to the [Normative Requirements Guidelines](normative-requirements-guidelines.md) when writing or modifying normative requirements.
-
-* **Entity ID References:** Formatting and usage conventions for normative requirements are defined in the Normative Requirements Guidelines.
+<!-- adapted from proposal ED-SCP-01; replaces working_draft L9, L11 and L169 -->
+* **Normative Requirements:** Authors MUST write and modify normative requirements according to the [Normative Requirements Guidelines](normative-requirements-guidelines.md). For normative requirements, the Normative Requirements Guidelines govern how requirements are built, and this document governs editorial conventions such as their formatting, punctuation, and comparison wording.
 
 <!-- ED-SCP-02 -->
 <!-- text from proposal (ED-SCP-02); replaces working_draft note L153 -->
