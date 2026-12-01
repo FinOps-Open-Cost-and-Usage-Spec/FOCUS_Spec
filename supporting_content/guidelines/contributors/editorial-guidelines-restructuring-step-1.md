@@ -340,6 +340,7 @@ To ensure consistent language when describing relationships and evaluations betw
 * **Fenced Code Blocks:** Code and JSON MUST be in fenced code blocks with a language tag (for example, `json` or `sql`).
 
 <!-- ED-COD-02 (absorbs ED-COD-03) -->
+<!-- exception to the scope of #2847: text from review (PR #2848, jpradocueva), reworded by ijurica; replaces working_draft L264; aligned with specification/tests/test_json_blocks.py -->
 * **Valid JSON:** Every block fenced as `json` MUST parse as JSON.
 * **JSON Quotation Marks:** JSON keys MUST use double quotation marks.
 
