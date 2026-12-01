@@ -8,7 +8,7 @@ The "Editorial Style Guidelines" section ensures consistency and clarity across 
 * [Scope and Governance](#scope-and-governance)
 * [Core Editorial Rules](#core-editorial-rules)
   * [Document Structure](#document-structure)
-  * [Entity References](#entity-references)
+  * [Entity and Glossary References](#entity-and-glossary-references)
   * [Linking](#linking)
   * [Wording](#wording)
   * [Punctuation and Characters](#punctuation-and-characters)
@@ -83,7 +83,7 @@ These guidelines can be modified through a Pull Request (PR), which the members 
 <!-- ED-STR-06 -->
 <!-- ED-STR-06: no working_draft source -->
 
-### Entity References
+### Entity and Glossary References
 
 <!-- ED-REF-03 (absorbs ED-REF-01, ED-REF-02) -->
 * **Entity ID Formatting:** Entity IDs MUST be formatted without spaces.

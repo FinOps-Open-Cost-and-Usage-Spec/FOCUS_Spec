@@ -114,7 +114,7 @@ AI agents generating or reviewing content MUST act as strict technical editors e
 
 These conventions summarize the [Editorial Guidelines](guidelines/contributors/editorial-guidelines.md). Where they conflict, the Editorial Guidelines prevail.
 
-#### Entity References
+#### Entity and Glossary References
 
 * **Column/Attribute IDs:** PascalCase without spaces (e.g., PricingQuantity). Entity IDs MUST be used in normative text sections.
 * **Column/Attribute Display Names:** Normal text with spaces (e.g., "Pricing Quantity"). These SHOULD be used in introductory or explanatory non-normative text.
