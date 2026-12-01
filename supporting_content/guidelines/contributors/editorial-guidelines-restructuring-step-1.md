@@ -264,6 +264,25 @@ To ensure consistent language when describing relationships and evaluations betw
 <!-- ED-CAL-08 -->
 * **Multiple Notes:** When multiple notes are present in the same context, they SHOULD be grouped within a single blockquote and expressed as bullet points.
 
+#### Status Notes
+
+<!-- ED-CAL-21 -->
+* **Informative Status Note:** Each of the following files MUST include an informative, non-normative status note directly below its first heading:
+  * `specification/overview.md`
+  * `specification/supported_features/supported_features_overview.md`
+  * `specification/appendix/appendix_overview.md`
+
+<!-- ED-CAL-22 -->
+* **Informative Status Note Scope:**
+  * Each note MUST refer only to the section identified by that heading (e.g., "The Appendix").
+  * The note MUST NOT be placed under the subheadings of that heading, including a heading originating from a nested file.
+  * The Conventions section in `specification/overview.md` MUST identify the same headings and exceptions as the corresponding notes, and SHOULD link to each of those headings.
+* **Example** (Markdown, illustrative):
+
+  ```md
+  > **Note:** The Appendix, except the Rounding Variance Tolerance appendix entry, is informative and non-normative. It does not define requirements.
+  ```
+
 #### Exceptions
 
 <!-- ED-CAL-09 -->
@@ -299,25 +318,6 @@ To ensure consistent language when describing relationships and evaluations betw
 
   * This rule does not apply when ChargeCategory is "Adjustment".
   * This rule does not apply when ChargeCategory is "Tax".
-  ```
-
-#### Status Notes
-
-<!-- ED-CAL-21 -->
-* **Informative Status Note:** Each of the following files MUST include an informative, non-normative status note directly below its first heading:
-  * `specification/overview.md`
-  * `specification/supported_features/supported_features_overview.md`
-  * `specification/appendix/appendix_overview.md`
-
-<!-- ED-CAL-22 -->
-* **Informative Status Note Scope:**
-  * Each note MUST refer only to the section identified by that heading (e.g., "The Appendix").
-  * The note MUST NOT be placed under the subheadings of that heading, including a heading originating from a nested file.
-  * The Conventions section in `specification/overview.md` MUST identify the same headings and exceptions as the corresponding notes, and SHOULD link to each of those headings.
-* **Example** (Markdown, illustrative):
-
-  ```md
-  > **Note:** The Appendix, except the Rounding Variance Tolerance appendix entry, is informative and non-normative. It does not define requirements.
   ```
 
 ### Example Conventions
