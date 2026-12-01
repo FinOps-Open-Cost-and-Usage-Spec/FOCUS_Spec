@@ -102,6 +102,10 @@ To ensure complete and error-free removal of deprecated entities from the FOCUS 
 
 Preview is a status for a FOCUS dataset published in a version of FOCUS so implementers can build it and report what they find. A dataset with this status is called a preview. See [Preview](../../specification/overview.md#preview) in the specification for the definition.
 
+Each preview has a tracking issue with a scope list, which names the requirements excluded from conformance and the supporting entities that are part of the preview (see [Designating a Preview](#designating-a-preview)).
+
+A supporting entity is an entity defined outside a preview dataset's own section that the dataset depends on and that exists only for the preview (e.g., an operating model condition, or an object schema such as the SKU Price Eligibility Object Schema that the SKU Price dataset uses). A requirement is not a supporting entity.
+
 ### Designating a Preview
 
 A FOCUS dataset preview MUST adhere to the following requirements:
@@ -113,6 +117,7 @@ A FOCUS dataset preview MUST adhere to the following requirements:
 * A preview MUST NOT be a FOCUS dataset that an earlier version published without preview status.
 * A preview MUST have a tracking issue for its progress toward leaving preview status.
 * A preview MUST include normative requirements written the same way as any other requirements (e.g., a `MUST` is not relaxed to `SHOULD` because the dataset is a preview).
+* A preview MUST be designated by a pull request with the same review and approval as any other pull request in its release, including approval by FOCUS Members.
 * A preview MAY be omitted without affecting conformance to the FOCUS specification.
 * A preview MAY change in the next version without a deprecation notice.
 * The Specification MUST follow the normal change management process for all entities when not marked as preview.
@@ -120,11 +125,15 @@ A FOCUS dataset preview MUST adhere to the following requirements:
 A preview tracking issue MUST adhere to the following requirements:
 
 * A preview tracking issue MUST list any questions to learn from generating or using the dataset, and who raised each one.
-* A preview tracking issue MUST include the scope list, naming each requirement excluded from conformance, including any in other datasets that exist only for the preview.
+* A preview tracking issue MUST include the scope list, naming each requirement excluded from conformance, including any outside the dataset that exist only for the preview.
+* A preview tracking issue MUST NOT name on the scope list a requirement outside the dataset unless that requirement exists only for the preview.
 * A preview tracking issue MUST name in the scope list each supporting entity outside the dataset that the preview includes (e.g., an operating model condition).
 * A preview tracking issue SHOULD list at least one early implementer, who is any person or organization, inside or outside the working group, that will generate or use the dataset to answer open questions.
 * A preview tracking issue MUST state the date of the next status decision.
 * A preview tracking issue MUST record that a request for comments went to existing data generators, and who responded.
+* A preview tracking issue MUST name a single person who keeps it up to date.
+* A preview tracking issue SHOULD have these sections, in this order: a detailed description, the pull requests, the open questions, the scope list, and the definition of done.
+* A preview tracking issue's definition of done SHOULD list the other requirements in this list as checklist items (e.g., the early implementer, the date of the next status decision, and the request for comments).
 
 ### Marking a Preview
 
@@ -132,17 +141,25 @@ A preview tracking issue MUST adhere to the following requirements:
 * Add "(preview)" after the dataset's name in listings (e.g., the data model dataset table).
 * Add a note to each section outside the dataset that has requirements on the scope list or defines a supporting entity on it (e.g., the Charge Category column in Cost and Usage), naming them and stating that, while the dataset is in preview, those requirements are excluded from conformance and those supporting entities may change without a deprecation notice.
 * Record the preview and every later change to it in the version changelog, with migration notes.
+* Add "(preview)" after the name of each preview dataset in the version's release notes, including a preview extended from an earlier version, and state there that only the datasets named as previews are previews.
+* Name each preview dataset as a preview on the FOCUS website and in announcements, wherever they list what a version includes.
 * Set the status of each requirement on the scope list to Preview in the requirements model.
 * Set each Version Introduced section in the dataset, including its columns, to `Preview: <version>` (e.g., `Preview: 1.5`).
 * Set the Version Introduced section of each supporting entity on the scope list to `Preview: <version>`, unless the tracking issue explicitly notes an exception for that entity.
 
 ### Exiting Preview
 
-At each later version, FOCUS Members choose one outcome and record it with its evidence in the tracking issue:
+At each later version, FOCUS Members choose one outcome and record it with its evidence in the tracking issue. The first choice comes in the version after the one that introduced the preview. They make each choice at that version's release gates.
 
-* **Promote:** Remove the preview designation once the open questions are addressed. The dataset's requirements become Active in the requirements model, and the "(preview)" label and Preview notes are removed. Each Version Introduced section is updated to include the general availability (GA) version (e.g., `Preview: 1.5 · GA: 1.6`).
+* **Promote:** Remove the preview designation once the open questions are addressed. The dataset's requirements become Active in the requirements model, and the "(preview)" label and Preview notes are removed. Each Version Introduced section is updated to include the general availability (GA) version (e.g., `Preview: 1.5 · GA: 1.6`). A supported feature that depends on the dataset is the exception: it becomes generally available only when every FOCUS entity it depends on is generally available. Until then, it keeps a Preview note that names only the entities that are still a preview.
 * **Extend:** Keep the preview for one more version, with a plan for the next evidence.
 * **Remove:** Remove the dataset without a deprecation notice or retention period. This is the default when there is no new evidence since the last decision.
+
+A finding is a result recorded in the tracking issue by someone who generated or used the dataset with real data (e.g., a data generator's output, or billing data a practitioner converted). Evidence is one or more findings.
+
+A preview has enough evidence to promote when its tracking issue records an answer to each open question and at least one finding. Each answer comes from a finding, or states why the question no longer applies.
+
+No new evidence means the tracking issue has no new finding since the last decision. Before the first status decision, the last decision is the FOCUS Members approval of the pull request that marks the dataset as a preview. An open question marked as no longer applying is not a finding, and neither is a request for comments that gets no response.
 
 ## Change Type Classification
 
