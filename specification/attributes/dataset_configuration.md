@@ -17,11 +17,11 @@ A *FOCUS dataset* is configured through the following options. Each applies to *
 | Option | Description | Default |
 | --- | --- | --- |
 | Columns | Columns to include. | Default column set, when offered |
-| PeriodStart | Beginning (inclusive) of the period to deliver. Rows whose period ends on or before PeriodStart are excluded. | Start of the current [*billing period*](#glossary:billing-period) |
+| PeriodStart | Beginning (inclusive) of the period to deliver. Rows whose period ends on or before PeriodStart are excluded. | Start of the current [*billing period*](#glossary:billing-period), when UpdatedSince is not set |
 | PeriodEnd | End (exclusive) of the period to deliver. Rows whose period starts on or after PeriodEnd are excluded. | None |
-| UpdatedSince | Only rows last updated after this time are delivered. Use to receive only changes since an earlier delivery. | None (all rows in the period) |
+| UpdatedSince | Only rows last updated after this time are delivered. Use to receive only changes since an earlier delivery. | None (latest version of all rows in the period) |
 
-Not setting UpdatedSince delivers every row in the period, so practitioners receive every row they may need. Setting it reduces data size. Defaults differ by delivery:
+Not setting UpdatedSince delivers the latest version of every row in the period, so practitioners receive every row they may need. Setting it reduces data size. Defaults differ by delivery:
 
 * *Request-based delivery*: UpdatedSince is not set.
 * First *scheduled delivery*: UpdatedSince is not set.
@@ -38,26 +38,28 @@ Dataset conforming to DatasetConfiguration attribute MUST adhere to the followin
 * *FOCUS dataset* MUST adhere to the following requirements when the dataset declares period columns:
   * *FOCUS dataset* MUST be configurable with a PeriodStart option.
   * *FOCUS dataset* MUST be configurable with a PeriodEnd option.
-  * *FOCUS dataset* MUST use the start of the current *billing period* as PeriodStart when PeriodStart is not configured.
+  * *FOCUS dataset* MUST use the start of the current *billing period* as PeriodStart when PeriodStart is not configured and UpdatedSince is not set.
   * *FOCUS dataset* MUST NOT include rows with a period that ends on or before PeriodStart.
   * *FOCUS dataset* MUST NOT include rows with a period that starts on or after PeriodEnd.
-  * *FOCUS dataset* MUST include rows with a period that has no start and ends after PeriodStart.
 * *FOCUS dataset* MUST adhere to the following requirements when the dataset declares a [*row key*](#glossary:row-key):
   * *FOCUS dataset* MUST NOT have rows that represent different entities with the same *row key* values.
   * *FOCUS dataset* MUST have a unique *row key* value for each row when the dataset does not declare a last-updated column.
   * *FOCUS dataset* MUST have the same *row key* values across rows that represent versions of the same entity when the dataset declares a last-updated column.
   * *FOCUS dataset* MUST NOT have multiple rows with the same *row key* and last-updated column values within a single dataset artifact when the dataset declares a last-updated column.
+* *FOCUS dataset* MUST NOT have a last-updated column value earlier than the time the row became available for delivery when the dataset declares a last-updated column.
 * *FOCUS dataset* MUST adhere to the following requirements when the dataset declares a last-updated column and a *row key*:
   * *FOCUS dataset* MUST be configurable with an UpdatedSince option.
-  * *FOCUS dataset* MUST use the latest last-updated column value of the previous delivery as UpdatedSince for each scheduled delivery after the first.
-* *FOCUS dataset* MUST adhere to the following requirements when UpdatedSince is not set:
-  * *FOCUS dataset* MUST include all rows not excluded by PeriodStart or PeriodEnd.
-  * *FOCUS dataset* MUST include only the row with the latest last-updated column value for each *row key* when the dataset declares a last-updated column and a *row key*.
-  * *FOCUS dataset* MUST include rows with a period that starts before PeriodStart and has no end or ends after PeriodStart.
-* *FOCUS dataset* MUST adhere to the following requirements when UpdatedSince is set:
-  * *FOCUS dataset* MUST include every row last updated after UpdatedSince.
-  * *FOCUS dataset* MUST NOT include rows last updated on or before UpdatedSince.
-  * *FOCUS dataset* MUST NOT include rows included in the previous delivery.
+  * *FOCUS dataset* MUST use the latest last-updated column value of the previous delivery as UpdatedSince for each scheduled delivery after the first, unless UpdatedSince is configured.
+  * *FOCUS dataset* MUST allow UpdatedSince to be configured as none for a scheduled delivery.
+  * *FOCUS dataset* MUST adhere to the following requirements when UpdatedSince is not set:
+    * *FOCUS dataset* MUST include all rows not excluded by PeriodStart or PeriodEnd.
+    * *FOCUS dataset* MUST include rows with a period that starts before PeriodStart and has no end or ends after PeriodStart.
+    * *FOCUS dataset* MUST include rows with a period that has no start and ends after PeriodStart.
+    * *FOCUS dataset* MUST NOT include a row when another row with the same *row key* has a later last-updated column value.
+  * *FOCUS dataset* MUST adhere to the following requirements when UpdatedSince is set:
+    * *FOCUS dataset* MUST include every row last updated after UpdatedSince that is not excluded by PeriodStart or PeriodEnd.
+    * *FOCUS dataset* MUST NOT include rows last updated on or before UpdatedSince.
+    * *FOCUS dataset* MUST NOT include rows included in the previous scheduled delivery.
 
 ## Example
 

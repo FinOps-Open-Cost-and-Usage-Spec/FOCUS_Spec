@@ -16,7 +16,7 @@ Most prices do not change from month to month. If a service provider re-sends th
 
 PeriodStart and PeriodEnd select prices by effective period (SkuPriceEffectiveStart, SkuPriceEffectiveEnd). UpdatedSince selects by SkuPriceLastUpdated. They answer different questions: which prices applied during a period, and which prices changed since a time. A price announced in July for January changes in July, so only UpdatedSince finds it for a practitioner pulling changes in July.
 
-UpdatedSince is not set by default so practitioners fall into the pit of success and receive every row they may need. Setting it is the opt-in that delivers the size savings below. A request-based delivery cannot know whether the practitioner has earlier data, so it never sets it. Scheduled deliveries after the first set it to the latest last-updated value in the previous delivery. PeriodStart and PeriodEnd default independently of UpdatedSince. Scheduled deliveries after the first set PeriodStart to the earliest date so changes (e.g., future-dated prices, retirements) are not missed.
+UpdatedSince is not set by default so practitioners fall into the pit of success and receive every row they may need. Setting it is the opt-in that delivers the size savings below. A request-based delivery cannot know whether the practitioner has earlier data, so it never sets it. Scheduled deliveries after the first set it to the latest last-updated value in the previous delivery. PeriodEnd has no default. PeriodStart defaults to the start of the current billing period only when UpdatedSince is not set. When UpdatedSince is set, PeriodStart has no default, so changes (e.g., future-dated prices, retirements, late-arriving rows) are not missed.
 
 The row key lets a practitioner tell which delivered row a new version supersedes. Cost and Usage has no last-updated column or defined key, so UpdatedSince does not apply to it. A ChargeLastUpdated column could be proposed separately. PeriodStart and PeriodEnd can apply to it using ChargePeriodStart and ChargePeriodEnd once it declares a period.
 
@@ -33,7 +33,7 @@ The row key lets a practitioner tell which delivered row a new version supersede
 
 > **Note:** Append (versioned) means each row is a new version that supersedes earlier rows with the same row key. Additive Append, where rows only add, is a different case.
 
-If PeriodStart and PeriodEnd are left at their defaults in scenario 3, only prices active on or after the start of the current billing period are returned.
+A practitioner who sets PeriodStart with UpdatedSince can miss rows that arrive late. Leave PeriodStart unset to receive every changed row.
 
 The first scheduled delivery uses scenario 1 or 2 so the practitioner starts with all prices.
 
@@ -79,10 +79,10 @@ Each changed row must be delivered once. Duplicates raise support requests becau
 A data generator does not need to track every row it delivered. It can use a dated query instead:
 
 * Pick a cutoff time behind data processing, so no row is still changing at the cutoff.
-* Deliver rows last updated after UpdatedSince and up to the cutoff.
-* Use the latest last-updated value delivered as UpdatedSince for the next delivery.
+* Deliver rows last updated after UpdatedSince, as of the cutoff.
+* Use the latest last-updated value delivered as UpdatedSince for the next delivery. Rows updated after the cutoff arrive in that delivery.
 
-Example: for a request at 12:00 with a 1-hour margin, deliver rows updated through 11:00. A row added at 12:01 cannot be missed or repeated, because the next delivery starts after 11:00.
+Example: for a request at 12:00 with a 1-hour margin, deliver rows last updated after UpdatedSince, as of 11:00. A row added at 12:01 cannot be missed or repeated, because the next delivery returns rows last updated after 11:00.
 
 ## Implementation Notes
 
