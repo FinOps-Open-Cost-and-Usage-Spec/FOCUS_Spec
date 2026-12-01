@@ -14,7 +14,7 @@ The "Editorial Style Guidelines" section ensures consistency and clarity across 
   * [Punctuation and Characters](#punctuation-and-characters)
   * [Lists](#lists)
   * [Callouts](#callouts)
-  * [Examples](#examples)
+  * [Example Conventions](#example-conventions)
   * [Code and JSON](#code-and-json)
   * [Tables](#tables)
 * [Column Editorial Rules](#column-editorial-rules)
@@ -320,7 +320,7 @@ To ensure consistent language when describing relationships and evaluations betw
   > **Note:** The Appendix, except the Rounding Variance Tolerance appendix entry, is informative and non-normative. It does not define requirements.
   ```
 
-### Examples
+### Example Conventions
 
 <!-- ED-CAL-15 -->
 * **Valid Examples:** Examples MUST reflect valid combinations of values defined in the specification.
