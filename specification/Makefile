@@ -117,6 +117,12 @@ endif
 ifeq ($(semantic),1)
 	@echo "Checking entity definitions and building the semantic registry..."
 	python3 $(SEMANTIC_TOOLS)/build_registry.py --spec-dir . --out $(SEMANTIC_REGISTRY) --rm-release none $(if $(filter 1,$(force)),,--strict)
+	@echo "Checking the conversion status of files that list a tag kind as mechanical..."
+ifeq ($(force),1)
+	-@python3 $(SEMANTIC_TOOLS)/tag_sources.py --check --registry $(SEMANTIC_REGISTRY) $(SPEC_SOURCE_MDFILES)
+else
+	@python3 $(SEMANTIC_TOOLS)/tag_sources.py --check --registry $(SEMANTIC_REGISTRY) $(SPEC_SOURCE_MDFILES)
+endif
 	PYTHONPATH=../vendored/ FOCUS_SEMANTIC=1 $(MARKDOWNPP) spec.mdpp -o spec.semantic.md
 	@echo "Resolving semantic tags..."
 	python3 $(SEMANTIC_TOOLS)/resolve_semantic.py --registry $(SEMANTIC_REGISTRY) $(if $(filter 1,$(force)),--no-strict) spec.semantic.md -o $@

@@ -221,6 +221,7 @@ The Tag Text is the link text, which is what readers see. The Tag Target names t
   * A file that contains a semantic tag MUST contain `semantic:` front matter.
   * Each key MUST be a Kind.
   * Each value MUST be `mechanical` or `reviewed`.
+  * In a file that lists a Kind as `mechanical`, each reference of that Kind that the [conversion rules](../../specification/tools/semantic/conversion-rules.md) convert MUST be a semantic tag.
   * In a file that lists a Kind as `reviewed`, each reference of that Kind MUST be a semantic tag.
 
 > **Note:** `mechanical` means the conversion tool converted the Kind. `reviewed` means a person has also decided every reference the tool left. Today the build checks `reviewed` only for `col`, by reporting an untagged ColumnId; the checks for the other Kinds are added during the migration. The `semantic:` key and these requirements are temporary, and are revised when the whole specification is converted.

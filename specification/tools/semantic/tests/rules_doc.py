@@ -1,4 +1,4 @@
-"""Reading the rules documents (e.g., registry-rules.md) for their tests.
+"""Reading the rules documents (conversion-rules.md, registry-rules.md) for their tests.
 
 Each document has rule sections (level-3 headings) with a **Basis:** line that links
 to the guideline sections the rule rests on, and fenced ```text blocks holding cases.

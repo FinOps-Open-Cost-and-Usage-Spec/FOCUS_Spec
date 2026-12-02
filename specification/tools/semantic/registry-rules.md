@@ -10,7 +10,7 @@ It serves three purposes:
 
 Much of the structure the registry reads is existing practice that no guideline states. Each rule says so in its **Basis**, and [What the Guidelines Do Not State](#what-the-guidelines-do-not-state) lists it in one place. A finding means two places that should agree do not. It does not say which one is wrong.
 
-The check codes are summarized in the [README](README.md#check-codes).
+How references are converted to tags is in [Conversion Rules](conversion-rules.md). The check codes are summarized in the [README](README.md#check-codes).
 
 ## How to Read the Cases
 

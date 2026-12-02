@@ -56,8 +56,8 @@ kind has been converted in it. The keys are the tag kinds and the values are
 * Completeness checks, which report a reference that is not tagged, run only for
   the kinds a file lists as "reviewed". FOCUS004 (untagged ColumnId) is the
   completeness check for col.
-* "mechanical" is checked by the conversion tool, which comes with the
-  conversion steps.
+* "mechanical" is checked by tag_sources.py --check, which fails when rerunning
+  the converter for that kind would change the file.
 * FOCUS020 reports a "semantic:" value that is not a mapping of known kinds to
   known statuses.
 * FOCUS023 warns when a column tag in a file with no dataset has no
