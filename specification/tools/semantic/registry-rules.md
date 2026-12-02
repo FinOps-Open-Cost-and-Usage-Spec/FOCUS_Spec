@@ -59,7 +59,7 @@ Anchors follow the markdown-pp anchor rules: each heading is lowercased, whitesp
 
 ### Datasets
 
-**Basis:** [Overview and Purpose > FOCUS datasets](../../../guidelines/contributors/normative-requirements-guidelines.md#overview-and-purpose), [Dataset Entities](../../../guidelines/contributors/normative-requirements-guidelines.md#dataset-entities), [Section Structure > Consistent Subsection Titles](../../../guidelines/contributors/editorial-guidelines.md#section-structure), [FOCUS-defined Directories](../../../guidelines/contributors/repository-naming-conventions.md#focus-defined-directories), [Key Modifications > Automatic Anchor Generation](../../../guidelines/contributors/markdownpp-guidelines.md#key-modifications)
+**Basis:** [Overview and Purpose > FOCUS datasets](../../../guidelines/contributors/normative-requirements-guidelines.md#overview-and-purpose), [Dataset Entities](../../../guidelines/contributors/normative-requirements-guidelines.md#dataset-entities), [Document Structure > Consistent Subsection Titles](../../../guidelines/contributors/editorial-guidelines.md#document-structure), [FOCUS-defined Directories](../../../guidelines/contributors/repository-naming-conventions.md#focus-defined-directories), [Key Modifications > Automatic Anchor Generation](../../../guidelines/contributors/markdownpp-guidelines.md#key-modifications)
 
 | Field | Taken from |
 | :--- | :--- |
@@ -133,7 +133,7 @@ WARN REG016 folder name "invoice_detail" and ID InvoiceDetail disagree
 
 ### Columns
 
-**Basis:** [Overview and Purpose > FOCUS columns](../../../guidelines/contributors/normative-requirements-guidelines.md#overview-and-purpose), [Dataset Column Entities](../../../guidelines/contributors/normative-requirements-guidelines.md#dataset-column-entities), [Cross-Dataset Column Definitions > Same Column Names Across Datasets](../../../guidelines/contributors/normative-requirements-guidelines.md#cross-dataset-column-definitions), [Normative Requirements > Column & Attribute IDs](../../../guidelines/contributors/editorial-guidelines.md#normative-requirements), [Normative Requirements > Column & Attribute Names](../../../guidelines/contributors/editorial-guidelines.md#normative-requirements), [Section Structure > Consistent Subsection Order](../../../guidelines/contributors/editorial-guidelines.md#section-structure), [Example](../../../guidelines/contributors/editorial-guidelines.md#example), [FOCUS-defined Markdown and MarkdownPP files](../../../guidelines/contributors/repository-naming-conventions.md#focus-defined-markdown-and-markdownpp-files), [File-Level Header Structure](../../../guidelines/contributors/markdownpp-guidelines.md#file-level-header-structure)
+**Basis:** [Overview and Purpose > FOCUS columns](../../../guidelines/contributors/normative-requirements-guidelines.md#overview-and-purpose), [Dataset Column Entities](../../../guidelines/contributors/normative-requirements-guidelines.md#dataset-column-entities), [Cross-Dataset Column Definitions > Same Column Names Across Datasets](../../../guidelines/contributors/normative-requirements-guidelines.md#cross-dataset-column-definitions), [Entity and Glossary References > Entity ID Formatting](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Entity and Glossary References > Entity ID Case](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Entity and Glossary References > Display Names Formatting](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Document Structure > Consistent Subsection Order](../../../guidelines/contributors/editorial-guidelines.md#document-structure), [Column Examples](../../../guidelines/contributors/editorial-guidelines.md#column-examples), [FOCUS-defined Markdown and MarkdownPP files](../../../guidelines/contributors/repository-naming-conventions.md#focus-defined-markdown-and-markdownpp-files), [File-Level Header Structure](../../../guidelines/contributors/markdownpp-guidelines.md#file-level-header-structure)
 
 | Field | Taken from |
 | :--- | :--- |
@@ -255,7 +255,7 @@ WARN REG016 file name "billed_cost.md" and ID BilledCost disagree
 
 ### Allowed Values
 
-**Basis:** [Normative Requirements > Column Values](../../../guidelines/contributors/editorial-guidelines.md#normative-requirements). None in the guidelines for the Allowed Values section or its table.
+**Basis:** [Entity and Glossary References > Column Values](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references). None in the guidelines for the Allowed Values section or its table.
 
 | Field | Taken from |
 | :--- | :--- |
@@ -442,7 +442,7 @@ WARN REG014 no level-2 heading "Contract Applied Object" for ContractAppliedObje
 
 ### Attributes
 
-**Basis:** [Overview and Purpose > FOCUS attributes](../../../guidelines/contributors/normative-requirements-guidelines.md#overview-and-purpose), [Normative Requirements > Column & Attribute IDs](../../../guidelines/contributors/editorial-guidelines.md#normative-requirements), [Normative Requirements > Column & Attribute Names](../../../guidelines/contributors/editorial-guidelines.md#normative-requirements), [Section Structure > Consistent Subsection Titles](../../../guidelines/contributors/editorial-guidelines.md#section-structure), [FOCUS-defined Markdown and MarkdownPP files](../../../guidelines/contributors/repository-naming-conventions.md#focus-defined-markdown-and-markdownpp-files)
+**Basis:** [Overview and Purpose > FOCUS attributes](../../../guidelines/contributors/normative-requirements-guidelines.md#overview-and-purpose), [Entity and Glossary References > Entity ID Formatting](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Entity and Glossary References > Entity ID Case](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Entity and Glossary References > Display Names Formatting](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Document Structure > Consistent Subsection Titles](../../../guidelines/contributors/editorial-guidelines.md#document-structure), [FOCUS-defined Markdown and MarkdownPP files](../../../guidelines/contributors/repository-naming-conventions.md#focus-defined-markdown-and-markdownpp-files)
 
 | Field | Taken from |
 | :--- | :--- |
@@ -488,7 +488,7 @@ WARN REG016 file name "numeric_format.md" and ID NumericFormat disagree
 
 ### Operating Model Conditions
 
-**Basis:** [Overview and Purpose > FOCUS Operating Model Conditions](../../../guidelines/contributors/normative-requirements-guidelines.md#overview-and-purpose), [Section Structure > Consistent Subsection Titles](../../../guidelines/contributors/editorial-guidelines.md#section-structure), [FOCUS-defined Markdown and MarkdownPP files](../../../guidelines/contributors/repository-naming-conventions.md#focus-defined-markdown-and-markdownpp-files)
+**Basis:** [Overview and Purpose > FOCUS Operating Model Conditions](../../../guidelines/contributors/normative-requirements-guidelines.md#overview-and-purpose), [Document Structure > Consistent Subsection Titles](../../../guidelines/contributors/editorial-guidelines.md#document-structure), [FOCUS-defined Markdown and MarkdownPP files](../../../guidelines/contributors/repository-naming-conventions.md#focus-defined-markdown-and-markdownpp-files)
 
 | Field | Taken from |
 | :--- | :--- |
@@ -575,7 +575,7 @@ WARN REG016 file name "allocated_method_details.json" and ID AllocatedMethodDeta
 
 ### Metadata
 
-**Basis:** [Section Structure > Consistent Subsection Titles](../../../guidelines/contributors/editorial-guidelines.md#section-structure), [FOCUS-defined Directories](../../../guidelines/contributors/repository-naming-conventions.md#focus-defined-directories), [FOCUS-defined Markdown and MarkdownPP files](../../../guidelines/contributors/repository-naming-conventions.md#focus-defined-markdown-and-markdownpp-files). None in the guidelines for metadata collections or the Metadata ID and Metadata Name sections.
+**Basis:** [Document Structure > Consistent Subsection Titles](../../../guidelines/contributors/editorial-guidelines.md#document-structure), [FOCUS-defined Directories](../../../guidelines/contributors/repository-naming-conventions.md#focus-defined-directories), [FOCUS-defined Markdown and MarkdownPP files](../../../guidelines/contributors/repository-naming-conventions.md#focus-defined-markdown-and-markdownpp-files). None in the guidelines for metadata collections or the Metadata ID and Metadata Name sections.
 
 | Field | Taken from |
 | :--- | :--- |
@@ -629,7 +629,7 @@ Findings: none
 
 ### Glossary Terms
 
-**Basis:** [Normative Requirements > Glossary](../../../guidelines/contributors/editorial-guidelines.md#normative-requirements). None in the guidelines for the format of a glossary entry or how its key is formed.
+**Basis:** [Entity and Glossary References > Glossary Links](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references). None in the guidelines for the format of a glossary entry or how its key is formed.
 
 | Field | Taken from |
 | :--- | :--- |
@@ -816,20 +816,21 @@ WARN REG017 rule EntityName "Billed Costs" and specification name "Billed Cost"
 
 ## Guideline Sections
 
-Each guideline section a rule cites, the rules that cite it (separated by semicolons), and a fingerprint of its text. A section is a heading, or an item under it: a bold label in a list or paragraph, or a row of the conventions table under Normative Requirements in the Editorial Guidelines. When a test reports that a fingerprint changed, read the section, check the rules that cite it, update them and their cases where the section now says something different, and then update the fingerprint. `python3 tests/test_registry_rules.py` prints the current table.
+Each guideline section a rule cites, the rules that cite it (separated by semicolons), and a fingerprint of its text. A section is a heading, or an item under it: a bold label in a list or paragraph. When a test reports that a fingerprint changed, read the section, check the rules that cite it, update them and their cases where the section now says something different, and then update the fingerprint. `python3 tests/test_registry_rules.py` prints the current table.
 
 | Guideline | Section | Cited by | Fingerprint |
 | :--- | :--- | :--- | :--- |
-| `editorial-guidelines.md` | Example | Columns | `ac1d4234b00b` |
-| `editorial-guidelines.md` | Normative Requirements > Column & Attribute IDs | Columns; Attributes | `1b1001dadc90` |
-| `editorial-guidelines.md` | Normative Requirements > Column & Attribute Names | Columns; Attributes | `f7c107adbdbc` |
-| `editorial-guidelines.md` | Normative Requirements > Column Values | Allowed Values | `04eff37d0b78` |
-| `editorial-guidelines.md` | Normative Requirements > Glossary | Glossary Terms | `f5425e8a09be` |
-| `editorial-guidelines.md` | Section Structure > Consistent Subsection Order | Columns | `6e1091fb50a6` |
-| `editorial-guidelines.md` | Section Structure > Consistent Subsection Titles | Datasets; Attributes; Operating Model Conditions; Metadata | `c910eb977165` |
+| `editorial-guidelines.md` | Column Examples | Columns | `9c04c229429b` |
+| `editorial-guidelines.md` | Document Structure > Consistent Subsection Order | Columns | `8dce7f23d1d6` |
+| `editorial-guidelines.md` | Document Structure > Consistent Subsection Titles | Datasets; Attributes; Operating Model Conditions; Metadata | `c910eb977165` |
+| `editorial-guidelines.md` | Entity and Glossary References > Column Values | Allowed Values | `f88ebc8be801` |
+| `editorial-guidelines.md` | Entity and Glossary References > Display Names Formatting | Columns; Attributes | `c2cc16ddc187` |
+| `editorial-guidelines.md` | Entity and Glossary References > Entity ID Case | Columns; Attributes | `00e0d0053f48` |
+| `editorial-guidelines.md` | Entity and Glossary References > Entity ID Formatting | Columns; Attributes | `06337462c8ed` |
+| `editorial-guidelines.md` | Entity and Glossary References > Glossary Links | Glossary Terms | `c98fe83fa2ac` |
 | `editorial-guidelines.md` | Semantic Tags > Datasets | Front Matter | `eb6aba9247a4` |
 | `editorial-guidelines.md` | Semantic Tags > Front Matter | Names and Aliases; Front Matter | `137049e83ecd` |
-| `editorial-guidelines.md` | Semantic Tags > Tag Text | Names and Aliases | `98cc46066617` |
+| `editorial-guidelines.md` | Semantic Tags > Tag Text | Names and Aliases | `04ed238cd9e1` |
 | `markdownpp-guidelines.md` | File-Level Header Structure | Columns | `e9df172c7212` |
 | `markdownpp-guidelines.md` | Key Modifications > Automatic Anchor Generation | Datasets; JSON Schemas | `4cfc08ad3fb6` |
 | `normative-requirements-guidelines.md` | Cross-Dataset Column Definitions > Same Column Names Across Datasets | Columns | `fb22cfd8a208` |
@@ -852,7 +853,7 @@ Each guideline section a rule cites, the rules that cite it (separated by semico
 The registry relies on this structure, and no guideline states it. Each item is existing practice in the specification source:
 
 * A dataset is defined by `datasets/<folder>/dataset.md`, and its columns by the files in `datasets/<folder>/columns/`.
-* The titles of the ID and name sections for each kind: Dataset ID and Display Name, Column ID and Display Name, Attribute ID and Attribute Name, Operating Model Condition ID and Display Name, Metadata ID and Metadata Name, and Object ID and Object Display Name (or Value ID and Value Display Name). Section Structure asks for consistent subsection titles for each entity type without naming them, and its example order says "Entity ID, Display Name".
+* The titles of the ID and name sections for each kind: Dataset ID and Display Name, Column ID and Display Name, Attribute ID and Attribute Name, Operating Model Condition ID and Display Name, Metadata ID and Metadata Name, and Object ID and Object Display Name (or Value ID and Value Display Name). Document Structure asks for consistent subsection titles for each entity type without naming them, and its example order says "Entity ID, Display Name".
 * An Allowed Values section holds a table whose "Value" column lists the values.
 * A column's Content Constraints table has a "Dataset" row that names its dataset.
 * A JSON object is defined in its column's file, under a level-2 heading named by the object, with level-3 Object ID and Object Display Name sections.

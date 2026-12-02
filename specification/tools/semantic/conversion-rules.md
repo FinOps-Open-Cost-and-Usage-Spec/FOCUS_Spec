@@ -53,7 +53,7 @@ These rules carry over what today's markup already says, without reading the pro
 
 ### Entity Links
 
-**Basis:** [Linking > Linking on First Occurrence](../../../guidelines/contributors/editorial-guidelines.md#linking), [Normative Requirements > Column & Attribute Names](../../../guidelines/contributors/editorial-guidelines.md#normative-requirements), [Normative Requirements > Glossary](../../../guidelines/contributors/editorial-guidelines.md#normative-requirements)
+**Basis:** [Linking > Linking on First Occurrence](../../../guidelines/contributors/editorial-guidelines.md#linking), [Entity and Glossary References > Display Names Formatting](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Entity and Glossary References > Glossary Links](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references)
 
 A hand-written link to an entity's anchor becomes the shortest tag that resolves to the same entity. Emphasis that wraps the whole link text is dropped, since the build sets the style. When the link text does not name the entity, the tag carries an explicit ID. In a file with no dataset, a column tag names the column's dataset (a Qualifier), as the Editorial Guidelines recommend. A column tag with a dataset qualifier the file's dataset makes unnecessary loses the qualifier, unless the link text is qualified too.
 
@@ -123,7 +123,7 @@ Review: italic link "data generator" points to meta DataGenerator, not a glossar
 
 ### Italic Glossary Terms
 
-**Basis:** [Normative Requirements > Glossary](../../../guidelines/contributors/editorial-guidelines.md#normative-requirements)
+**Basis:** [Entity and Glossary References > Glossary Links](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Entity and Glossary References > Unlinked Glossary Mentions](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references)
 
 An italic phrase outside a link becomes a term tag when it is a glossary term or its plural. Other italics and bold text are left as written.
 
@@ -143,7 +143,7 @@ After: unchanged
 
 ### Plain Entity IDs
 
-**Basis:** [Normative Requirements > Column & Attribute IDs](../../../guidelines/contributors/editorial-guidelines.md#normative-requirements), [Entity References > Entity ID Formatting](../../../guidelines/contributors/editorial-guidelines.md#entity-references)
+**Basis:** [Entity and Glossary References > Entity ID Formatting](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Entity and Glossary References > Entity ID Case](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references)
 
 A ColumnId, dataset ID, attribute ID, operating model condition ID, JSON object or schema ID, or metadata ID of more than one word, written as plain text, becomes a tag. This includes the file's own entity. A column resolves in the file's dataset. When it is not in the file's dataset but only one other dataset defines it, the tag names that dataset. In a file with no dataset, every column tag names its dataset.
 
@@ -204,7 +204,7 @@ These rules decide from context what today's markup leaves unstated, so a wrong 
 
 ### Plain Display Names
 
-**Basis:** [Normative Requirements > Column & Attribute Names](../../../guidelines/contributors/editorial-guidelines.md#normative-requirements), [Entity References > Entity Display Name References](../../../guidelines/contributors/editorial-guidelines.md#entity-references), [Display Names > Display Names Formatting](../../../guidelines/contributors/editorial-guidelines.md#display-names)
+**Basis:** [Entity and Glossary References > Entity Display Name References](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Entity and Glossary References > Display Names Formatting](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references)
 
 A Display Name in plain text becomes a tag when it is written exactly as defined, names one entity, and is not also a glossary term. It must have at least two words, unless it names the file's own entity. It must sit outside quotes, headings, and code. Metadata names count only in files under `metadata/`.
 
@@ -271,7 +271,7 @@ Glossary terms are different: a plural of a glossary term resolves to the term, 
 
 ### Values After a Column Reference
 
-**Basis:** [Normative Requirements > Column Values](../../../guidelines/contributors/editorial-guidelines.md#normative-requirements), [Comparison Terminology > State and Conditions](../../../guidelines/contributors/editorial-guidelines.md#comparison-terminology)
+**Basis:** [Entity and Glossary References > Column Values](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Wording > State and Conditions](../../../guidelines/contributors/editorial-guidelines.md#wording)
 
 A quoted value right after a column reference and `is`, `is not`, `MUST be`, `MUST NOT be`, `equals`, `=`, or `!=` becomes a value tag when it is one of that column's allowed values. The tag names the column's dataset.
 
@@ -297,7 +297,7 @@ After: When [ChargeCategory](#col:CostAndUsage.ChargeCategory) is ["Tax"](#val:C
 
 ### Values of the File's Own Column
 
-**Basis:** [Normative Requirements > Column Values](../../../guidelines/contributors/editorial-guidelines.md#normative-requirements)
+**Basis:** [Entity and Glossary References > Column Values](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references)
 
 In a column file, a quoted string that is one of that column's allowed values becomes a value tag. A quoted value of another column is left to the rule above.
 
@@ -564,30 +564,29 @@ After: unchanged
 
 ## Guideline Sections
 
-Each guideline section a rule cites, the rules that cite it (separated by semicolons), and a fingerprint of its text. A section is a heading, or an item under it: a bold label in a list, or a row of the conventions table under Normative Requirements. When a test reports that a fingerprint changed, read the section, check the rules that cite it, update them and their cases where the section now says something different, and then update the fingerprint. `python3 tests/test_conversion_rules.py` prints the current table.
+Each guideline section a rule cites, the rules that cite it (separated by semicolons), and a fingerprint of its text. A section is a heading, or an item under it: a bold label in a list or paragraph. When a test reports that a fingerprint changed, read the section, check the rules that cite it, update them and their cases where the section now says something different, and then update the fingerprint. `python3 tests/test_conversion_rules.py` prints the current table.
 
 | Guideline | Section | Cited by | Fingerprint |
 | :--- | :--- | :--- | :--- |
-| `editorial-guidelines.md` | Comparison Terminology > State and Conditions | Values After a Column Reference | `83a7f50de452` |
-| `editorial-guidelines.md` | Display Names > Display Names Formatting | Plain Display Names | `c2cc16ddc187` |
-| `editorial-guidelines.md` | Entity References > Entity Display Name References | Plain Display Names | `680a51076100` |
-| `editorial-guidelines.md` | Entity References > Entity ID Formatting | Plain Entity IDs | `06337462c8ed` |
-| `editorial-guidelines.md` | Linking | Tables Outside Content Constraints | `501cda2751c7` |
+| `editorial-guidelines.md` | Entity and Glossary References > Column Values | Values After a Column Reference; Values of the File's Own Column | `f88ebc8be801` |
+| `editorial-guidelines.md` | Entity and Glossary References > Display Names Formatting | Entity Links; Plain Display Names | `c2cc16ddc187` |
+| `editorial-guidelines.md` | Entity and Glossary References > Entity Display Name References | Plain Display Names | `680a51076100` |
+| `editorial-guidelines.md` | Entity and Glossary References > Entity ID Case | Plain Entity IDs | `00e0d0053f48` |
+| `editorial-guidelines.md` | Entity and Glossary References > Entity ID Formatting | Plain Entity IDs | `06337462c8ed` |
+| `editorial-guidelines.md` | Entity and Glossary References > Glossary Links | Entity Links; Italic Glossary Terms | `c98fe83fa2ac` |
+| `editorial-guidelines.md` | Entity and Glossary References > Unlinked Glossary Mentions | Italic Glossary Terms | `3eae17d7f6c3` |
+| `editorial-guidelines.md` | Linking | Tables Outside Content Constraints | `0746f3be3806` |
 | `editorial-guidelines.md` | Linking > Linking on First Occurrence | Entity Links | `eff78a9d8dad` |
-| `editorial-guidelines.md` | Normative Requirements > Column & Attribute IDs | Plain Entity IDs | `1b1001dadc90` |
-| `editorial-guidelines.md` | Normative Requirements > Column & Attribute Names | Entity Links; Plain Display Names | `f7c107adbdbc` |
-| `editorial-guidelines.md` | Normative Requirements > Column Values | Values After a Column Reference; Values of the File's Own Column | `04eff37d0b78` |
-| `editorial-guidelines.md` | Normative Requirements > Glossary | Entity Links; Italic Glossary Terms | `f5425e8a09be` |
 | `editorial-guidelines.md` | Semantic Tags > Conversion Status | Kinds and Status | `092d8f6cf3e3` |
 | `editorial-guidelines.md` | Semantic Tags > Datasets | File Dataset | `eb6aba9247a4` |
 | `editorial-guidelines.md` | Semantic Tags > Formatting | Headings, Code, and Raw HTML | `d752607bcc0c` |
 | `editorial-guidelines.md` | Semantic Tags > Front Matter | Front Matter | `137049e83ecd` |
+| `editorial-guidelines.md` | Wording > State and Conditions | Values After a Column Reference | `83a7f50de452` |
 | `markdownpp-guidelines.md` | Header Syntax | Headings, Code, and Raw HTML | `4a7e36b8f42c` |
 
 ## Where the Rules and the Guidelines Differ
 
 These are inconsistencies to resolve, either in the rules or in the guidelines:
 
-* The Column Values row of the conventions table writes values in double quotes (e.g., "Tax"). The examples in Comparison Terminology > State and Conditions write them in backticks (e.g., `Purchase`). The value rules convert only values in double quotes.
-* The conventions table links the first occurrence "in a section", and Linking > Linking on First Occurrence links it once per source file. This does not change the conversion, which converts every link. The resolver follows Linking.
+* Entity and Glossary References > Column Values requires values in double quotes and not in backticks (e.g., "Tax"). The examples in Wording > State and Conditions write them in backticks (e.g., `Purchase`). The value rules convert only values in double quotes.
 * Linking makes no exception for tables other than Content Constraints, but [Tables Outside Content Constraints](#tables-outside-content-constraints) leaves them as written. AI #2861 decides this.
