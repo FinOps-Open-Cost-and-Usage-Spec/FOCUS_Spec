@@ -87,6 +87,8 @@ Example: for a request at 12:00 with a 1-hour margin, deliver rows last updated 
 ## Implementation Notes
 
 * SKU Price Last Updated has to reflect the last change, not the last time a record was generated. In the prototype, the column holds the last load time, so every current row looks changed in the latest month (all 3.89M current rows show October 2026). An UpdatedSince filter on that value would return the full catalog.
+* Any change to a column value, even a typo fix, creates a new version of the row, so practitioners receive corrections. A reload with identical values does not.
+* Future consideration: an UpdateKind column could say what changed (e.g., price, description). Practitioners could then skip description-only updates or flag price changes. Data generators would have to classify every change, and a wrong class could hide a real change. Practitioners can already compare the old and new row.
 * Practitioners apply an UpdatedSince delivery by superseding rows that share the *row key* and adding the rest.
 * A full delivery (UpdatedSince not set) remains available to start over or recover from gaps.
 
