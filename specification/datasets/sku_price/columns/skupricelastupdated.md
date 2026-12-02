@@ -14,8 +14,8 @@ SkuPriceLastUpdated MUST adhere to the following requirements:
 * SkuPriceLastUpdated MUST be greater than or equal to [SkuPriceCreated](#datamodel.skuprice.skupricecreated).
 
 > **Note:** A column value changes when the value it represents differs from the previously delivered value. Re-generating or re-loading a catalog with identical values, or a difference only in representation (number formatting or precision that does not change the value, or ordering of keys within a structured value), is not a change. Adding, removing, or changing a value in any column, including descriptive columns and keys within a structured value, is a change. This lets practitioners rely on SkuPriceLastUpdated as a change signal without false positives from re-issued rows.
-
-> **Note:** SKU Price Last Updated reflects when the SKU Price record was last modified and may be later than SKU Price Effective End, because corrections to a record's descriptive or pricing properties can be applied to a retired rate after its effective window has closed. Practitioners reconstructing price history should key on SKU Price Effective Start and SKU Price Effective End rather than on the record audit timestamps.
+>
+> SKU Price Last Updated reflects when the SKU Price record was last modified and may be later than SKU Price Effective End, because corrections to a record's descriptive or pricing properties can be applied to a retired rate after its effective window has closed. Practitioners reconstructing price history should key on SKU Price Effective Start and SKU Price Effective End rather than on the record audit timestamps.
 
 ## Column ID
 
