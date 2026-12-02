@@ -31,7 +31,7 @@ That changed with PR #2682 (FR #2099), which added the requirement that a FOCUS-
 | Value | Defined by | Why this word |
 |---|---|---|
 | `Standard` | The default synchronous processing a provider offers | Used by AWS, Google Cloud, Azure, and Anthropic. OpenAI's `default` maps to it. |
-| `Priority` | Synchronous processing served ahead of `Standard` | Used by all five providers. |
+| `Priority` | Synchronous processing served ahead of `Standard` | Used by AWS, Google Cloud, OpenAI, and Azure. Anthropic's Priority Tier is commitment-based and out of scope. |
 | `Flex` | Synchronous processing served after `Standard` | Used by AWS, Google Cloud, and OpenAI. |
 | `Batch` | Asynchronous processing of work submitted as a job and completed within a stated window | Used by all five providers. |
 | `Other` | A processing tier to which none of the other values apply | Follows the `TokenCacheAction` precedent, so a new provider tier does not force a spec change before it can be represented. |
@@ -42,7 +42,7 @@ Each value is defined by processing behavior rather than by price. Prices differ
 
 ## Relationship to PricingCategory
 
-`PricingCategory` describes the pricing model of a charge: "Standard" for pricing predetermined at the agreed upon rate, "Dynamic" for a variable rate the provider can change without notice, and "Committed" for reduced pricing from an applied commitment discount. Every processing tier in the table above is a predetermined rate, so `PricingCategory` is "Standard" on all of them.
+`PricingCategory` describes the pricing model of a charge: "Standard" for pricing predetermined at the agreed upon rate, "Dynamic" for a variable rate the provider can change without notice, "Committed" for reduced pricing from an applied commitment discount, and "Other" when none of those apply. `ProcessingTier` does not determine `PricingCategory`. Each in-scope tier above has a predetermined rate, so a charge at any of them is "Standard", or "Committed" when a commitment discount applies.
 
 `Flex` is the case most likely to be misread. It is lower priority, and the `PricingCategory` "Dynamic" description names interruptible or low priority resources as an example. Flex is not dynamically priced, though: its rate is published and fixed, so the lower priority is a property of the tier, not of the pricing model. "Standard" therefore appears twice on a "Standard" tier row, once in `PricingCategory` and once in `ProcessingTier`, with different meanings. Footnote 5 on `SkuPriceDetails` states this.
 
