@@ -35,6 +35,7 @@ Thanks to the following FOCUS members for their contributions to the FOCUS Relea
 * David Earney (American Express)
 * Deeja Cruz (Datadog)
 * Erik Norman (Caligo)
+* Ivan Karpusheff (Metrecept)
 * Izadora Sobral (Luizalabs)
 * Jose Ernesto Suarez (Glassity)
 * Marc Perreaut (Amadeus)
