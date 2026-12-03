@@ -10,12 +10,12 @@ The following individuals are the currently active Maintainers of the FOCUS proj
 | :--- | :--- | :--- | :--- | :--- |
 | Andrew Quigley | [@qquigley](https://github.com/qquigley) | Northwestern Mutual | 1.4 (2025/10/30) | |
 | Graham Murphy | [@thecloudman](https://github.com/thecloudman) | TechnologyOne | 1.5 (2026/04/30) | |
-| Irena Jurica | [@ijurica](https://github.com/ijurica) | Neos | 0.5 (2023/04/04) | |
+| Irena Jurica | [@ijurica](https://github.com/ijurica) | CloudVane | 0.5 (2023/04/04) | Neos (0.5 to 1.5) |
 | Joaquin Prado | [@jpradocueva](https://github.com/jpradocueva) | FinOps Foundation | 1.0 (2023/06/25) | |
 | Karl Kraft | [@kk09v](https://github.com/kk09v) | Walmart | 0.5 (2023/04/04) | |
 | Larry Advey | [@ljadvey](https://github.com/ljadvey) | CloudZero | 1.0 (2023/06/25) | Twilio (1.0 to 1.3) |
 | Matt Cowsert | [@Matt-Cowsert](https://github.com/Matt-Cowsert) | FinOps Foundation | 1.4 (2025/10/30) | |
-| Michael Flanakin | [@flanakin](https://github.com/flanakin) | Salesforce | 0.5 (2023/04/04) | Microsoft (0.5 to 1.3) |
+| Michael Flanakin | [@flanakin](https://github.com/flanakin) | Allyte | 0.5 (2023/04/04) | Microsoft (0.5 to 1.3), Salesforce (1.4 to 1.5) |
 | Mike Fuller | [@mike-finopsorg](https://github.com/mike-finopsorg) | FinOps Foundation | 0.5 (2023/04/04) | |
 | Riley Jenkins | [@rileyjenk](https://github.com/rileyjenk) | Domo | 0.5 (2023/04/04) | |
 | Sai Pydiganta | [@pydi-aws](https://github.com/pydi-aws) | Amazon Web Services | 1.5 (2026/04/30) | |
@@ -28,8 +28,8 @@ The following individuals serve in leadership roles for the FOCUS Steering Commi
 
 | Name | GitHub Handle | Corporate Affiliation | Role | Start Release (Date) |
 | :--- | :--- | :--- | :--- | :--- |
+| Matt Cowsert | [@Matt-Cowsert](https://github.com/Matt-Cowsert) | FinOps Foundation | WG Chair | 1.5 (2026/10/01) |
 | Mike Fuller | [@mike-finopsorg](https://github.com/mike-finopsorg) | FinOps Foundation | SC Chair | 0.5 (2023/04/04) |
-| Shawn Alpay | [@shawnalpay](https://github.com/shawnalpay) | FinOps Foundation | WG Chair | 1.2 (2024/10/08) |
 
 ## Emeritus Maintainers
 
@@ -50,4 +50,5 @@ We thank the following individuals for their leadership and service as previous 
 
 | Name | GitHub Handle | Corporate Affiliation | Role | Start Release (Date) | End Release (End Date) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| Shawn Alpay | [@shawnalpay](https://github.com/shawnalpay) | FinOps Foundation | WG Chair | 1.2 (2024/10/08) | 1.5 (2026/10/01) |
 | Udam Dewaraja | [@udam-f2](https://github.com/udam-f2) | FinOps Foundation | WG Chair | 0.5 (2023/04/04) | 1.1 (2024/10/08) |
