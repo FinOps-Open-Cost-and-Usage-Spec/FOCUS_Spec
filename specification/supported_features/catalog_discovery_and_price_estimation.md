@@ -37,6 +37,20 @@ A [*charge*](#glossary:charge) follows the same rule, using its Charge Period St
 
 > **Note:** A [*dataset instance*](#glossary:dataset-instance) may hold only the prices in force today. Or it may also hold future price changes and old prices that were replaced. The specification does not require a *service provider* to publish price history, and FOCUS defines no way to tell these two kinds of dataset instance apart. So the same query can return one row per SKU Price ID from one *service provider* and several from another. A query that filters to a point in time, instead of expecting one row per SKU Price ID, works the same way for both.
 
+### Choosing What to Pull
+
+A [*practitioner*](#glossary:practitioner) can pull the whole price list or only the prices that changed. The choice depends on what the *practitioner* already holds. Period options select prices by effective dates. UpdatedSince selects prices by SKU Price Last Updated. The table lists the common cases:
+
+| Need | Period options | UpdatedSince |
+| :--- | :--- | :--- |
+| Current prices, first or one time | Defaults | Not set |
+| Historical prices | Period start and end set | Not set |
+| Everything that changed since an earlier pull | Not set | Time of the earlier pull |
+| Changes since an earlier pull, for one period only | Period start and end set | Time of the earlier pull |
+| Every version of the prices in a period | Period start and end set | Earliest date |
+
+Without UpdatedSince, each price appears once, in its latest version. With UpdatedSince, a changed price arrives as a new row with the same row key. The *practitioner* keeps the row with the latest SKU Price Last Updated for each key. A price announced for a future date changes when it is announced, so a pull by UpdatedSince finds it before it takes effect. A pull by period does not.
+
 ### Scope When Conditional Columns are Absent
 
 This feature applies wherever a *service provider* publishes a SKU Price dataset. The data model says when that dataset is present. Every column this feature directly depends on is in every SKU Price dataset instance.
@@ -216,7 +230,7 @@ ORDER BY ChargeCategory, PricingUnit
 
 This query answers which public prices change after a given moment. A forecast or a migration plan can then account for a change before it takes effect. It takes a service provider and a point in time. It returns the public prices that change after that moment: prices that start later, and prices that stop applying later. A SKU Price Effective Start after that moment is an announced price change. A SKU Price Effective End after that moment is a scheduled retirement of that price. Only "List" records are returned. Dropping that filter also returns changes to *contract* prices and to any other Unit Price Type the *service provider* publishes.
 
-SKU Price Created and SKU Price Last Updated are returned to show when the record entered the catalog and when it last changed. The dataset shows prices as of the date it is captured. To rebuild a price history the *service provider* does not publish, a *practitioner* keeps dataset instances over time. The *practitioner* then compares them on SKU Price Effective Start and SKU Price Effective End. The two timestamps cannot replace that comparison, because a correction can update a record after its effective window has closed.
+SKU Price Created and SKU Price Last Updated are returned to show when the record entered the catalog and when it last changed. A pull without UpdatedSince shows prices as of the date it is captured. To rebuild a price history the *service provider* does not publish, a *practitioner* keeps dataset instances over time. The *practitioner* then compares them on SKU Price Effective Start and SKU Price Effective End. The two timestamps cannot replace that comparison, because a correction can update a record after its effective window has closed.
 
 ```sql
 SELECT
