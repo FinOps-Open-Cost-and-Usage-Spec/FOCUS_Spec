@@ -117,7 +117,7 @@ Operating model conditions are a new specification entity. Each is a named, veri
   * Includes Multiple Sub Account Types
   * Includes Partial Upfront Payments
   * Includes Payable Invoices
-  * Includes Pricing-Billing Currency Differences
+  * Includes Pricing and Billing Currency Differences
   * Includes Provisioned Resources
   * Includes Purchase Order Numbers
   * Includes Purchases (preview)
