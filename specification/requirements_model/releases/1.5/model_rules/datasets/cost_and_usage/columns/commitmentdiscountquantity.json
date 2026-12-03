@@ -210,7 +210,9 @@
         "CAU-CommitmentDiscountQuantity-C-005-C",
         "CAU-CommitmentDiscountQuantity-C-006-C",
         "CAU-CommitmentDiscountId-C-000-C",
-        "CAU-ChargeCategory-C-000-M",
+        "CAU-ChargeCategory-C-002-M",
+        "CAU-ChargeCategory-C-004-C",
+        "CAU-ChargeCategory-C-005-C",
         "CAU-CommitmentDiscountId-C-003-C"
       ]
     }
