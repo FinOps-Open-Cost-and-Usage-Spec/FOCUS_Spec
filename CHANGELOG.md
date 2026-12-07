@@ -33,7 +33,7 @@ v1.5 adds 1 dataset (`SkuPrice`, preview), 27 new columns, 3 new supported featu
 * Revised [`ListCost`](/specification/datasets/cost_and_usage/columns/listcost.md), [`ListUnitPrice`](/specification/datasets/cost_and_usage/columns/listunitprice.md), [`ContractedCost`](/specification/datasets/cost_and_usage/columns/contractedcost.md), [`ContractedUnitPrice`](/specification/datasets/cost_and_usage/columns/contractedunitprice.md), [`PricingCurrencyListUnitPrice`](/specification/datasets/cost_and_usage/columns/pricingcurrencylistunitprice.md), and [`PricingCurrencyContractedUnitPrice`](/specification/datasets/cost_and_usage/columns/pricingcurrencycontractedunitprice.md) to separate *negotiated pricing terms* from discount-bearing *commitment programs*. The revised definitions state explicitly that a negotiated discount received in exchange for a spend commitment is reflected in Contracted Unit Price; the effect of applying a commitment discount is not. List values do not reflect negotiated tier configurations or negotiated FX pricing terms. Savings queries that compare List, Contracted, and Effective Cost may return different results for affected providers. Affecting:
   * [Cost Comparison](/specification/supported_features/cost_comparison.md)
   * [Verify, Compare, and Track Unit Prices](/specification/supported_features/verify_compare_track_unit_prices.md)
-* Replaced the virtual currency allowance with *consumption currency* (e.g., platform credits, normalized billing units). [`CurrencyFormat`](/specification/attributes/currency_format.md) prohibits ISO 4217 codes for values that are not a national currency, and [`PricingCurrency`](/specification/datasets/cost_and_usage/columns/pricingcurrency.md) (Cost and Usage and Contract Commitment) MUST be a national or consumption currency, with documentation of how to tell them apart. `PricingCurrencyEffectiveCost`, `PricingCurrencyListUnitPrice`, and `PricingCurrencyContractedUnitPrice` presence now depends on consumption currency.
+* Replaced the virtual currency allowance with *consumption currency* (e.g., platform credits, normalized billing units). [`CurrencyFormat`](/specification/attributes/currencyformat.md) prohibits ISO 4217 codes for values that are not a national currency, and [`PricingCurrency`](/specification/datasets/cost_and_usage/columns/pricingcurrency.md) (Cost and Usage and Contract Commitment) MUST be a national or consumption currency, with documentation of how to tell them apart. `PricingCurrencyEffectiveCost`, `PricingCurrencyListUnitPrice`, and `PricingCurrencyContractedUnitPrice` presence now depends on consumption currency.
 * `SkuId`, `SkuMeter`, `SkuPriceId`, and `SkuPriceDetails` identity requirements are now scoped to a given `ServiceProviderName`. Queries that join or group on SKU identifiers across providers should include `ServiceProviderName`. [`SkuPriceId`](/specification/datasets/cost_and_usage/columns/skupriceid.md) adds requirements for one `PricingUnit`, one `ListUnitPrice` per `BillingCurrency` and `ChargePeriodStart`, one `ContractedUnitPrice` per contract, `BillingAccountId`, `BillingCurrency`, and `ChargePeriodStart`, and no mix of "Usage" and "Purchase" charges. These replace the 1.4 requirements that `SkuPriceId` be a valid reference to `ListUnitPrice` and to `ContractedUnitPrice`. Providers with tiered pricing use a distinct `SkuPriceId` for each tier, so queries that count or group on `SkuPriceId` may return more values.
 * [`ContractedUnitPrice`](/specification/datasets/cost_and_usage/columns/contractedunitprice.md) presence now depends on whether the operating model includes unit pricing. Previously it depended on whether the service provider supported negotiated pricing concepts. A dataset whose operating model includes negotiated pricing but not unit pricing (e.g., a flat-fee contract) may omit `ContractedUnitPrice`, so queries that select it may need updating.
 * [`ContractCommitmentDurationType`](/specification/datasets/contract_commitment/columns/contractcommitmentdurationtype.md) MUST use the largest whole time-based unit (e.g., "1 Year", not "12 Months"). "Quarter" and "Quarters" are no longer among its units. Queries that match on duration strings may need updating.
@@ -134,7 +134,7 @@ Operating model conditions are a new specification entity. Each is a named, veri
 #### New allowed and recommended values
 
 * [`ServiceSubcategory`](/specification/datasets/cost_and_usage/columns/servicesubcategory.md): "Bare Metal" (Compute)
-* [`UnitFormat`](/specification/attributes/unit_format.md): count-based units `Characters`, `Images`, `Jobs`, `Messages`, `Pages`, `Sessions`; time-based unit `Weeks`
+* [`UnitFormat`](/specification/attributes/unitformat.md): count-based units `Characters`, `Images`, `Jobs`, `Messages`, `Pages`, `Sessions`; time-based unit `Weeks`
 
 #### New appendix entries
 
@@ -210,10 +210,10 @@ Operating model conditions are a new specification entity. Each is a named, veri
 
 #### Changed attributes
 
-* [`CurrencyFormat`](/specification/attributes/currency_format.md): replaced virtual currency with consumption currency; ISO 4217 codes MUST NOT be used for values that are not a national currency; added Implementation Context.
-* [`CustomColumnHandling`](/specification/attributes/custom_column_handling.md): currency requirements now apply to any currency custom column, not only national currency, and documentation SHOULD say how to identify a national currency.
-* [`JsonObjectFormat`](/specification/attributes/json_object_format.md): allows a top-level array as well as an object; objects in an array MUST NOT be empty and SHOULD NOT exceed 3 levels of nesting.
-* [`UnitFormat`](/specification/attributes/unit_format.md): added recommended count-based units and descriptions, the `Weeks` time unit, and a SHOULD to use the largest whole time unit.
+* [`CurrencyFormat`](/specification/attributes/currencyformat.md): replaced virtual currency with consumption currency; ISO 4217 codes MUST NOT be used for values that are not a national currency; added Implementation Context.
+* [`CustomColumnHandling`](/specification/attributes/customcolumnhandling.md): currency requirements now apply to any currency custom column, not only national currency, and documentation SHOULD say how to identify a national currency.
+* [`JsonObjectFormat`](/specification/attributes/jsonobjectformat.md): allows a top-level array as well as an object; objects in an array MUST NOT be empty and SHOULD NOT exceed 3 levels of nesting.
+* [`UnitFormat`](/specification/attributes/unitformat.md): added recommended count-based units and descriptions, the `Weeks` time unit, and a SHOULD to use the largest whole time unit.
 
 #### Changed guidelines
 
@@ -345,12 +345,12 @@ v1.4 adds 2 datasets (`BillingPeriod`, `InvoiceDetail`), 47 new columns, 6 new a
 
 #### New attributes
 
-* [`CorrectionHandling`](/specification/attributes/correction_handling.md)
-* [`CustomColumnHandling`](/specification/attributes/custom_column_handling.md)
-* [`DatasetCompleteness`](/specification/attributes/dataset_completeness.md)
-* [`DatasetConfiguration`](/specification/attributes/dataset_configuration.md)
-* [`DeliveryHandling`](/specification/attributes/delivery_handling.md)
-* [`FocusColumnHandling`](/specification/attributes/focus_column_handling.md)
+* [`CorrectionHandling`](/specification/attributes/correctionhandling.md)
+* [`CustomColumnHandling`](/specification/attributes/customcolumnhandling.md)
+* [`DatasetCompleteness`](/specification/attributes/datasetcompleteness.md)
+* [`DatasetConfiguration`](/specification/attributes/datasetconfiguration.md)
+* [`DeliveryHandling`](/specification/attributes/deliveryhandling.md)
+* [`FocusColumnHandling`](/specification/attributes/focuscolumnhandling.md)
 
 #### New appendix entries
 
@@ -416,12 +416,12 @@ v1.4 adds 2 datasets (`BillingPeriod`, `InvoiceDetail`), 47 new columns, 6 new a
 
 #### Changed attributes
 
-* [`CurrencyFormat`](/specification/attributes/currency_format.md): Requirements simplified to mandate ISO 4217:2015 three-letter codes for all currency values. Removed the prior allowance for virtual currency values to use `StringHandling` rules.
-* [`JsonObjectFormat`](/specification/attributes/json_object_format.md): Removed the requirement for data generators to document JSON object schemas for custom columns. Retained other requirements.
-* [`NullHandling`](/specification/attributes/null_handling.md): Clarified that empty-string and placeholder-value prohibitions apply to absent-value scenarios, and split into separate rules for string and numeric columns.
-* [`NumericFormat`](/specification/attributes/numeric_format.md): Added normative tables specifying allowed Data Types and Allowed Precisions, replacing the v1.3 pattern that delegated precision to data generator documentation.
-* [`StringHandling`](/specification/attributes/string_handling.md): Restructured rules for mutable versus immutable string values into an explicit set, and added new guidance on handling corrections to previously closed billing periods.
-* [`UnitFormat`](/specification/attributes/unit_format.md): Significantly expanded with normative rules for base units (data size, time-based, count-based), compound units, ratio units, and unit quantities. New definitions section clarifies terminology.
+* [`CurrencyFormat`](/specification/attributes/currencyformat.md): Requirements simplified to mandate ISO 4217:2015 three-letter codes for all currency values. Removed the prior allowance for virtual currency values to use `StringHandling` rules.
+* [`JsonObjectFormat`](/specification/attributes/jsonobjectformat.md): Removed the requirement for data generators to document JSON object schemas for custom columns. Retained other requirements.
+* [`NullHandling`](/specification/attributes/nullhandling.md): Clarified that empty-string and placeholder-value prohibitions apply to absent-value scenarios, and split into separate rules for string and numeric columns.
+* [`NumericFormat`](/specification/attributes/numericformat.md): Added normative tables specifying allowed Data Types and Allowed Precisions, replacing the v1.3 pattern that delegated precision to data generator documentation.
+* [`StringHandling`](/specification/attributes/stringhandling.md): Restructured rules for mutable versus immutable string values into an explicit set, and added new guidance on handling corrections to previously closed billing periods.
+* [`UnitFormat`](/specification/attributes/unitformat.md): Significantly expanded with normative rules for base units (data size, time-based, count-based), compound units, ratio units, and unit quantities. New definitions section clarifies terminology.
 * All attributes additionally refactored to a consistent structural format shared with datasets, columns, and other entities.
 
 #### Changed guidelines
@@ -529,9 +529,9 @@ v1.4 adds 2 datasets (`BillingPeriod`, `InvoiceDetail`), 47 new columns, 6 new a
 
 #### New attributes
 
-* [`InvoiceHandling`](/specification/attributes/invoice_handling.md)
-* [`JsonObjectFormat`](/specification/attributes/json_object_format.md)
-* [`DataGeneratorCalculatedSplitCostAllocationHandling`](/specification/attributes/data_generator_calculated_split_cost_allocation_handling.md)
+* `InvoiceHandling`
+* [`JsonObjectFormat`](/specification/attributes/jsonobjectformat.md)
+* [`DataGeneratorCalculatedSplitCostAllocationHandling`](/specification/attributes/datageneratorcalculatedsplitcostallocationhandling.md)
 
 #### New appendix entries
 
@@ -574,7 +574,7 @@ v1.4 adds 2 datasets (`BillingPeriod`, `InvoiceDetail`), 47 new columns, 6 new a
 
 #### New requirements model
 
-The specification's normative requirements are now maintained in a structured, graph-based collection of rules.  Version 1.2 of the requirements model is available as of this writing; 1.3 will be released during the 1.4 development cycle.  This requirements model is designed to be leveraged by a conformance validator, maintained [here](https://github.com/finopsfoundation/focus_validator).  For more information on the requirements model, see [here](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/working_draft/specification/requirements_model/README.md).
+The specification's normative requirements are now maintained in a structured, graph-based collection of rules.  Version 1.2 of the requirements model is available as of this writing; 1.3 will be released during the 1.4 development cycle.  This requirements model is designed to be leveraged by a conformance validator, maintained [here](https://github.com/finopsfoundation/focus_validator).  For more information on the requirements model, see [here](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/working_draft/specification/requirements-model/README.md).
 
 ### Changed
 
