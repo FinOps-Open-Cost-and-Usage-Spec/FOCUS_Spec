@@ -44,9 +44,12 @@ The Contract Commitment dataset can be joined to the [Cost and Usage](#datamodel
 * In the Contract Commitment dataset, Contract Commitment ID is a column.
 * In the Cost and Usage dataset, Contract Commitment ID is a property within a JSON object array provided in [Contract Applied](#datamodel.costandusage.contractapplied) column.
 
+The Contract Commitment dataset can also optionally be joined to the [SKU Price](#datamodel.skuprice) dataset through Contract ID, which relates a specific contracted price to its contract.
+
 | Dataset A           | Dataset A Column       | Dataset B      | Dataset B Column |
 | ------------------- | ---------------------- | -------------- | -----------------|
 | Contract Commitment | Contract Commitment ID | Cost and Usage | Contract Applied |
+| Contract Commitment | Contract ID            | SKU Price      | Contract ID      |
 
 ## Requirements<!--SkipTOC-->
 
@@ -80,7 +83,7 @@ ContractCommitment MUST adhere to the following requirements:
   * ContractCommitment MUST include [ContractPeriodEnd](#datamodel.contractcommitment.contractperiodend).
   * ContractCommitment MUST include [ContractPeriodStart](#datamodel.contractcommitment.contractperiodstart).
   * ContractCommitment MUST include [InvoiceIssuerName](#datamodel.contractcommitment.invoiceissuername).
-  * ContractCommitment MUST include [PricingCurrency](#datamodel.contractcommitment.pricingcurrency) when the *operating model* [includes pricing and billing currency differences](#operatingmodelconditions.includespricing-billingcurrencydifferences).
+  * ContractCommitment MUST include [PricingCurrency](#datamodel.contractcommitment.pricingcurrency) when the *operating model* [includes pricing and billing currency differences](#operatingmodelconditions.includespricingandbillingcurrencydifferences).
   * ContractCommitment MUST include [PricingCurrencyContractCommitmentCost](#datamodel.contractcommitment.pricingcurrencycontractcommitmentcost) when the *operating model* includes pricing and billing currency differences.
   * ContractCommitment MUST include [ServiceProviderName](#datamodel.contractcommitment.serviceprovidername).
 * ContractCommitment MUST conform to [CorrectionHandling](#attributes.correctionhandling) requirements.
