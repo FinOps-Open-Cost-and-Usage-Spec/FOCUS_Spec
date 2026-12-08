@@ -49,7 +49,7 @@ A [*practitioner*](#glossary:practitioner) can pull the whole price list or only
 | Changes since an earlier pull, for one period only | Period start and end set | Time of the earlier pull |
 | Every version of the prices in a period | Period start and end set | Earliest date |
 
-Without UpdatedSince, each price appears once, in its latest version. With UpdatedSince, a changed price arrives as a new row with the same row key. The *practitioner* keeps the row with the latest SKU Price Last Updated for each key. A price announced for a future date changes when it is announced, so a pull by UpdatedSince finds it before it takes effect. A pull by period does not.
+Without UpdatedSince, each price appears once, in its latest version. With UpdatedSince, a changed price arrives as a new row with the same row key. The *practitioner* keeps the row with the latest SKU Price Last Updated for each key. A future-dated price changes when it is announced, so UpdatedSince finds it before it takes effect. A pull by period finds it only when PeriodEnd is not set or falls after the price start date.
 
 ### Scope When Conditional Columns are Absent
 
