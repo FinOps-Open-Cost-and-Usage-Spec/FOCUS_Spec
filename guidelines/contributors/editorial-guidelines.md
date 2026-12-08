@@ -36,7 +36,8 @@ The "Editorial Style Guidelines" section ensures consistency and clarity across 
 > **Note:** Examples in this document are illustrative and non-normative. They do not define requirements and do not override the rules.
 
 <!-- ED-SCP-03 -->
-* **Entity Scope:** These rules apply to all entities defined in the FOCUS specification (e.g., Columns, Attributes, Datasets, Objects).
+<!-- working_draft L177, with "These rules" written as "Rules about FOCUS entities" (based on the last sentence of proposal ED-SCP-03) -->
+* **Entity Scope:** Rules about FOCUS entities apply to all entities defined in the FOCUS specification (e.g., Columns, Attributes, Datasets, Objects).
 
 > **Note:** These rules are written for Markdown sources under `specification/`. Guideline documents under `guidelines/` follow them where they apply. Known exceptions include the restriction of normative keywords to Requirements sections and the linking rules, whose link targets differ in guideline documents.
 
