@@ -100,7 +100,7 @@ These guidelines can be modified through a Pull Request (PR), which the members 
 <!-- ED-REF-06 (absorbs ED-REF-07) -->
 <!-- exception to the scope of #2847: exemptions added from the review on PR #2848 (A-08, list proposed by jpradocueva, narrowed to the agreed items); further exemptions are left for A-08 -->
 * **Entity Display Name References:** References to FOCUS entities in non-normative content (i.e., outside Requirements sections) MUST use Display Names when available. Entities without a name section, such as object properties and FOCUS-defined keys, have no Display Name.
-  * **Exception:** This rule does not apply to ID sections (`Column ID`, `Attribute ID`, `Dataset ID`, `Data Model ID`, `Metadata ID`, `Operating Model Condition ID` and `Object ID`), code and formulas (code blocks and code spans), Content Constraints and sample-data tables, or link targets (anchors).
+  * **Exception:** This rule does not apply to ID sections (`Column ID`, `Attribute ID`, `Dataset ID`, `Data Model ID`, `Metadata ID`, `Operating Model Condition ID` and `Object ID`), code and formulas (code blocks and code spans), Content Constraints tables, tables with sample data (e.g., in the appendix), or link targets (anchors).
 
 <!-- ED-REF-08 -->
 * **Display Names Formatting:** Display Names SHOULD follow normal text conventions, including spaces between words (e.g., Commitment Discount ID).
