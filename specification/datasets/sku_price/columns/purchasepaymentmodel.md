@@ -48,7 +48,7 @@ Defines the financial settlement structure of a purchase.
 | Constraint                 | Value                                                                                      |
 | :------------------------- | :----------------------------------------------------------------------------------------- |
 | Dataset                    | [SKU Price](#datamodel.skuprice)                                                           |
-| Operating Model Conditions | [Includes Purchases](#operatingmodelconditions.includespurchases)                          |
+| Operating model conditions | [Includes Purchases](#operatingmodelconditions.includespurchases)                          |
 | Column type                | Dimension                                                                                  |
 | Feature level              | Conditional                                                                                |
 | Allows nulls               | True                                                                                       |
