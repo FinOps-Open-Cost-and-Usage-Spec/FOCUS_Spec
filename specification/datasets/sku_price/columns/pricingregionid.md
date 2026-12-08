@@ -47,7 +47,7 @@ Service-provider-assigned identifier for an isolated geographic area where the s
 | Constraint                 | Value                                                |
 | :------------------------- | :--------------------------------------------------- |
 | Dataset                    | [SKU Price](#datamodel.skuprice)                     |
-| Operating Model Conditions | [Includes Regions](#operatingmodelconditions.includesregions) |
+| Operating model conditions | [Includes Regions](#operatingmodelconditions.includesregions) |
 | Column type                | Dimension                                            |
 | Feature level              | Conditional                                          |
 | Allows nulls               | True                                                 |
