@@ -252,7 +252,7 @@ Columns populated by column rules are part of the delivered dataset artifact, so
 
 ### Record Minimization
 
-Populating specific columns can increase the number of records substantially, particularly when a data generator only has this detail at a finer grain than its default records. After the populated columns are determined, records with identical values in all delivered columns other than summable metrics can be represented by one record whose summable metrics preserve the aggregate values of the represented records. This applies to custom columns as well as FOCUS columns, so records that differ only in a custom column such as `x_UserId` remain separate. This minimizes the dataset without removing the populated detail.
+Populating specific columns can increase the number of records substantially, particularly when a data generator only has this detail at a finer grain than its default records. After the populated columns are determined, records with identical values in all delivered columns other than those containing summable numeric values can be represented by one record whose summable values preserve the aggregate values of the represented records. This applies to custom columns as well as FOCUS columns: records that differ only in a custom column such as `x_UserId` remain separate, and a summable custom column such as `x_TokenCount` keeps its total across the represented records. This minimizes the dataset without removing the populated detail.
 
 This aggregation guidance does not replace the aggregation guidance for individual columns. Practitioners must continue to apply the documented aggregation treatment for columns such as PricingQuantity, ListCost, and ContractedCost when calculating a use-case-specific total.
 
