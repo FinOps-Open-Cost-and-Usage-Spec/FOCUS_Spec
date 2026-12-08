@@ -104,7 +104,7 @@ Preview is a status for a FOCUS dataset published in a version of FOCUS so imple
 
 Each preview has a tracking issue with a scope list, which names the requirements excluded from conformance and the supporting entities that are part of the preview (see [Designating a Preview](#designating-a-preview)).
 
-A supporting entity is an entity defined outside a preview dataset's own section that the dataset depends on and that exists only for the preview (e.g., an operating model condition, or an object schema such as the SKU Price Eligibility Object Schema that the SKU Price dataset uses). A requirement is not a supporting entity.
+A supporting entity is a FOCUS entity that a preview dataset depends on, that is defined outside the dataset's own section, and that exists only for the preview (e.g., an operating model condition, or an object schema such as the SKU Price Eligibility Object Schema that the SKU Price dataset uses). A normative requirement is not a supporting entity.
 
 ### Designating a Preview
 
@@ -153,7 +153,7 @@ At each later version, FOCUS Members choose one outcome and record it with its e
 
 * **Promote:** Remove the preview designation once the open questions are addressed. The dataset's requirements become Active in the requirements model, and the "(preview)" label and Preview notes are removed. Each Version Introduced section is updated to include the general availability (GA) version (e.g., `Preview: 1.5 · GA: 1.6`). A supported feature that depends on the dataset is the exception: it becomes generally available only when every FOCUS entity it depends on is generally available. Until then, it keeps a Preview note that names only the entities that are still a preview.
 * **Extend:** Keep the preview for one more version, with a plan for the next evidence.
-* **Remove:** Remove the dataset without a deprecation notice or retention period. This is the default when there is no new evidence since the last decision.
+* **Remove:** Remove the dataset without a deprecation notice or retention period. This is the default when there is no new evidence since the last decision and the preview does not have enough evidence to promote.
 
 A finding is a result recorded in the tracking issue by someone who generated or used the dataset with real data (e.g., a data generator's output, or billing data a practitioner converted). Evidence is one or more findings.
 
