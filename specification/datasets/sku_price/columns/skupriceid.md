@@ -37,7 +37,7 @@ A service-provider-specified unique identifier that represents a specific *SKU P
 | Constraint                 | Value                                                |
 | :------------------------- | :--------------------------------------------------- |
 | Dataset                    | [SKU Price](#datamodel.skuprice)                     |
-| Operating Model Conditions | Not applicable                                       |
+| Operating model conditions | Not applicable                                       |
 | Column type                | Dimension                                            |
 | Feature level              | Mandatory                                            |
 | Allows nulls               | False                                                |

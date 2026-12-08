@@ -36,7 +36,7 @@ Categorizes the nature of the Pricing Currency as either a financial instrument 
 | Constraint                 | Value                           |
 | :------------------------- | :------------------------------ |
 | Dataset                    | [SKU Price](#datamodel.skuprice) |
-| Operating Model Conditions | Not applicable                  |
+| Operating model conditions | Not applicable                  |
 | Column type                | Dimension                       |
 | Feature level              | Mandatory                       |
 | Allows nulls               | False                           |

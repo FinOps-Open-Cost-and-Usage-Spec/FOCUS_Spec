@@ -35,7 +35,7 @@ The service-provider-published unit price for a single *Pricing Unit* of the ass
 | Constraint                 | Value                                                |
 | :------------------------- | :--------------------------------------------------- |
 | Dataset                    | [SKU Price](#datamodel.skuprice)                     |
-| Operating Model Conditions | Not applicable                                       |
+| Operating model conditions | Not applicable                                       |
 | Column type                | Metric                                               |
 | Feature level              | Mandatory                                            |
 | Allows nulls               | False                                                |
