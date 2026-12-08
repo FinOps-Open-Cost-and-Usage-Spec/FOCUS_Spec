@@ -98,7 +98,6 @@ These guidelines can be modified through a Pull Request (PR), which the members 
 
 <!-- ED-REF-06 (absorbs ED-REF-07) -->
 * **Entity Display Name References:** References to FOCUS entities in non-normative content (i.e., outside Requirements sections) MUST use Display Names when available.
-* **Display Names Usage:** Display Names SHOULD be used in introductory or explanatory sections where natural language context is more appropriate.
 
 <!-- ED-REF-08 -->
 * **Display Names Formatting:** Display Names SHOULD follow normal text conventions, including spaces between words (e.g., Commitment Discount ID).
