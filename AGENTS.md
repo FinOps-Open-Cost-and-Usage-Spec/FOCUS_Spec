@@ -24,7 +24,7 @@ make clean                    # Clean generated files
 ### Build Requirements Model JSON
 
 ```bash
-cd specification/requirements_model
+cd specification/requirements-model
 ./build_json.py --build-only  # Generate model JSON only
 ./build_json.py               # Run tests then generate JSON
 ```
@@ -32,7 +32,7 @@ cd specification/requirements_model
 ### Run Tests
 
 ```bash
-cd specification/requirements_model
+cd specification/requirements-model
 pytest tests/                 # Run all requirements model tests
 pytest tests/test_schema.py   # Run a single test file
 ```
@@ -80,9 +80,9 @@ Note: The enhanced linter provides contextual error messages showing actual vs e
 
 ### Requirements Model (JSON Validation Rules)
 
-The `specification/requirements_model/` directory contains a machine-readable representation of spec requirements:
+The `specification/requirements-model/` directory contains a machine-readable representation of spec requirements:
 
-* `model_rules/` - JSON files defining validation rules (organized by attributes/, columns/, datasets/)
+* `model-rules/` - JSON files defining validation rules (organized by attributes/, columns/, datasets/)
 * `build_json.py` - Merges all JSON into `build/model-<version>.json`
 * `tests/` - 32+ pytest tests validating rule structure and dependencies
 
