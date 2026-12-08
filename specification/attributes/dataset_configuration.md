@@ -52,7 +52,7 @@ Dataset conforming to DatasetConfiguration attribute MUST adhere to the followin
   * *FOCUS dataset* MUST use the latest last-updated column value of the previous delivery as UpdatedSince for each scheduled delivery after the first, unless UpdatedSince is configured.
   * *FOCUS dataset* MUST allow UpdatedSince to be configured as none for a scheduled delivery.
   * *FOCUS dataset* MUST adhere to the following requirements when UpdatedSince is not set:
-    * *FOCUS dataset* MUST include all rows not excluded by PeriodStart, PeriodEnd, or a later version of the same *row key*.
+    * *FOCUS dataset* MUST include all rows not excluded by PeriodStart or PeriodEnd.
     * *FOCUS dataset* MUST NOT include a row when another row with the same *row key* has a later last-updated column value.
   * *FOCUS dataset* MUST adhere to the following requirements when UpdatedSince is set:
     * *FOCUS dataset* MUST include every row last updated after UpdatedSince that is not excluded by PeriodStart or PeriodEnd.
