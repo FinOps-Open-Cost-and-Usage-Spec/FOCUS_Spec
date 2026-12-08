@@ -43,13 +43,15 @@ A [*practitioner*](#glossary:practitioner) can pull the whole price list or only
 
 | Need | Period options | UpdatedSince |
 | :--- | :--- | :--- |
-| Current prices, first or one time | Defaults | Not set |
+| Prices in effect from the start of the current billing period, first or one time | Defaults | Not set |
 | Historical prices | Period start and end set | Not set |
-| Everything that changed since an earlier pull | Not set | Time of the earlier pull |
-| Changes since an earlier pull, for one period only | Period start and end set | Time of the earlier pull |
+| Everything that changed since an earlier pull | Not set | Latest SKU Price Last Updated in the earlier pull, or its UpdatedSince if it returned no rows |
+| Changes since an earlier pull, for one period only | Period start and end set | Latest SKU Price Last Updated in the earlier pull, or its UpdatedSince if it returned no rows |
 | Every version of the prices in a period | Period start and end set | Earliest date |
 
-Without UpdatedSince, each price appears once, in its latest version. With UpdatedSince, a changed price arrives as a new row with the same row key. The *practitioner* keeps the row with the latest SKU Price Last Updated for each key. A future-dated price changes when it is announced, so UpdatedSince finds it before it takes effect. A pull by period finds it only when PeriodEnd is not set or falls after the price start date.
+A pull for one period can miss a correction that moves a price out of that period, such as a corrected end date before the period start. To stay in sync, use the "Everything that changed since an earlier pull" row.
+
+Without UpdatedSince, each price appears once, in its latest version. With UpdatedSince, a changed price arrives as a new row with the same [*row key*](#glossary:row-key). The *practitioner* keeps the row with the latest SKU Price Last Updated for each key. A future-dated price changes when it is announced, so UpdatedSince finds it before it takes effect. A pull by period finds it only when PeriodEnd is not set or falls after the price start date.
 
 ### Scope When Conditional Columns are Absent
 

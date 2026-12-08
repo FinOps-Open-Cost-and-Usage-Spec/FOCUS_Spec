@@ -324,7 +324,7 @@ A return of funds that have previously been charged.
 
 <a name="glossary:request-based-delivery"><b>Request-Based Delivery</b></a>
 
-A delivery that starts when a *practitioner* sends a request.
+A delivery that starts when a [*practitioner*](#glossary:practitioner) sends a request.
 
 <a name="glossary:requester"><b>Requester</b></a>
 
@@ -340,11 +340,11 @@ A row in a FOCUS-compatible cost and usage dataset.
 
 <a name="glossary:row-key"><b>Row Key</b></a>
 
-The set of columns a dataset declares to define the unique entity that a [*row*](#glossary:row) in that dataset represents. Rows with the same row key values (including nulls) represent the same entity.
+The set of columns a dataset declares to define the unique entity that a row in that dataset represents. Rows with the same row key values (including nulls) represent the same entity.
 
 <a name="glossary:scheduled-delivery"><b>Scheduled Delivery</b></a>
 
-A delivery that starts on a schedule, without a request for each delivery (e.g., a recurring export). A *practitioner* request may create the schedule and trigger its first delivery.
+A delivery that starts on a schedule, without a request for each delivery (e.g., a recurring export). A [*practitioner*](#glossary:practitioner) request may create the schedule and trigger its first delivery.
 
 <a name="glossary:service"><b>Service</b></a>
 

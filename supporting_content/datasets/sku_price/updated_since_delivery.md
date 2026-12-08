@@ -10,13 +10,13 @@ Most prices do not change from month to month. If a service provider re-sends th
 
 ## Configuration Options
 
-* PeriodStart: inclusive; defaults to the current billing period start.
+* PeriodStart: inclusive; defaults to the current billing period start when UpdatedSince is not set.
 * PeriodEnd: exclusive; no default.
-* UpdatedSince: only rows last updated after this time. Not set by default.
+* UpdatedSince: only rows last updated after this time. Not set by default; scheduled deliveries after the first use the latest last-updated value in the previous delivery (or the previous delivery's UpdatedSince when it had no rows).
 
 PeriodStart and PeriodEnd select prices by effective period (SkuPriceEffectiveStart, SkuPriceEffectiveEnd). UpdatedSince selects by SkuPriceLastUpdated. They answer different questions: which prices applied during a period, and which prices changed since a time. A price announced in July for January changes in July, so only UpdatedSince finds it for a practitioner pulling changes in July.
 
-UpdatedSince is not set by default so practitioners fall into the pit of success and receive every row they may need. Setting it is the opt-in that delivers the size savings below. A request-based delivery cannot know whether the practitioner has earlier data, so it never sets it. Scheduled deliveries after the first set it to the latest last-updated value in the previous delivery. PeriodEnd has no default. PeriodStart defaults to the start of the current billing period only when UpdatedSince is not set. When UpdatedSince is set, PeriodStart has no default, so changes (e.g., future-dated prices, retirements, late-arriving rows) are not missed.
+UpdatedSince is not set by default so practitioners fall into the pit of success and receive every row they may need. Setting it is the opt-in that delivers the size savings below. A request-based delivery cannot know whether the practitioner has earlier data, so it never sets it. Scheduled deliveries after the first set it to the latest last-updated value in the previous delivery, or to that delivery's UpdatedSince when it had no rows. PeriodEnd has no default. PeriodStart defaults to the start of the current billing period only when UpdatedSince is not set. When UpdatedSince is set, PeriodStart has no default, so changes (e.g., future-dated prices, retirements, late-arriving rows) are not missed.
 
 The row key lets a practitioner tell which delivered row a new version supersedes. Cost and Usage has no last-updated column or defined key, so UpdatedSince does not apply to it. A ChargeLastUpdated column could be proposed separately. PeriodStart and PeriodEnd can apply to it using ChargePeriodStart and ChargePeriodEnd once it declares a period.
 
@@ -27,7 +27,7 @@ The row key lets a practitioner tell which delivered row a new version supersede
 | 1 | Initial or one-time request for current prices | default | default | not set | Overwrite |
 | 2 | Initial request for historical prices | date | date | not set | Overwrite |
 | 3 | Later request for prices changed since a time | not set | not set | date | Append (versioned) |
-| 4 | Scheduled delivery after the first | not set | not set | latest last-updated value in previous delivery | Append (versioned) |
+| 4 | Scheduled delivery after the first | not set | not set | latest last-updated value in previous delivery, or its UpdatedSince if it had no rows | Append (versioned) |
 | 5 | Prices active during S to E, only if changed since S1 | S | E | S1 | Append (versioned) |
 | 6 | Every version of prices active during S to E | S | E | earliest date | Append (versioned) |
 
@@ -39,15 +39,15 @@ The first scheduled delivery uses scenario 1 or 2 so the practitioner starts wit
 
 ## Size Analysis
 
-Source: 14 monthly Azure EA price sheets (September 2025 to October 2026) for one billing account, converted to both layouts with a FinOps toolkit prototype. Rows and compressed size as stored. "Re-sent" sizes are estimated from the bytes per row of the matching changes-only table.
+Source: 14 monthly Azure EA price sheets (September 2025 to October 2026) for one billing account, converted to both layouts with a FinOps toolkit prototype. Rows and compressed size as stored. "Re-sent" sizes are estimated from the bytes per row of the matching changes-only table, then scaled by 0.67 so the estimate for the full sheet matches its measured 2.34 GB (the unscaled estimate was 3.5 GB).
 
 | Layout | Delivery | Rows | Size |
 | --- | --- | --- | --- |
 | Today's monthly price sheet (one row per price, all price types as columns) | Full sheet every month | 18.78M | 2.34 GB |
 | SKU Price rows (one row per price type) | Changes only | 4.17M | 0.64 GB |
-| SKU Price rows | Every current row re-sent every month | 45.79M | ~7.0 GB |
+| SKU Price rows | Every current row re-sent every month | 45.79M | ~4.7 GB |
 | Price types as columns (one row per price) | Changes only | 1.79M | 0.33 GB |
-| Price types as columns | Every current row re-sent every month | 18.78M | ~3.5 GB |
+| Price types as columns | Every current row re-sent every month | 18.78M | ~2.3 GB |
 
 Per-month view for SKU Price rows:
 
@@ -61,8 +61,8 @@ Per-month view for SKU Price rows:
 
 ## Findings
 
-* The theory holds. Without UpdatedSince, the SKU Price row layout is about 2.4 times the rows and 3.0 times the size of today's monthly price sheets.
-* With UpdatedSince, the same layout is about 3.7 times smaller than today's price sheets and 11 times smaller than re-sending every row.
+* The theory holds. Without UpdatedSince, the SKU Price row layout is about 2.4 times the rows and 2.0 times the size of today's monthly price sheets.
+* With UpdatedSince, the same layout is about 3.7 times smaller than today's price sheets and 7 times smaller than re-sending every row.
 * Each monthly UpdatedSince delivery is about 4% of a full delivery.
 * Closed prices are about one in five changed rows. An UpdatedSince delivery has to carry them as records with an effective end; otherwise a practitioner cannot tell a removed price from an unchanged one.
 
@@ -78,11 +78,12 @@ Each changed row must be delivered once. Duplicates raise support requests becau
 
 A data generator does not need to track every row it delivered. It can use a dated query instead:
 
-* Pick a cutoff time behind data processing, so no row is still changing at the cutoff.
-* Deliver rows last updated after UpdatedSince, as of the cutoff.
-* Use the latest last-updated value delivered as UpdatedSince for the next delivery. Rows updated after the cutoff arrive in that delivery.
+* Deliver every row last updated after UpdatedSince.
+* Use the latest last-updated value delivered as UpdatedSince for the next delivery.
 
-Example: for a request at 12:00 with a 1-hour margin, deliver rows last updated after UpdatedSince, as of 11:00. A row added at 12:01 cannot be missed or repeated, because the next delivery returns rows last updated after 11:00.
+A delivered row has a last-updated value at or before the next UpdatedSince, so it is not repeated. A row updated after the delivery has a later value, so the next delivery carries it. SKU Price Last Updated is never earlier than when the row became available, so no row is skipped.
+
+Example: a delivery at 12:00 carries rows last updated after 09:00, and the latest value is 11:30. The next delivery uses 11:30. A row added at 12:01 is last updated after 11:30, so it arrives next time and is not repeated.
 
 ## Implementation Notes
 
