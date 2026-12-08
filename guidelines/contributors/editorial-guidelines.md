@@ -93,8 +93,8 @@ These guidelines can be modified through a Pull Request (PR), which the members 
 * **Entity ID Case:** FOCUS entity IDs use *Pascal case* (e.g., BilledCost, CommitmentDiscountId). See the related attributes in the specification (e.g., FOCUS Column Handling, Custom Column Handling) for further naming requirements.
 
 <!-- ED-REF-04 -->
-<!-- added: not in proposal; adapted from proposal ED-REF-04 (scope worded as in ED-REF-13, "Code blocks are not affected." dropped); replaces summary table row T2.b (Column & Attribute IDs) -->
-* **Entity IDs as Plain Text:** Entity IDs in prose, list items and table cells MUST NOT be bold, italic or in backticks.
+<!-- added: not in proposal; adapted from proposal ED-REF-04 (scope worded as in ED-REF-13; "or in backticks" and "Code blocks are not affected." dropped, as working_draft has no rule on backticks; left for a follow-up); replaces summary table row T2.b (Column & Attribute IDs) -->
+* **Entity IDs as Plain Text:** Entity IDs in prose, list items and table cells MUST NOT be bold or italic.
 
 <!-- ED-REF-06 (absorbs ED-REF-07) -->
 <!-- exception to the scope of #2847: exemptions added from the review on PR #2848 (A-08, list proposed by jpradocueva, narrowed to the agreed items); further exemptions are left for A-08 -->
@@ -105,8 +105,8 @@ These guidelines can be modified through a Pull Request (PR), which the members 
 * **Display Names Formatting:** Display Names SHOULD follow normal text conventions, including spaces between words (e.g., Commitment Discount ID).
 
 <!-- ED-REF-09 (absorbs ED-REF-10) -->
-<!-- added: not in proposal; adapted from proposal ED-REF-09 (scope worded as in ED-REF-13, "for example" written as "e.g."); replaces summary table rows T3.a and T3.b (Column Values) and Consistent Formatting (L185) -->
-* **Column Values:** A column value MUST be enclosed in straight double quotes (e.g., "Usage", "Tax") and MUST NOT be bold, italic or in backticks. This applies in prose, list items and table cells.
+<!-- added: not in proposal; adapted from proposal ED-REF-09 (scope worded as in ED-REF-13, "for example" written as "e.g.", "MUST NOT be bold or italic" kept from working_draft; no rule on backticks, as in working_draft and the proposal; left for a follow-up); replaces summary table rows T3.a and T3.b (Column Values) and Consistent Formatting (L185) -->
+* **Column Values:** A column value MUST be enclosed in straight double quotes (e.g., "Usage", "Tax") and MUST NOT be bold or italic. This applies in prose, list items and table cells.
 
 <!-- ED-REF-11 -->
 <!-- text from proposal (ED-REF-11); replaces summary table row T5.a (Glossary) -->
