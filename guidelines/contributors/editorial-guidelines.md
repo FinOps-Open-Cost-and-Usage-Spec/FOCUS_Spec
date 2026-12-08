@@ -386,6 +386,9 @@ To ensure consistent language when describing relationships and evaluations betw
 
 #### Pricing Quantity
 
+<!-- adapted from proposal (Column Examples link); replaces working_draft note L300 (ED-SCP-04) -->
+> **Note:** This example is an illustrative copy of [Pricing Quantity](../../specification/datasets/cost_and_usage/columns/pricingquantity.md). The column file is the source of truth, and this copy may not reflect its latest version.
+
 <!-- added: not in proposal; copy of specification/datasets/cost_and_usage/columns/pricingquantity.md at e9cdcc7; replaces the working_draft worked example (L413-452) -->
 ```markdown
 # Pricing Quantity
