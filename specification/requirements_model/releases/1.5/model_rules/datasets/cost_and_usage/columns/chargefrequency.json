@@ -172,7 +172,8 @@
         "Value": "Purchase"
       },
       "Dependencies": [
-        "CAU-ChargeCategory-C-000-M"
+        "CAU-ChargeCategory-C-002-M",
+        "CAU-ChargeCategory-C-005-C"
       ]
     }
   }
