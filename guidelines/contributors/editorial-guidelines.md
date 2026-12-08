@@ -147,7 +147,7 @@ To ensure consistent language when describing relationships and evaluations betw
 * **Identifiers and Strings:** Use "match" when comparing strings, IDs, or names (e.g., `HostProviderName MUST match ServiceProviderName`). Do not use "equal".
 
 <!-- ED-WRD-03 -->
-* **State and Conditions:** Use forms of the verb "to be" (e.g., "is", "are", "be") when evaluating if a column contains a specific value or state (e.g., "when ChargeCategory is `Purchase`" or "ChargeCategory MAY be `Usage`"). Do not use "equals" or "equal", **except** when evaluating inequalities (e.g., "greater than or equal to").
+* **State and Conditions:** Use forms of the verb "to be" (e.g., "is", "are", "be") when evaluating if a column contains a specific value or state (e.g., `when ChargeCategory is "Purchase"` or `ChargeCategory MAY be "Usage"`). Do not use "equals" or "equal", **except** when evaluating inequalities (e.g., "greater than or equal to").
 
 <!-- ED-WRD-04 -->
 * **Inequalities:** When expressing range or directional limits, the standard phrases "greater than or equal to" and "less than or equal to" MUST be used, even for non-numeric data types like timestamps or dates (e.g., `BillingPeriodLastUpdated MUST be greater than or equal to BillingPeriodCreated`).
