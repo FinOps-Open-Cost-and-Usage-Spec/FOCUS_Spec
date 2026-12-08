@@ -127,7 +127,6 @@ These guidelines can be modified through a Pull Request (PR), which the members 
 <!-- ED-LNK-01 -->
 * **Linking on First Occurrence:** To avoid excessive linking, entity references (including FOCUS entity IDs, display names, and glossary terms) MUST be linked only on their first occurrence within a given source markdown file, except as stated in the exceptions below.
 
-
 **Exceptions:**
 
 <!-- ED-LNK-02 -->
