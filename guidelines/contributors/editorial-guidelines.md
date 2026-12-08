@@ -105,8 +105,8 @@ These guidelines can be modified through a Pull Request (PR), which the members 
 * **Display Names Formatting:** Display Names SHOULD follow normal text conventions, including spaces between words (e.g., Commitment Discount ID).
 
 <!-- ED-REF-09 (absorbs ED-REF-10) -->
-<!-- added: not in proposal; adapted from proposal ED-REF-09 (scope worded as in ED-REF-13, "for example" written as "e.g.", "MUST NOT be bold or italic" kept from working_draft; no rule on backticks, as in working_draft and the proposal; left for a follow-up); replaces summary table rows T3.a and T3.b (Column Values) and Consistent Formatting (L185) -->
-* **Column Values:** A column value MUST be enclosed in straight double quotes (e.g., "Usage", "Tax") and MUST NOT be bold or italic. This applies in prose, list items and table cells.
+<!-- added: not in proposal; adapted from proposal ED-REF-09 (limited to allowed values of String columns used in a sentence; the rest left for a follow-up); replaces summary table rows T3.a and T3.b (Column Values) and Consistent Formatting (L185) -->
+* **Column Values:** An allowed value of a column of data type String MUST be enclosed in straight double quotes when it is used in a sentence (e.g., "Usage", "Tax"), including in list items and table cells, and MUST NOT be bold or italic.
 
 <!-- ED-REF-11 -->
 <!-- text from proposal (ED-REF-11); replaces summary table row T5.a (Glossary) -->
