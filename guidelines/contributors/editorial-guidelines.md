@@ -126,7 +126,7 @@ These guidelines can be modified through a Pull Request (PR), which the members 
 * **Internal Links Resolve:** Every internal link (an `#anchor` or a relative path) MUST resolve to an anchor or a file in the built specification. This rule does not apply to external URLs (e.g., `https://`).
 
 <!-- ED-LNK-01 -->
-* **Linking on First Occurrence:** To avoid excessive linking, entity references (including FOCUS entity IDs, display names, and glossary terms) MUST be linked only on their first occurrence within a given source markdown file.
+* **Linking on First Occurrence:** To avoid excessive linking, entity references (including FOCUS entity IDs, display names, and glossary terms) MUST be linked only on their first occurrence within a given source markdown file, except as stated in the exceptions below.
 
   > **Note:** Unless otherwise specified, first-occurrence linking is evaluated relative to the containing source markdown file.
 
