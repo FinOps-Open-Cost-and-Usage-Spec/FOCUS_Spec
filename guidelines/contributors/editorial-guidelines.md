@@ -337,7 +337,7 @@ To ensure consistent language when describing relationships and evaluations betw
 
 <!-- ED-COD-01 -->
 <!-- text from proposal (ED-COD-01); replaces summary table row T7.a (Key-Value Format) and its JSON sample (L130-136) -->
-* **Fenced Code Blocks:** Code and JSON MUST be in fenced code blocks with a language tag (for example, `json` or `sql`).
+* **Fenced Code Blocks:** A code or JSON block MUST be a fenced code block with a language tag (e.g., `json` or `sql`). Inline code spans are not affected.
 
 <!-- ED-COD-02 (absorbs ED-COD-03) -->
 <!-- exception to the scope of #2847: text from review (PR #2848, jpradocueva), reworded by ijurica; replaces working_draft L264; aligned with specification/tests/test_json_blocks.py -->
