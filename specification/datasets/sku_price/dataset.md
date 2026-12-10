@@ -6,7 +6,7 @@ The SKU Price dataset is the primary dataset for standardizing [*service provide
 
 A SKU Price delivery without UpdatedSince represents prices as of the date the dataset is captured. A delivery with UpdatedSince carries each price change made after the UpdatedSince time. A *service provider* might not include historical prices in their delivery; if so, practitioners can reconstruct price history by combining successive snapshots and comparing them using [SKU Price Effective Start](#datamodel.skuprice.skupriceeffectivestart) and [SKU Price Effective End](#datamodel.skuprice.skupriceeffectiveend). The dataset reflects the prices a *service provider* offers, independent of whether a price was used, and is not derived from [Cost and Usage](#datamodel.costandusage) data.
 
-The dataset describes the full price list a *service provider* offers, not only the SKUs that appear in Cost and Usage. To manage the size of a complete price list, a *service provider* may partition delivery, for example by region, service, or SKU category, and is encouraged to do so where publishing a complete list in a single delivery would otherwise be impractical.
+The dataset describes the full price list a *service provider* offers, not only the SKUs that appear in Cost and Usage. To manage the size of a complete price list, a *service provider* may divide the price list into partitions, for example by region, service, or SKU category. A partition is a subset of a delivery, and each delivery includes all partitions.
 
 The columns are presented in alphabetical order.
 
@@ -108,7 +108,7 @@ SkuPrice MUST adhere to the following requirements:
 * SkuPrice MUST use SkuPriceEffectiveStart and SkuPriceEffectiveEnd as period columns.
 * SkuPrice MUST use SkuPriceLastUpdated as its last-updated column.
 * SkuPrice MUST be configurable with an UpdatedSince option.
-* SkuPrice MUST use the [Overwrite delivery mechanism](#attributes.deliveryhandling) with the period delivered, and any partition, as its [*delivery scope*](#glossary:delivery-scope) when UpdatedSince is not set.
+* SkuPrice MUST use the [Overwrite delivery mechanism](#attributes.deliveryhandling) with the period delivered as its [*delivery scope*](#glossary:delivery-scope) when UpdatedSince is not set.
 * SkuPrice MUST use the [Append delivery mechanism](#attributes.deliveryhandling) when UpdatedSince is set.
 * SkuPrice SHOULD contain at least one record for every [SkuPriceId](#datamodel.skuprice.skupriceid) referenced in the [CostAndUsage](#datamodel.costandusage) dataset.
 * SkuPrice MUST NOT contain records with overlapping effective periods (defined by SkuPriceEffectiveStart and SkuPriceEffectiveEnd) when those records share identical values (including nulls) across ServiceProviderName, SkuPriceId, ContractId, PricingCurrency, and UnitPriceType and have different *row key* values, comparing only the latest version of each *row key*; for this constraint, a null SkuPriceEffectiveStart represents the earliest available time, and a null SkuPriceEffectiveEnd represents the latest available time.
