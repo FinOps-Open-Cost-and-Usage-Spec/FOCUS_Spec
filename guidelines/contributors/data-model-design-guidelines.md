@@ -109,3 +109,21 @@ The FOCUS specification aims “‘to create a standardized schema for cloud bil
 ### Example
 
 A new dataset for usage metadata should use vendor-neutral terminology and avoid fields specific to a given service provider or data generator that could fragment the standard.
+
+## Dataset Configuration Support
+
+A new dataset should decide up front which [Dataset Configuration](../../specification/attributes/dataset_configuration.md) options apply. Each option needs the columns it depends on.
+
+### Rationale
+
+PeriodStart and PeriodEnd select rows by period, so they apply only to datasets that declare period columns. UpdatedSince selects rows by change time, so it applies only to datasets that declare a last-updated column and a row key. A dataset that declares neither still supports column selection.
+
+### Example
+
+A new dataset of price changes declares its effective start and end as period columns, a last-updated column, and a row key. It then supports PeriodStart, PeriodEnd, and UpdatedSince. A dataset of one-time events declares only a period. It supports PeriodStart and PeriodEnd, and every delivery carries each event once.
+
+Before declaring a last-updated column, check three things:
+
+* The value reflects when the row became available for delivery, so late-arriving rows are not missed.
+* The value changes with any column value change, including corrections, and does not change on an identical reload.
+* The row key identifies the entity, so versions of one entity share it.
