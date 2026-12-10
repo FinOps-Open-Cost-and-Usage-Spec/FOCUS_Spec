@@ -47,6 +47,7 @@ Dataset conforming to DatasetConfiguration attribute MUST adhere to the followin
   * *FOCUS dataset* MUST have the same *row key* values across rows that represent versions of the same entity when the dataset declares a last-updated column.
   * *FOCUS dataset* MUST NOT have multiple rows with the same *row key* and last-updated column values within a single dataset artifact when the dataset declares a last-updated column.
 * *FOCUS dataset* MUST NOT have a last-updated column value earlier than the time the row became available for delivery when the dataset declares a last-updated column.
+* *FOCUS dataset* MUST NOT have a last-updated column value on or after the start of the delivery that includes the row when the dataset declares a last-updated column.
 * *FOCUS dataset* MUST adhere to the following requirements when the dataset declares a last-updated column and a *row key*:
   * *FOCUS dataset* MUST be configurable with an UpdatedSince option.
   * *FOCUS dataset* MUST use the latest last-updated column value of the previous delivery as UpdatedSince for each *scheduled delivery* after the first, unless UpdatedSince is configured.
