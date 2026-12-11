@@ -9,7 +9,7 @@ This note is self-contained. A 24-model inventory, as of November 3, is in the [
 ## Placements considered
 
 * Provider-specific `x_` keys in SKU Price Details. No change to the specification, but no cross-provider query.
-* A FOCUS-defined ContextWindow property in SKU Price Details on Cost and Usage. Each charge carries the tier label without a catalog join.
+* A FOCUS-defined TokenContextWindow property in SKU Price Details on Cost and Usage. Each charge carries the tier label without a catalog join.
 * A named column in the SKU Price dataset, delivered in a separate pull request.
 
 ## Direction
@@ -23,7 +23,7 @@ Two observations drove the change:
 
 ## Definition
 
-ContextWindow is the label or range text the service provider uses for the context-window pricing tier to which the SKU Price applies. The value is defined by the service provider and is not normalized, so values are not comparable across service providers. The tier is selected by the input tokens a single request consumes, as the service provider counts them toward the threshold in its pricing terms. Every price in a tier (input, output, cache read, and cache write) carries the same label, because the tier is selected by the request's input size rather than by the tokens a given meter counts.
+TokenContextWindow is the label or range text the service provider uses for the context-window pricing tier to which the SKU Price applies. The value is defined by the service provider and is not normalized, so values are not comparable across service providers. The tier is selected by the input tokens a single request consumes, as the service provider counts them toward the threshold in its pricing terms. Every price in a tier (input, output, cache read, and cache write) carries the same label, because the tier is selected by the request's input size rather than by the tokens a given meter counts.
 
 The property is a String. It states no numeric bounds, so it carries no boundary convention, and the tier of a row is not recoverable from [ConsumedQuantity](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/12770c1a7a0b1c84ba5ec24b87eea708bedb9897/specification/datasets/cost_and_usage/columns/consumedquantity.md) or PricingQuantity.
 
@@ -37,7 +37,7 @@ The name is a bare concept name with no reserved suffix, as with SkuMeter, Stora
 
 The worked examples use two fictitious service providers and fictitious round prices. Solora AI labels its tiers with words ("Short context" and "Long context"). Meridian AI labels its tiers with range text ("Below 128,000 input tokens" and "128,000 input tokens and above"). Solora General is a price that does not depend on context-window size, so its rows omit the property. Each tier of each token meter has its own SkuPriceId, and the example identifiers are uppercase, for example `SOLORA-REASONING-PRO-INPUT-SHORT`. This naming is illustrative and is not required by FOCUS.
 
-| Service provider | Published tier | ContextWindow |
+| Service provider | Published tier | TokenContextWindow |
 | :--- | :--- | :--- |
 | Solora AI | Shorter requests | "Short context" |
 | Solora AI | Longer requests | "Long context" |
