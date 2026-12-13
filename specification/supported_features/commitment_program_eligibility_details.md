@@ -60,7 +60,7 @@ SELECT
 FROM CostAndUsage CU
 CROSS JOIN
   UNNEST(JSON_EXTRACT_ARRAY(CU.CommitmentProgramEligibilityDetails, '$.CommitmentPrograms')) AS CP
-WHERE CU.ChargePeriodStart >= ? AND CU.ChargePeriodEnd < ?
+WHERE CU.ChargePeriodStart >= ? AND CU.ChargePeriodEnd <= ?
   AND CU.ChargeCategory = 'Usage'
   AND CU.CommitmentDiscountId IS NULL
   AND CU.CommitmentProgramEligibilityDetails IS NOT NULL
@@ -86,7 +86,7 @@ WITH CommitmentDiscountEligible AS (
     CU.EffectiveCost,
     CU.CommitmentDiscountId
   FROM CostAndUsage CU
-  WHERE CU.ChargePeriodStart >= ? AND CU.ChargePeriodEnd < ?
+  WHERE CU.ChargePeriodStart >= ? AND CU.ChargePeriodEnd <= ?
     AND CU.ChargeCategory = 'Usage'
     -- Exclude unused commitment rows; keep rows without a commitment discount
     AND (CU.CommitmentDiscountStatus IS NULL OR CU.CommitmentDiscountStatus != 'Unused')
@@ -128,7 +128,7 @@ WITH CommitmentDiscountEligible AS (
   FROM CostAndUsage CU
   CROSS JOIN
     UNNEST(JSON_EXTRACT_ARRAY(CU.CommitmentProgramEligibilityDetails, '$.CommitmentPrograms')) AS CP
-  WHERE CU.ChargePeriodStart >= ? AND CU.ChargePeriodEnd < ?
+  WHERE CU.ChargePeriodStart >= ? AND CU.ChargePeriodEnd <= ?
     AND CU.ChargeCategory = 'Usage'
     AND CU.CommitmentProgramEligibilityDetails IS NOT NULL
     -- Replace with provider-specific discount-bearing program types
@@ -165,7 +165,7 @@ SELECT
 FROM CostAndUsage CU
 CROSS JOIN
   UNNEST(JSON_EXTRACT_ARRAY(CU.CommitmentProgramEligibilityDetails, '$.CommitmentPrograms')) AS CP
-WHERE CU.ChargePeriodStart >= ? AND CU.ChargePeriodEnd < ?
+WHERE CU.ChargePeriodStart >= ? AND CU.ChargePeriodEnd <= ?
   AND CU.ChargeCategory = 'Usage'
   AND CU.CommitmentProgramEligibilityDetails IS NOT NULL
   AND JSON_VALUE(CP, '$.ProgramType') IN ('Advance Resource Commitment', 'Zonal Resource Commitment')
