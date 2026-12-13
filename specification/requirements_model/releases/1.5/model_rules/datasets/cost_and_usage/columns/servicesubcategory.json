@@ -195,6 +195,11 @@
           {
             "CheckFunction": "CheckValue",
             "ColumnName": "ServiceSubcategory",
+            "Value": "Bare Metal"
+          },
+          {
+            "CheckFunction": "CheckValue",
+            "ColumnName": "ServiceSubcategory",
             "Value": "Containers"
           },
           {
@@ -766,6 +771,21 @@
                 "CheckFunction": "CheckValue",
                 "ColumnName": "ServiceCategory",
                 "Value": "Business Applications"
+              }
+            ]
+          },
+          {
+            "CheckFunction": "AND",
+            "Items": [
+              {
+                "CheckFunction": "CheckValue",
+                "ColumnName": "ServiceSubcategory",
+                "Value": "Bare Metal"
+              },
+              {
+                "CheckFunction": "CheckValue",
+                "ColumnName": "ServiceCategory",
+                "Value": "Compute"
               }
             ]
           },
