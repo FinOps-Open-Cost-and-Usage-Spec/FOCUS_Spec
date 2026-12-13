@@ -14,7 +14,6 @@ AllocatedResourceId MUST adhere to the following requirements:
   * AllocatedResourceId MUST NOT be null when a *charge* represents the allocated portion of the origin *charge*.
 * When AllocatedResourceId is not null, AllocatedResourceId MUST adhere to the following requirements:
   * AllocatedResourceId SHOULD be a locally unique identifier within the associated ResourceId and ChargePeriod.
-  * AllocatedResourceId MAY NOT be unique across ResourceId or ChargePeriod values.
 
 ## Column ID
 
