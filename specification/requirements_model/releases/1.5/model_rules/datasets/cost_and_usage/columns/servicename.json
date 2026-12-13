@@ -311,7 +311,7 @@
     "DatasetId": "CostAndUsage",
     "DatasetName": "Cost and Usage",
     "ValidationCriteria": {
-      "MustSatisfy": "ServiceName SHOULD be associated with the ServiceSubcategory \"Other ([ServiceCategory])\" (e.g., \"Other (Compute)\") when no suitable ServiceSubcategory is available.",
+      "MustSatisfy": "ServiceName SHOULD be associated with the ServiceSubcategory \"Other ([ServiceCategory])\", where [ServiceCategory] is the associated ServiceCategory (e.g., \"Other (Compute)\"), when no suitable ServiceSubcategory is available.",
       "Keyword": "SHOULD",
       "Requirement": {},
       "Condition": {},
