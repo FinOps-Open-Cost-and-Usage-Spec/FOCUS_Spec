@@ -32,6 +32,10 @@
           },
           {
             "CheckFunction": "CheckModelRule",
+            "ModelRuleId": "IND-PaymentCurrency-C-006-M"
+          },
+          {
+            "CheckFunction": "CheckModelRule",
             "ModelRuleId": "IND-PaymentCurrency-C-003-M"
           },
           {
@@ -48,6 +52,7 @@
       "Dependencies": [
         "IND-PaymentCurrency-C-001-M",
         "IND-PaymentCurrency-C-002-M",
+        "IND-PaymentCurrency-C-006-M",
         "IND-PaymentCurrency-C-003-M",
         "IND-PaymentCurrency-C-004-M",
         "IND-PaymentCurrency-C-005-M",
@@ -177,6 +182,32 @@
       "Keyword": "MUST",
       "Requirement": {
         "CheckFunction": "CheckNationalCurrency",
+        "ColumnName": "PaymentCurrency"
+      },
+      "Condition": {},
+      "Dependencies": []
+    }
+  },
+  "IND-PaymentCurrency-C-006-M": {
+    "Function": "Format",
+    "Reference": "PaymentCurrency",
+    "EntityType": "Column",
+    "EntityName": "Payment Currency",
+    "EntityId": "PaymentCurrency",
+    "Notes": "",
+    "ModelVersionIntroduced": "1.5",
+    "Status": "Active",
+    "Conditions": [],
+    "Type": "Static",
+    "Order": 25,
+    "DatasetType": "IND",
+    "DatasetId": "InvoiceDetail",
+    "DatasetName": "Invoice Detail",
+    "ValidationCriteria": {
+      "MustSatisfy": "PaymentCurrency MUST conform to CurrencyFormat requirements.",
+      "Keyword": "MUST",
+      "Requirement": {
+        "CheckFunction": "FormatCurrency",
         "ColumnName": "PaymentCurrency"
       },
       "Condition": {},
