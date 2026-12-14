@@ -150,17 +150,17 @@
           {
             "CheckFunction": "CheckValue",
             "ColumnName": "ContractCommitmentFulfillmentInterval",
-            "Value": "Semi-Annually"
+            "Value": "Semi-Annual"
           },
           {
             "CheckFunction": "CheckValue",
             "ColumnName": "ContractCommitmentFulfillmentInterval",
-            "Value": "Annually"
+            "Value": "Annual"
           },
           {
             "CheckFunction": "CheckValue",
             "ColumnName": "ContractCommitmentFulfillmentInterval",
-            "Value": "Total Term"
+            "Value": "Full Period"
           },
           {
             "CheckFunction": "CheckValue",

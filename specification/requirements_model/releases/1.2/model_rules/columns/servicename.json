@@ -245,11 +245,14 @@
     "ApplicabilityCriteria": [],
     "Type": "Dynamic",
     "ValidationCriteria": {
-      "MustSatisfy": "ServiceName SHOULD be associated with the ServiceSubcategory \"Other\" when no suitable ServiceSubcategory is available.",
+      "MustSatisfy": "ServiceName SHOULD be associated with the ServiceSubcategory \"Other ([ServiceCategory])\", where [ServiceCategory] is the associated ServiceCategory (e.g., \"Other (Compute)\"), when no suitable ServiceSubcategory is available.",
       "Keyword": "SHOULD",
       "Requirement": {},
       "Condition": {},
-      "Dependencies": []
+      "Dependencies": [
+        "ServiceSubcategory-C-002-M",
+        "ServiceCategory-C-002-M"
+      ]
     }
   }
 }

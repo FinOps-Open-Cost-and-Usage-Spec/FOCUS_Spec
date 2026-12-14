@@ -225,7 +225,7 @@
         "Value": null
       },
       "Condition": {
-        "CheckFunction": "CheckValue",
+        "CheckFunction": "CheckNotValue",
         "ColumnName": "ChargeClass",
         "Value": "Correction"
       },
