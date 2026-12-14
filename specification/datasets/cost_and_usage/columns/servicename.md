@@ -16,7 +16,7 @@ ServiceName MUST adhere to the following requirements:
   * ServiceName MUST be associated with the ServiceCategory "Other" when no suitable ServiceCategory is available.
 * The relationship between ServiceName and [ServiceSubcategory](#datamodel.costandusage.servicesubcategory) MUST adhere to the following requirements:
   * ServiceName SHOULD have one and only one ServiceSubcategory that best aligns with its primary purpose, except when no suitable ServiceSubcategory is available.
-  * ServiceName SHOULD be associated with the ServiceSubcategory "Other ([ServiceCategory])", where [ServiceCategory] is the associated ServiceCategory (e.g., "Other (Compute)"), when no suitable ServiceSubcategory is available.
+  * ServiceName SHOULD be associated with the ServiceSubcategory "Other ([ServiceCategory])" corresponding to its ServiceCategory (e.g., "Other (Compute)") when no suitable ServiceSubcategory is available.
 
 ## Column ID
 
