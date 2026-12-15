@@ -215,3 +215,49 @@ def test_conversion_status_is_per_file():
     # Include drops the four front matter lines and the blank line after them; the line number
     # still counts them, so it matches the source file
     assert re.findall(r"^(\S+): ERROR (FOCUS\d+)", err.getvalue(), re.M) == [("a.md:6", "FOCUS004")]
+
+
+# Linking, and the {.link} attribute that keeps a link wherever it is
+
+def test_first_mention_links_and_later_mentions_do_not():
+    out, err = resolve("[ChargeCategory](#col:CostAndUsage.ChargeCategory) and "
+                       "[ChargeCategory](#col:CostAndUsage.ChargeCategory).")
+    assert out == "[ChargeCategory](#datamodel.costandusage.chargecategory) and ChargeCategory.\n"
+
+
+def test_link_attribute_links_a_later_mention():
+    out, err = resolve("[ChargeCategory](#col) is set. [ChargeCategory](#col){.link} again.", path=IN_CU)
+    link = "[ChargeCategory](#datamodel.costandusage.chargecategory)"
+    assert out == f"{link} is set. {link} again.\n"
+    assert "FOCUS" not in err
+
+
+def test_link_attribute_counts_as_a_mention():
+    out, _ = resolve("[charge](#term){.link}, then [charges](#term).")
+    assert out == "[*charge*](#glossary:charge), then *charges*.\n"
+
+
+def test_link_attribute_on_a_first_mention_is_reported():
+    assert run("[ChargeCategory](#col){.link} is set.", path=IN_CU) == ["FOCUS024"]
+
+
+def test_link_attribute_on_the_files_own_entity_links_and_is_reported():
+    out, err = resolve("[BilledCost](#col){.link} is set.", path=IN_CU)
+    assert out == "[BilledCost](#datamodel.costandusage.billedcost) is set.\n"
+    assert re.findall(r"(?:INFO|WARN|ERROR) (FOCUS\d+)", err) == ["FOCUS025"]
+
+
+@pytest.mark.parametrize("body", [
+    "[ChargeCategory](#col){.links} is set.",
+    "[ChargeCategory](#col){#anchor} is set.",
+    "[ChargeCategory](#col) is [\"Usage\"](#val:ChargeCategory){.link}.",
+])
+def test_other_attributes_on_a_tag_are_errors(body):
+    assert run(body, path=IN_CU) == ["FOCUS026"]
+
+
+def test_attribute_after_a_hand_written_link_is_left_as_written():
+    body = "[Billed Cost](#datamodel.costandusage.billedcost){.link} by hand.\n"
+    out, err = resolve(body)
+    assert out == body
+    assert "FOCUS" not in err

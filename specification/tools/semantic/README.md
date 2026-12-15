@@ -129,5 +129,24 @@ Reported by `resolve_semantic.py`, except FOCUS021, which `tag_sources.py --chec
 | FOCUS021 | Error | A file lists a kind as `mechanical`, but rerunning the converter would change a line (`tag_sources.py --check`) |
 | FOCUS022 | Error | A tag in a file whose front matter has no `semantic:` key; during the migration, only files that record their conversion status hold tags (reported once per file) |
 | FOCUS023 | Warning | A column tag in a file with no dataset has no dataset qualifier |
+| FOCUS024 | Info | `{.link}` after a tag the build links without it (its first occurrence, or a Content Constraints table) |
+| FOCUS025 | Warning | `{.link}` after a tag for the entity the file defines; the build links it |
+| FOCUS026 | Error | An attribute other than `{.link}` after a tag, or `{.link}` after a value tag |
 
 Codes not listed here were retired during the prototype and are not reused.
+
+## Where the Resolver and the Guidelines Differ
+
+The resolver turns semantic tags into links following [Linking](../../../guidelines/contributors/editorial-guidelines.md#linking) in the Editorial Guidelines. They agree on the main rules: the first occurrence of an entity in each source file links, and in `glossary.md` the first occurrence in each entry links. The resolver also applies the behaviours below, which the Editorial Guidelines do not state, or state differently. Until the guidelines settle them, they are listed here so that reviewers can check tagged content against a stated rule. The follow-up to #2848 for assumptions A-07 and A-17 decides each one. The resolver is then aligned where a decision differs from it, and the item is removed.
+
+Here, a hand-written link is a Markdown link written directly to an entity's anchor (e.g., `[BilledCost](#datamodel.costandusage.billedcost)`), rather than a semantic tag.
+
+* **The file's own entity:** The resolver does not link a reference to the entity a file defines, unless the tag is followed by `{.link}`. Glossary terms and JSON objects are not covered: `glossary.md` defines every term, and a JSON object is defined in its column's file. Linking on First Occurrence has no exception for the defining file. A-17 proposes one.
+* **A glossary term in its own entry:** Since glossary terms are not covered by the item above, a tagged term in its own glossary entry links to that entry on its first occurrence there. A-17's exception for an entity's own definition would not link it.
+* **The file's own entity in Content Constraints:** The item above takes precedence over the Content Constraints exception, which links all entity references. No Content Constraints table names its own column today.
+* **Headings:** A heading cannot contain a semantic tag (Semantic Tags > Formatting), so a heading never makes a link. A hand-written link in a heading still counts as the first occurrence. Linking does not say whether a heading counts. A-17 proposes that headings are never linked and do not count.
+* **Code:** References in code spans and code blocks are not resolved and do not count as an occurrence. Linking does not state this. A-17 proposes it.
+* **Tables other than Content Constraints:** A hand-written link in these tables does not count as the first occurrence (the approach proposed in #2514 and #2765). No guideline or assumption states this.
+* **Allowed values:** A value tag renders as written, without a link. No guideline or assumption states this.
+* **Content Constraints:** In Content Constraints tables, the resolver links every reference except glossary terms. The exception links all entity references in Content Constraints sections, and Linking on First Occurrence counts glossary terms as entity references, so the resolver differs in two ways: it does not link glossary terms (no Content Constraints table has a glossary link today), and it applies the exception to tables, not to text elsewhere in the section. A-07 names glossary terms in the exception explicitly.
+* **Repeated links:** A tag followed by `{.link}` links wherever it occurs. The conversion writes it on each hand-written link the build would not link, so converted files keep their current links, and a person decides whether each stays when the Kind is reviewed. AGENTS.md exempts functional links using different anchor text from first-occurrence linking; the Editorial Guidelines have no such exception, so Linking does not yet state when a repeated link is allowed.
