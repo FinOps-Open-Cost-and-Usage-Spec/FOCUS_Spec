@@ -39,6 +39,10 @@ Rendering rules:
   there.
 * References to the entity a file defines never link. A JSON object defined in
   its column's file is a separate entity and links normally.
+* A tag followed by {.link} always links, wherever it is (e.g.,
+  [BilledCost](#col){.link}), and counts as a mention like any other tag. The
+  conversion writes it on each hand-written link the rules above would not
+  link, so a converted file keeps the links it had.
 * Glossary terms render in italics; other entities render as plain text.
 * Allowed values render as written, without a link.
 
@@ -87,7 +91,9 @@ from registry import TYPES, Registry  # noqa: E402
 
 MARKER = re.compile(r"^<!-- focus:(begin|end) (\S+) -->$")
 TOC_ANCHOR = re.compile(r'^<a class="toc-anchor" name="[^"]*">&nbsp;</a>$')
-SEMANTIC_LINK = re.compile(r"\[([^\]\n]+)\]\(#(" + "|".join(TYPES) + r")(?::([^)\s]*))?\)")
+# A tag may be followed by a Pandoc attribute; the only one a tag takes is {.link}
+SEMANTIC_LINK = re.compile(r"\[([^\]\n]+)\]\(#(" + "|".join(TYPES) + r")(?::([^)\s]*))?\)(\{[^}\n]*\})?")
+LINK_ATTRIBUTE = "{.link}"
 ANY_FRAGMENT_LINK = re.compile(r"\]\(#([^)\s]+)\)")
 CODE_SPAN = re.compile(r"(`+[^`]*`+)")
 HEADING = re.compile(r"^(#+)\s+(?:\d+(?:\.\d+)*\.\s+)?(.*?)\s*$")
@@ -241,6 +247,12 @@ class SemanticResolver:
         if wrapped:
             self.report("ERROR", "FOCUS016", f'emphasis inside the tag "{raw}"; the build sets the style, '
                                              f'so write [{plain}](#{kind}{":" + ident if ident else ""})')
+        attribute = match.group(4)
+        forced = attribute is not None and attribute.replace(" ", "") == LINK_ATTRIBUTE
+        if attribute is not None and (not forced or kind == "val"):
+            reason = ("a value tag never links" if forced
+                      else f"the only attribute a tag takes is {LINK_ATTRIBUTE}")
+            self.report("ERROR", "FOCUS026", f'attribute "{attribute}" on tag "{match.group(0)}"; {reason}')
         if not self.frame.tracked and not self.frame.untracked_reported:
             self.frame.untracked_reported = True
             self.report("ERROR", "FOCUS022", f'tag "{match.group(0)}" in a file with no "semantic:" front matter; '
@@ -274,7 +286,16 @@ class SemanticResolver:
 
         key = self.key(entity)
         every_row = in_table and kind != "term" and self.in_constraints
-        link = not self.is_home(entity) and (every_row or key not in self.frame.seen)
+        home = self.is_home(entity)
+        link = not home and (every_row or key not in self.frame.seen)
+        if forced and home:
+            self.report("WARN", "FOCUS025", f'{LINK_ATTRIBUTE} on "{plain}", the entity this file defines; '
+                                            f'the build links it, though a file does not otherwise link '
+                                            f'its own entity')
+        elif forced and link:
+            self.report("INFO", "FOCUS024", f'{LINK_ATTRIBUTE} on "{plain}", which links anyway (its first '
+                                            f'mention, or a Content Constraints table); remove {LINK_ATTRIBUTE}')
+        link = link or forced
         self.frame.seen.add(key)
         content = f"*{plain}*" if kind == "term" else plain
         return f"[{content}](#{entity['anchor']})" if link else content

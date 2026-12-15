@@ -139,7 +139,7 @@ These guidelines can be modified through a Pull Request (PR), which the members 
 <!-- ED-LNK-03 -->
 * In the **Glossary** file, entity references MUST be linked only on their first occurrence within each glossary entry, rather than once per source markdown file.
 
-* A [semantic tag](#semantic-tags) MAY be written at every occurrence of an entity reference. First-occurrence linking applies to the links the build resolves semantic tags into, not to the semantic tags themselves.
+* A [semantic tag](#semantic-tags) MAY be written at every occurrence of an entity reference. First-occurrence linking applies to the links the build resolves semantic tags into, not to the semantic tags themselves, except a semantic tag followed by `{.link}` (see Link Attribute).
 
 ### Semantic Tags
 
@@ -183,7 +183,7 @@ The Tag Text is the link text, which is what readers see. The Tag Target names t
 * **Use:** An entity reference MAY be written as a semantic tag, as Conversion Status allows. A reference written in the existing conventions (a hand-written link, italics, or plain text) remains valid, and both MAY appear in the same file.
 
 * **Tag Form:** A semantic tag MUST adhere to the following requirements:
-  * A semantic tag MUST have the form `[<Tag Text>](<Tag Target>)`.
+  * A semantic tag MUST have the form `[<Tag Text>](<Tag Target>)`, optionally followed by `{.link}` (see Link Attribute).
   * The Tag Target MUST have one of the three forms above.
   * The Kind MUST be one of the kinds in the table above.
   * The Tag Target MUST identify exactly one entity.
@@ -216,6 +216,14 @@ The Tag Text is the link text, which is what readers see. The Tag Target names t
   * A heading MUST NOT contain a semantic tag.
 
 > **Note:** The build applies italics to glossary terms, so the Tag Text of a glossary term is written without them. Heading text sets the heading's anchor and its table of contents entry, and the registry reads some entity names from headings, so headings stay plain text (see Header Syntax in the [MarkdownPP Guidelines](markdownpp-guidelines.md#header-syntax)).
+
+* **Link Attribute:** A semantic tag MAY be followed by `{.link}` to keep a link the build would not otherwise make (e.g., `[BilledCost](#col){.link}`). The attribute MUST adhere to the following requirements:
+  * `{.link}` MUST be the only attribute written after a semantic tag.
+  * A value tag (`val`) MUST NOT be followed by `{.link}`.
+  * `{.link}` SHOULD NOT follow a semantic tag that the build links without it (e.g., the first occurrence in a file, or a reference in a Content Constraints table).
+  * `{.link}` SHOULD NOT follow a semantic tag for the entity the file defines.
+
+> **Note:** The build links a semantic tag followed by `{.link}` wherever it occurs, and counts it as an occurrence for first-occurrence linking. During the migration, the conversion writes `{.link}` on each hand-written link (a Markdown link written directly to an entity's anchor) that the build would not link, so a converted file keeps the links it has today. A person decides whether each one stays when the Kind is reviewed. [Linking](#linking) does not yet state when a reference that is not the first occurrence is linked.
 
 * **Conversion Status:** During the migration to semantic tags, the `semantic:` front matter records the tag kinds a file has been converted for, and MUST adhere to the following requirements:
   * A file that contains a semantic tag MUST contain `semantic:` front matter.
