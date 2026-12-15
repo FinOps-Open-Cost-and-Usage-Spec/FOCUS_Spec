@@ -103,7 +103,9 @@ The `specification/requirements_model/` directory contains a machine-readable re
 `specification/tools/semantic/` holds the scripts the build runs with `make semantic=1` (see its README).
 
 * `registry-rules.md` states how `build_registry.py` reads each kind of entity, with test cases and the guideline sections each rule rests on. When changing `build_registry.py`, update its cases.
-* When a guideline section that `registry-rules.md` cites changes, its tests fail: check the rules that cite the section, update them where needed, then update the fingerprint (`python3 tests/test_registry_rules.py`, run from `specification/tools/semantic/`, prints the current table).
+* `conversion-rules.md` states each rule `tag_sources.py` converts references by, with test cases and the guideline sections each rule rests on. When changing `tag_sources.py`, update its cases.
+* Conversion has two steps (Conversion Process in `conversion-rules.md`): the certain rules (`mechanical`), then a review in which a person decides every heuristic proposal and every finding of the semantic review (`reviewed`). An agent asked to run the semantic review follows `semantic-review.md` and reports findings for a person to decide; it does not set a kind to `reviewed`.
+* When a guideline section that either document cites changes, its tests fail: check the rules that cite the section, update them where needed, then update the fingerprint (`python3 tests/test_registry_rules.py` or `python3 tests/test_conversion_rules.py`, run from `specification/tools/semantic/`, prints the current table).
 
 ## Writing Specification Content & Review Guidelines
 

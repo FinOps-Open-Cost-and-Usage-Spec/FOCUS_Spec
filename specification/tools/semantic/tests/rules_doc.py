@@ -1,4 +1,4 @@
-"""Reading the rules documents (e.g., registry-rules.md) for their tests.
+"""Reading the rules documents (conversion-rules.md, registry-rules.md) for their tests.
 
 Each document has rule sections (level-3 headings) with a **Basis:** line that links
 to the guideline sections the rule rests on, and fenced ```text blocks holding cases.
@@ -49,6 +49,8 @@ def parse_rules(text, first_group):
                 rules[rule] = {"basis": None, "blocks": []}
         elif rule and line.startswith("**Basis:**"):
             rules[rule]["basis"] = line
+        elif rule and line.startswith("**Step:**"):
+            rules[rule]["step"] = line[len("**Step:**"):].strip()
     return rules
 
 
