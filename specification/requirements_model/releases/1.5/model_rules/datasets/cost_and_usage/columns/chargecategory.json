@@ -338,8 +338,8 @@
         ]
       },
       "Dependencies": [
-        "CAU-SkuPriceId-C-000-C",
-        "CAU-ServiceProviderName-C-000-M"
+        "CAU-ServiceProviderName-C-000-M",
+        "CAU-SkuPriceId-C-003-M"
       ]
     }
   }
