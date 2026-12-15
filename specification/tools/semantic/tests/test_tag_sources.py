@@ -37,6 +37,28 @@ def test_hand_written_links_of_other_kinds_stay():
     assert convert(text, ["col"]) == "See [*charge*](#glossary:charge) and [Charge Category](#col).\n"
 
 
+
+def test_link_attribute_counts_mentions_the_conversion_leaves():
+    """A hand-written link of a kind not being converted still counts as the first occurrence,
+    so a later link to the same entity keeps its link with {.link}."""
+    text = "See [*charge*](#glossary:charge). Each [*charge*](#glossary:charge) is billed.\n"
+    assert convert(text, ["term"]) == "See [charge](#term). Each [charge](#term){.link} is billed.\n"
+    text = ("See [Charge Category](#datamodel.costandusage.chargecategory).\n"
+            "## [Charge Category](#datamodel.costandusage.chargecategory)\n"
+            "Then [Charge Category](#datamodel.costandusage.chargecategory).\n")
+    assert convert(text) == ("See [Charge Category](#col).\n"
+                             "## [Charge Category](#datamodel.costandusage.chargecategory)\n"
+                             "Then [Charge Category](#col){.link}.\n")
+
+
+def test_link_attribute_restarts_in_each_glossary_entry():
+    text = ('<a name="glossary:a"></a>\nA [Charge Category](#datamodel.costandusage.chargecategory).\n'
+            '<a name="glossary:b"></a>\nB [Charge Category](#datamodel.costandusage.chargecategory).\n')
+    out = convert(text, path="glossary.md")
+    assert "{.link}" not in out
+    assert out.count("[Charge Category](#col") == 2
+
+
 def test_set_front_matter_keeps_other_keys():
     text = "---\naliases: [bill]\nsemantic:\n  term: reviewed\n---\n\n# Title\n"
     result = set_front_matter(text, semantic={"col": "mechanical", "term": "reviewed"})

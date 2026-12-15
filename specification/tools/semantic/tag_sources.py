@@ -8,6 +8,10 @@ and prints what it could not decide, which is left for a person:
 * Hand-written links to an entity's anchor become semantic references, in the
   shortest form that resolves to the same entity:
   [*charge*](#glossary:charge) -> [charge](#term)
+  A hand-written link the build would not link where it is (not the first
+  occurrence, or a link to the file's own entity) gets {.link}, so the built
+  specification keeps it, and is reported for a person to decide:
+  [*charge*](#glossary:charge) -> [charge](#term){.link}
 * Dataset-qualified column references lose a qualifier the file's dataset makes
   unnecessary: [BilledCost](#col:CostAndUsage.BilledCost) -> [BilledCost](#col)
 * Italic phrases that name a glossary term become term references:
@@ -70,9 +74,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_registry import split_front_matter  # noqa: E402
 from registry import TYPES, Registry  # noqa: E402
-from resolve_semantic import conversion_status  # noqa: E402
+from resolve_semantic import LINK_ATTRIBUTE, SEMANTIC_LINK, conversion_status  # noqa: E402
 
 LINK = re.compile(r"\[([^\]\n]+)\]\(([^)\s]+)\)")
+# Follows each tag converted from a hand-written link until mark_links decides whether it needs {.link}
+FROM_LINK = "\x00"
 CODE_SPAN = re.compile(r"(`+[^`]*`+)")
 ITALIC = re.compile(r"(?<![*\w])\*(?![\s*])([^*\n]+?)(?<![\s*])\*(?![*\w])")
 QUOTED = re.compile(r'(?<![\[\w])"([^"\n]+)"(?!\]\()')
@@ -122,6 +128,7 @@ class Tagger:
         self.name_re = self.build_names()
         self.plural_names, self.plural_re = self.build_plurals()
         self.changes = 0
+        self.seen = set()  # entities already mentioned, as the resolver counts them for linking
         self.lineno = 0
         self.review = []
 
@@ -284,12 +291,46 @@ class Tagger:
             return match.group(0)
         self.changes += 1
         if entity["type"] == "col" and plain == f'{entity["dataset"]}.{entity["id"]}':
-            return f"[{plain}](#col:{plain})"  # the text names the dataset, so the reference does too
+            return f"[{plain}](#col:{plain}){FROM_LINK}"  # the text names the dataset, so the reference does too
         if entity["type"] in ("col", "attr", "omc", "obj", "schema", "meta", "ds") and "." not in plain:
             named, _ = self.registry.find(entity["type"], None, plain, self.dataset, self.collection)
             if named is not None and named["id"] != entity["id"]:
                 self.note(self.lineno, f'link text "{plain}" names {named["id"]}, but the link points to {entity["id"]}')
-        return self.reference(entity["type"], entity, plain)
+        return self.reference(entity["type"], entity, plain) + FROM_LINK
+
+    def mark_links(self, text, in_table=False, constraints=False):
+        """Count each mention in text as the resolver does, and give a tag converted from a
+        hand-written link {.link} when the build would not otherwise link it there."""
+        parts = CODE_SPAN.split(text)
+        for i in range(0, len(parts), 2):
+            parts[i] = re.sub(r"(" + LINK.pattern + r")(" + FROM_LINK + r")?",
+                              lambda m: self.mark_link(m.group(1), m.group(4) is not None, in_table, constraints),
+                              parts[i])
+        return "".join(parts)
+
+    def mark_link(self, link, from_link, in_table, constraints):
+        tag = SEMANTIC_LINK.fullmatch(link)
+        if tag is None:
+            # The resolver counts a hand-written link as a mention, except in tables outside Content Constraints
+            target = LINK.fullmatch(link).group(2)
+            entity = self.registry.anchors.get(target[1:]) if target.startswith("#") else None
+            if entity and not (in_table and not constraints):
+                self.seen.add((entity["type"], entity["id"], entity.get("dataset")))
+            return link
+        text, kind, ident = tag.group(1), tag.group(2), tag.group(3) or None
+        entity, _ = self.registry.find(kind, ident, text, self.dataset, self.collection)
+        if entity is None or kind == "val":
+            return link
+        key = (entity["type"], entity["id"], entity.get("dataset"))
+        home = entity["type"] not in ("term", "obj") and entity["source"].split("#")[0] == self.path
+        linked = not home and ((in_table and constraints and kind != "term") or key not in self.seen)
+        self.seen.add(key)
+        if from_link and not linked:
+            where = "the entity this file defines" if home else "not its first occurrence in the file"
+            self.note(self.lineno, f'hand-written link "{text}" kept as {link}{LINK_ATTRIBUTE}: {where}; '
+                                   f'remove {LINK_ATTRIBUTE} unless the repeated link is intended')
+            return link + LINK_ATTRIBUTE
+        return link
 
     def convert_italic(self, match):
         phrase = match.group(1)
@@ -384,10 +425,11 @@ class Tagger:
             # Convert cell by cell and keep each cell's width, so table columns stay aligned
             cells = line.split("|")
             for i, cell in enumerate(cells[1:-1], 1):
-                new = self.convert_segment(cell, lineno)
+                # Only Content Constraints tables are converted
+                new = self.mark_links(self.convert_segment(cell, lineno), in_table=True, constraints=True)
                 cells[i] = new.ljust(len(cell)) if len(new) < len(cell) else new
             return "|".join(cells)
-        return self.convert_segment(line, lineno)
+        return self.mark_links(self.convert_segment(line, lineno))
 
     def convert_segment(self, line, lineno):
         parts = CODE_SPAN.split(line)
@@ -436,6 +478,10 @@ class Tagger:
         section = None
         for lineno, line in enumerate(text.splitlines(keepends=True), 1):
             body = line.rstrip("\n")
+            self.lineno = lineno
+            if self.path == "glossary.md" and body.startswith('<a name="glossary:'):
+                self.seen.clear()  # in the glossary, first occurrences are counted per entry
+            converted = False
             if lineno == 1 and body == "---":
                 in_front_matter = True
             elif in_front_matter:
@@ -453,6 +499,10 @@ class Tagger:
             elif not in_code and section not in DEFINITION_SECTIONS and body.strip():
                 new = self.convert_line(body, lineno)
                 line = new + line[len(body):]
+                converted = True
+            if not (converted or in_code or in_front_matter or body.lstrip().startswith("```")):
+                # Lines left as written still hold mentions the resolver counts
+                self.mark_links(body, body.lstrip().startswith("|"), section == "Content Constraints")
             out.append(line)
         return "".join(out)
 

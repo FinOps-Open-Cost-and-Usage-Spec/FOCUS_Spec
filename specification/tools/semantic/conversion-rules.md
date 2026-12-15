@@ -53,7 +53,7 @@ These rules carry over what today's markup already says, without reading the pro
 
 ### Entity Links
 
-**Basis:** [Linking > Linking on First Occurrence](../../../guidelines/contributors/editorial-guidelines.md#linking), [Entity and Glossary References > Display Names Formatting](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Entity and Glossary References > Glossary Links](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references)
+**Basis:** [Linking > Linking on First Occurrence](../../../guidelines/contributors/editorial-guidelines.md#linking), [Entity and Glossary References > Display Names Formatting](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Entity and Glossary References > Glossary Links](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Semantic Tags > Link Attribute](../../../guidelines/contributors/editorial-guidelines.md#semantic-tags)
 
 A hand-written link to an entity's anchor becomes the shortest tag that resolves to the same entity. Emphasis that wraps the whole link text is dropped, since the build sets the style. When the link text does not name the entity, the tag carries an explicit ID. In a file with no dataset, a column tag names the column's dataset (a Qualifier), as the Editorial Guidelines recommend. A column tag with a dataset qualifier the file's dataset makes unnecessary loses the qualifier, unless the link text is qualified too.
 
@@ -119,7 +119,40 @@ After: unchanged
 Review: italic link "data generator" points to meta DataGenerator, not a glossary term
 ```
 
-**Known failure modes:** A link to the wrong entity becomes a tag for the same wrong entity.
+A hand-written link the build would not link where it is, because it is not the first occurrence of its entity in the file (or in its glossary entry) or it links to the entity the file defines, becomes a tag followed by `{.link}` and is reported. The built specification keeps the link, and a person decides whether it stays. A first occurrence that was not linked becomes a tag like any other, so the build links it.
+
+```text
+File: datasets/cost_and_usage/columns/billedcost.md
+Before: See [Charge Category](#datamodel.costandusage.chargecategory), then [ChargeCategory](#datamodel.costandusage.chargecategory) again.
+After: See [Charge Category](#col), then [ChargeCategory](#col){.link} again.
+Review: hand-written link "ChargeCategory" kept as [ChargeCategory](#col){.link}: not its first occurrence in the file
+```
+
+```text
+File: datasets/cost_and_usage/columns/billedcost.md
+Before: ChargeCategory is set. See [ChargeCategory](#datamodel.costandusage.chargecategory).
+After: [ChargeCategory](#col) is set. See [ChargeCategory](#col){.link}.
+Review: kept as [ChargeCategory](#col){.link}: not its first occurrence in the file
+```
+
+```text
+File: supported_features/sample.md
+Before: A [*charge*](#glossary:charge) is billed. Each [*charge*](#glossary:charge) has a cost.
+After: A [charge](#term) is billed. Each [charge](#term){.link} has a cost.
+Review: kept as [charge](#term){.link}: not its first occurrence in the file
+```
+
+```text
+File: datasets/cost_and_usage/columns/billedcost.md
+Before: [Billed Cost](#datamodel.costandusage.billedcost) is a cost.
+After: [Billed Cost](#col){.link} is a cost.
+Review: kept as [Billed Cost](#col){.link}: the entity this file defines
+```
+
+**Known failure modes:**
+
+* A link to the wrong entity becomes a tag for the same wrong entity.
+* A repeated link that was a mistake is kept, with `{.link}`, until a person removes it.
 
 ### Italic Glossary Terms
 
@@ -575,10 +608,11 @@ Each guideline section a rule cites, the rules that cite it (separated by semico
 | `editorial-guidelines.md` | Entity and Glossary References > Entity ID Formatting | Plain Entity IDs | `06337462c8ed` |
 | `editorial-guidelines.md` | Entity and Glossary References > Glossary Links | Entity Links; Italic Glossary Terms | `c98fe83fa2ac` |
 | `editorial-guidelines.md` | Entity and Glossary References > Unlinked Glossary Mentions | Italic Glossary Terms | `3eae17d7f6c3` |
-| `editorial-guidelines.md` | Linking | Tables Outside Content Constraints | `0746f3be3806` |
+| `editorial-guidelines.md` | Linking | Tables Outside Content Constraints | `b6e1bdba86e9` |
 | `editorial-guidelines.md` | Linking > Linking on First Occurrence | Entity Links | `eff78a9d8dad` |
 | `editorial-guidelines.md` | Semantic Tags > Conversion Status | Kinds and Status | `092d8f6cf3e3` |
 | `editorial-guidelines.md` | Semantic Tags > Datasets | File Dataset | `eb6aba9247a4` |
+| `editorial-guidelines.md` | Semantic Tags > Link Attribute | Entity Links | `a39025ed3b1b` |
 | `editorial-guidelines.md` | Semantic Tags > Formatting | Headings, Code, and Raw HTML | `d752607bcc0c` |
 | `editorial-guidelines.md` | Semantic Tags > Front Matter | Front Matter | `137049e83ecd` |
 | `editorial-guidelines.md` | Wording > State and Conditions | Values After a Column Reference | `83a7f50de452` |
@@ -589,4 +623,5 @@ Each guideline section a rule cites, the rules that cite it (separated by semico
 These are inconsistencies to resolve, either in the rules or in the guidelines:
 
 * Entity and Glossary References > Column Values requires values in double quotes and not in backticks (e.g., "Tax"). The examples in Wording > State and Conditions write them in backticks (e.g., `Purchase`). The value rules convert only values in double quotes.
+* Linking does not state when a reference that is not the first occurrence is linked. AGENTS.md exempts functional links using different anchor text, and the Editorial Guidelines do not. [Entity Links](#entity-links) keeps every such hand-written link, with `{.link}`, for a person to decide.
 * Linking makes no exception for tables other than Content Constraints, but [Tables Outside Content Constraints](#tables-outside-content-constraints) leaves them as written. AI #2861 decides this.
