@@ -149,11 +149,15 @@ A preview tracking issue MUST adhere to the following requirements:
 
 ### Exiting Preview
 
-At each later version, FOCUS Members choose one outcome and record it with its evidence in the tracking issue. The first choice comes in the version after the one that introduced the preview. They make each choice at that version's release gates.
+At each later version, FOCUS Members choose one outcome and record it with its evidence in the tracking issue. The first choice comes in the version after the one that introduced the preview. The outcomes are:
 
 * **Promote:** Remove the preview designation once the open questions are addressed. The dataset's requirements become Active in the requirements model, and the "(preview)" label and Preview notes are removed. Each Version Introduced section is updated to include the general availability (GA) version (e.g., `Preview: 1.5 · GA: 1.6`). A supported feature that depends on the dataset is the exception: it becomes generally available only when every FOCUS entity it depends on is generally available. Until then, it keeps a Preview note that names only the entities that are still a preview.
 * **Extend:** Keep the preview for one more version, with a plan for the next evidence.
 * **Remove:** Remove the dataset without a deprecation notice or retention period. This is the default when there is no new evidence since the last decision and the preview does not have enough evidence to promote.
+
+A Promote choice is a pull request in that version, on the same schedule as any other pull request in its release: out of draft, then Task Force review, then review and approval by FOCUS Members. FOCUS Members approval of that pull request confirms that the preview has enough evidence to promote.
+
+For example, a pull request that promotes a 1.5 preview in 1.6 meets the same 1.6 deadlines in [Release Planning](../../RELEASE-PLANNING.md) as any other 1.6 pull request, including the deadlines to start Task Force review and to complete FOCUS Members approval.
 
 A finding is a result recorded in the tracking issue by someone who generated or used the dataset with real data (e.g., a data generator's output, or billing data a practitioner converted). Evidence is one or more findings.
 
