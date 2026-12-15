@@ -23,14 +23,14 @@ FOCUS 1.5 introduces changes across the categories defined by the [Change Impact
 | Classification | Summary |
 |----------------|---------|
 | **Compatible** | A new SKU Price dataset (preview), new columns for requester attribution and split cost allocation, new `SkuPriceDetails` properties for AI model billing, three new supported features (two preview), and column presence requirements expressed through operating model conditions. No changes required to existing queries. |
-| **Migration Compatible** | Revised definitions of the list and contracted price and cost columns, consumption currency in place of virtual currency, SKU identifiers scoped to `ServiceProviderName`, a largest-whole-unit rule for `ContractCommitmentDurationType`, a new "Bare Metal" `ServiceSubcategory` value split from "Virtual Machines", and a `ConsumedQuantity` rule against counting cached tokens twice. Queries or implementations that depend on these require review. |
+| **Migration Compatible** | Revised definitions of the list and contracted price and cost columns, consumption currency in place of virtual currency, SKU identifiers scoped to `ServiceProviderName`, `ContractedUnitPrice` presence tied to unit pricing, a largest-whole-unit rule for `ContractCommitmentDurationType`, a new "Bare Metal" `ServiceSubcategory` value split from "Virtual Machines", and a `ConsumedQuantity` rule against counting cached tokens twice. Queries or implementations that depend on these require review. |
 | **Incompatible** | None |
 
-FOCUS 1.5 removes and renames no columns, attributes, or datasets. Most of its migration impact is on values, not on schema: the same columns are present, but some of them hold different values for affected service providers. A query that runs without error against FOCUS 1.5 data can still return different results than it did against FOCUS 1.4 data. Practitioners should review the What Requires Migration summary and the Practitioner Guidance below; data generators should review the Data Generator Guidance.
+FOCUS 1.5 removes and renames no columns, attributes, or datasets. Most of its migration impact is on values, not on schema: the columns keep their names, but some of them hold different values for affected service providers. One column can also be absent where FOCUS 1.4 required it: a dataset whose operating model includes negotiated pricing but not unit pricing can omit `ContractedUnitPrice`. A query that runs without error against FOCUS 1.5 data can still return different results than it did against FOCUS 1.4 data. Practitioners should review the What Requires Migration summary and the Practitioner Guidance below; data generators should review the Data Generator Guidance.
 
 ### What's Unchanged
 
-All columns, attributes, and datasets from FOCUS 1.4 carry forward into FOCUS 1.5 under the same names. No column was deprecated or removed, and no column changed data type or feature level. Existing queries that do not depend on the revised values noted below continue to work without modification. The only removed appendix entry is the informative Virtual Currency Pricing Model, which the Consumption Currency Pricing Model entry replaces.
+All columns, attributes, and datasets from FOCUS 1.4 carry forward into FOCUS 1.5 under the same names. No column was deprecated or removed, and no column changed data type or feature level. Existing queries that do not depend on the revised values or the `ContractedUnitPrice` presence change noted below continue to work without modification. The only removed appendix entry is the informative Virtual Currency Pricing Model, which the Consumption Currency Pricing Model entry replaces.
 
 ### What's New in FOCUS 1.5
 
@@ -49,7 +49,7 @@ The following additive changes do not require migration but may affect data pipe
   * [`AllocatedServiceName`](/specification/datasets/cost_and_usage/columns/allocatedservicename.md), for split cost allocation
   * [`PrincipalId`](/specification/datasets/cost_and_usage/columns/principalid.md), [`CredentialId`](/specification/datasets/cost_and_usage/columns/credentialid.md), and [`RequesterDetails`](/specification/datasets/cost_and_usage/columns/requesterdetails.md), for requester attribution. The Cost and Usage dataset now notes that it can carry personal data, such as identity attributes in `RequesterDetails` and customer-defined values in `Tags`. Practitioners who store or share FOCUS data should review their data handling for these columns.
 * **New `SkuPriceDetails` Properties:** [`SkuPriceDetails`](/specification/datasets/cost_and_usage/columns/skupricedetails.md) adds model identity properties (`ModelDeveloper`, `ModelFamily`, `ModelId`, `ModelVersion`) and token metering properties (`TokenDirection`, `TokenCacheAction`). A new `ConsumedQuantity` rule for cached tokens is covered under [Cached Token Counting](#cached-token-counting) below.
-* **Operating Model Conditions:** 26 named [operating model conditions](/specification/operating_model_conditions/operating_model_conditions_overview.md) (two of them part of the SKU Price preview) now express when a column or dataset is required (e.g., Includes Regions, Includes Unit Pricing). Dataset presence requirements moved to the new [Data Model](/specification/datasets/data_model.md) level. See [Revised Presence Requirements](#revised-presence-requirements) below.
+* **Operating Model Conditions:** 26 named [operating model conditions](/specification/operating_model_conditions/operating_model_conditions_overview.md) (two of them part of the SKU Price preview) now express when a column or dataset is required (e.g., Includes Regions, Includes Unit Pricing). Dataset presence requirements moved to the new Data Model level. Most conditions restate a FOCUS 1.4 trigger; the presence changes that need review are covered under [Revised Presence Requirements](#revised-presence-requirements) below.
 * **New Allowed and Recommended Values:** [`UnitFormat`](/specification/attributes/unit_format.md) adds the count-based units `Characters`, `Images`, `Jobs`, `Messages`, `Pages`, and `Sessions`, and the time-based unit `Weeks`.
 * **New Appendix Entries:**
   * [Requester Attribution](/specification/appendix/requester_attribution.md)
@@ -72,11 +72,12 @@ The following changes require review. Each is detailed in the Practitioner Guida
 | `ContractCommitmentDurationType` uses the largest whole time-based unit | Practitioners, Data Generators | Update queries that match on duration strings. Normalize emitted values (e.g., "1 Year", not "12 Months"; "3 Months", not "1 Quarter"). |
 | "Bare Metal" `ServiceSubcategory` split from "Virtual Machines" | Practitioners, Data Generators | Update filters on "Virtual Machines" that should include bare-metal charges. Reclassify bare-metal services. |
 | `ConsumedQuantity` excludes tokens counted on a separate cache "Read" or "Write" row | Practitioners, Data Generators | Remove query logic that subtracts cached tokens from prompt token totals. Stop counting cached tokens in the prompt row. |
-| Column presence expressed through operating model conditions | Data Generators | Re-evaluate which columns are required, since some columns are now required in more operating models. |
+| `ContractedUnitPrice` presence depends on whether the operating model includes unit pricing | Practitioners, Data Generators | Check that queries selecting `ContractedUnitPrice` handle datasets that omit it. Include the column when the operating model includes unit pricing. |
+| Other column presence expressed through operating model conditions | Data Generators | Re-evaluate which columns are required, since some columns, including the split cost allocation columns, are now required in more operating models. |
 | Entity anchors renamed from `#datasets.` to `#datamodel.` | Practitioners, Data Generators | Update deep links into the specification. |
 | Requirements model rule key renamed from `ApplicabilityCriteria` to `Conditions`, with new entity types | Data Generators, tool builders | Update tools that read or validate the requirements model JSON. |
 
-The presence row is classified as Compatible, since it does not change existing queries, but it changes what data generators provide. The last two rows are structural changes to the specification and its requirements model; the changelog lists them under Changed specification structure and New requirements model features, outside its Change Impact Classification sections. They break tools and links that depend on the old names.
+The `ContractedUnitPrice` presence row is classified as Migration Compatible, since a query that selects the column can fail on a dataset that omits it. The other presence row is classified as Compatible, since it does not change existing queries, but it changes what data generators provide. The last two rows are structural changes to the specification and its requirements model; the changelog lists them under Changed specification structure and New requirements model features, outside its Change Impact Classification sections. They break tools and links that depend on the old names.
 
 ### Practitioner Guidance
 
@@ -88,7 +89,8 @@ FOCUS 1.5 revises [`ListCost`](/specification/datasets/cost_and_usage/columns/li
 |--------|-----------|-----------|
 | `ListUnitPrice` | The suggested service-provider-published unit price, exclusive of any discounts | The service-provider-suggested unit price, before any negotiated pricing terms or discount-bearing commitment programs. It is not necessarily public and can come from a customer-specific price list. It does not reflect a negotiated tier configuration or a negotiated currency exchange rate. |
 | `ContractedUnitPrice` | The agreed-upon unit price, inclusive of negotiated discounts and excluding negotiated commitment discounts or any other discounts | The negotiated unit price, reflecting negotiated pricing terms (e.g., a negotiated unit price, tier configuration, or currency exchange rate) that are independent of any discount-bearing commitment program. Equals `ListUnitPrice` when no negotiated pricing terms apply. |
-| `PricingCurrencyContractedUnitPrice` | The agreed-upon unit price in Pricing Currency, inclusive of negotiated discounts. Defaults to `PricingCurrencyListUnitPrice` when negotiated discounts apply to exchange rates instead of unit prices | Reflects negotiated non-FX pricing terms only, before any currency exchange rate conversion. Equals `PricingCurrencyListUnitPrice` when no negotiated non-FX pricing terms apply. |
+| `PricingCurrencyListUnitPrice` | The suggested service-provider-published unit price in Pricing Currency, exclusive of any discounts | The service-provider-suggested unit price in Pricing Currency, before any negotiated pricing terms or discount-bearing commitment programs. |
+| `PricingCurrencyContractedUnitPrice` | The agreed-upon unit price in Pricing Currency, inclusive of negotiated discounts. Defaults to `PricingCurrencyListUnitPrice` when negotiated discounts apply to exchange rates instead of unit prices | Reflects negotiated non-FX pricing terms only, independent of any discount-bearing commitment program, before any currency exchange rate conversion. Equals `PricingCurrencyListUnitPrice` when no negotiated non-FX pricing terms apply. |
 
 `ListCost` and `ContractedCost` follow the same split for "Usage" and "Purchase" charges that are not corrections.
 
@@ -96,11 +98,12 @@ A few consequences matter for savings analysis:
 
 * The revised definition states explicitly that a negotiated discount received in exchange for a spend commitment is reflected in Contracted Unit Price. The effect of applying a commitment discount to covered charges is not; it remains in `EffectiveCost`.
 * The gap between List Cost and Contracted Cost measures the effect of negotiated pricing terms. The gap between Contracted Cost and Effective Cost measures the effect of discount-bearing commitment programs being applied to the charge. Negotiated terms of a commitment program that do not depend on it being applied, such as the unit price for its purchase, are reflected in Contracted Cost.
+* The gap between Contracted Cost and Effective Cost on covered usage does not show the cost of a commitment discount's unused portion (rows where `CommitmentDiscountStatus` is "Unused"). To measure net savings, compare the Contracted Cost of the usage a commitment discount covered with its total Effective Cost, including the unused portion. A negative result means the unused portion cost more than the commitment discount saved.
 * Both gaps depend on which charges are aggregated. A commitment discount purchase (a covering charge) can carry Contracted Cost, while the usage it covers carries Effective Cost. To avoid double counting, the [`ContractedCost`](/specification/datasets/cost_and_usage/columns/contractedcost.md) aggregation guidance excludes either the covering charges or the covered charges: covered charges when aggregating on a billed basis, and covering charges when aggregating on an accrual basis. Including both inflates the measured savings.
 
 Much of this revision makes explicit, in each column's requirements and Implementation Guidance, boundaries that FOCUS 1.4 implied or stated only in another column. Where a provider's FOCUS 1.4 data drew these boundaries differently, savings will move from one gap to the other.
 
-Practitioners with savings, negotiation, or unit price tracking reports should run them for the same period against FOCUS 1.4 and FOCUS 1.5 data from each provider, and review differences before trending across the version boundary. The [Cost Comparison](/specification/supported_features/cost_comparison.md) supported feature adds a query for commitment discount savings over a charge period range that uses the FOCUS 1.5 definitions.
+Practitioners with savings, negotiation, or unit price tracking reports should run them for the same period against FOCUS 1.4 and FOCUS 1.5 data from each provider, and review differences before trending across the version boundary. The [Cost Comparison](/specification/supported_features/cost_comparison.md) supported feature adds a query for commitment discount savings over a charge period range that uses the FOCUS 1.5 definitions and includes the unused portion.
 
 #### Consumption Currency
 
@@ -120,16 +123,16 @@ Whether a value is a national currency follows from the column's documentation, 
 SELECT
   ServiceProviderName,
   SkuPriceId,
-  PricingUnit,
+  MAX(PricingUnit) AS PricingUnit,
   BillingCurrency,
   SUM(PricingQuantity) AS TotalPricingQuantity,
   SUM(EffectiveCost) AS TotalEffectiveCost
 FROM CostAndUsage
 WHERE SkuPriceId IS NOT NULL
-GROUP BY ServiceProviderName, SkuPriceId, PricingUnit, BillingCurrency
+GROUP BY ServiceProviderName, SkuPriceId, BillingCurrency
 ```
 
-Each SKU Price ID now has one and only one Pricing Unit for a given `ServiceProviderName`, so `PricingUnit` in this grouping does not split a SKU Price ID. A SKU Price ID can have prices in more than one Billing Currency, so the query groups by `BillingCurrency` to avoid adding costs across currencies. The `SkuPriceId` column introduction also describes two cases that produce distinct SKU Price IDs: each tier of a tiered price, and a negotiated tier configuration. Practitioners tracking a price over time by SKU Price ID can see new SKU Price IDs when a negotiated tier configuration takes effect.
+Each SKU Price ID now has one and only one Pricing Unit for a given `ServiceProviderName`. `PricingUnit` is null when `PricingQuantity` is null, as it can be on correction rows and on "Credit" or "Adjustment" rows, so the query takes the non-null unit with `MAX` instead of grouping by `PricingUnit`, which would split those rows into a separate group. A SKU Price ID can have prices in more than one Billing Currency, so the query groups by `BillingCurrency` to avoid adding costs across currencies. The `SkuPriceId` column introduction also describes two cases that produce distinct SKU Price IDs: each tier of a tiered price, and a negotiated tier configuration. Practitioners tracking a price over time by SKU Price ID can see new SKU Price IDs when a negotiated tier configuration takes effect.
 
 #### Duration and Subcategory Values
 
@@ -152,15 +155,16 @@ The specification's "Datasets" section is now the [Data Model](/specification/da
 
 Column presence requirements are now written against named operating model conditions, and each column's Content Constraints table names the conditions that apply. Most conditions restate the FOCUS 1.4 trigger in a named form. Some change which operating models require a column:
 
-| Column | Required in FOCUS 1.4 when the service provider | Required in FOCUS 1.5 when the operating model |
+| Column | Required in FOCUS 1.4 when the service provider or data generator | Required in FOCUS 1.5 when the operating model |
 |--------|-------------------------------------------------|------------------------------------------------|
 | `ListUnitPrice` | Publishes unit prices exclusive of discounts | Includes unit pricing |
 | `ContractedUnitPrice` | Supports negotiated pricing concepts | Includes unit pricing |
-| `SkuId`, `SkuMeter`, `SkuPriceDetails`, `SkuPriceId` | Supports unit pricing concepts and publishes price lists | Includes unit pricing |
+| `SkuId`, `SkuMeter`, `SkuPriceDetails`, `SkuPriceId` | Supports unit pricing concepts and publishes price lists, publicly or as part of contracting | Includes unit pricing |
 | `PricingCurrencyEffectiveCost` | Supports prices in virtual currency and publishes unit prices exclusive of discounts (MUST); supports pricing and billing in different currencies and publishes unit prices exclusive of discounts (SHOULD) | Includes consumption currency (MUST); includes pricing and billing currency differences (SHOULD) |
+| `AllocatedMethodId`, `AllocatedResourceId`, `AllocatedResourceName`, `AllocatedTags` (MUST); `AllocatedMethodDetails` (SHOULD) | Supports data generator-calculated split cost allocation | Includes split cost allocation |
 | `PricingCurrencyListUnitPrice`, `PricingCurrencyContractedUnitPrice` | Supports prices in virtual currency and publishes unit prices exclusive of discounts (MUST); supports pricing and billing in different currencies and publishes unit prices exclusive of discounts (SHOULD) | Includes consumption currency and includes unit pricing (MUST); includes pricing and billing currency differences and includes unit pricing (SHOULD) |
 
-A data generator with unit pricing and no negotiated pricing could omit `ContractedUnitPrice` under FOCUS 1.4. Under FOCUS 1.5 it includes the column, which equals `ListUnitPrice` when no negotiated pricing terms apply. Dataset presence requirements (e.g., include `InvoiceDetail` when the operating model includes payable invoices) moved from each dataset to the [Data Model](/specification/datasets/data_model.md). Data generators should map their operating model to each condition in the [Operating Model Conditions](/specification/operating_model_conditions/operating_model_conditions_overview.md) list and confirm the columns and datasets they provide.
+The `ContractedUnitPrice` change works in both directions. A data generator with unit pricing and no negotiated pricing could omit `ContractedUnitPrice` under FOCUS 1.4; under FOCUS 1.5 it includes the column, which equals `ListUnitPrice` when no negotiated pricing terms apply. A data generator with negotiated pricing but no unit pricing (e.g., a flat-fee contract) included the column under FOCUS 1.4 and can omit it under FOCUS 1.5. Document the omission for consumers, since queries that select the column fail on a dataset that omits it. The split cost allocation columns, including the new `AllocatedServiceName`, now depend on whether the operating model includes split cost allocation, and the documented allocation method and `DataGeneratorCalculatedSplitCostAllocationHandling` requirements use the same condition. Dataset presence requirements (e.g., include `InvoiceDetail` when the operating model includes payable invoices) moved from each dataset to the [Data Model](/specification/datasets/data_model.md). Data generators should map their operating model to each condition in the [Operating Model Conditions](/specification/operating_model_conditions/operating_model_conditions_overview.md) list and confirm the columns and datasets they provide.
 
 #### Value Changes to Existing Columns
 
@@ -171,39 +175,43 @@ A data generator with unit pricing and no negotiated pricing could omit `Contrac
   * no association with both "Usage" and "Purchase" charges
   * one and only one `ListUnitPrice` per `BillingCurrency` and `ChargePeriodStart`
   * one and only one `ContractedUnitPrice` per contract, `BillingAccountId`, `BillingCurrency`, and `ChargePeriodStart`
+* **Contract commitment discount percentage.** The [`ContractCommitmentDiscountPercentage`](/specification/datasets/contract_commitment/columns/contractcommitmentdiscountpercentage.md) Implementation Guidance now calculates a stacked discount from the unit price after all applicable discounts, not from Contracted Unit Price, which does not reflect commitment discounts. The column's requirements are unchanged.
 * **SKU Price Details.** `SkuPriceDetails` property values use the allowed values where a property defines them.
 * **Duration type.** Express time-based `ContractCommitmentDurationType` values in the largest whole `UnitFormat` time unit; the "[Numeric Value] [Unit]" format is recommended. "Quarter" is no longer among the units, so quarterly terms become "3 Months". `UnitFormat` also recommends the largest whole time unit for any time-based unit.
 * **Service subcategory.** Classify services provisioned as physical servers without a provider-managed hypervisor as "Bare Metal".
 * **Cached tokens.** When a usage report counts cached tokens both inside a prompt token total and on a separate cache row, exclude them from `ConsumedQuantity` on the prompt row and report them on the row with `TokenCacheAction` "Read" or "Write".
 * **JSON columns.** [`JsonObjectFormat`](/specification/attributes/json_object_format.md) now allows a top-level array. Objects in an array also must not be empty, and should not exceed three levels of nesting.
-* **Tags.** [`Tags`](/specification/datasets/cost_and_usage/columns/tags.md) restores, and [`AllocatedTags`](/specification/datasets/cost_and_usage/columns/allocatedtags.md) adds, the requirement that user-defined tag keys match the keys assigned at the tag source, with or without a tag scheme-specific prefix.
+* **Tags.** [`Tags`](/specification/datasets/cost_and_usage/columns/tags.md) and [`AllocatedTags`](/specification/datasets/cost_and_usage/columns/allocatedtags.md) add the requirement that user-defined tag keys match the keys assigned at the tag source, with or without a tag scheme-specific prefix. For `Tags`, this restores a requirement that FOCUS 1.0 and 1.1 had and FOCUS 1.2 removed, so it is new for data generators coming from FOCUS 1.4.
 
 #### Requirements Model Changes
 
-The FOCUS 1.5 release of the requirements model renames the model rule key `ApplicabilityCriteria` to `Conditions`, and `conditions.json` replaces `applicability_criteria.json`. `Conditions` holds the IDs of operating model conditions. Earlier model releases keep the old key. Tools that read the model JSON, such as validators, need to read the new key for FOCUS 1.5.
+The FOCUS 1.5 release of the requirements model renames the model rule key `ApplicabilityCriteria` to `Conditions`, and `conditions.json` replaces `applicability_criteria.json`. `Conditions` holds the IDs of operating model conditions, and `conditions.json` lists each condition with the ID of the `CON-` model rule that defines it (`ModelRuleId`). Earlier model releases keep the old key. Tools that read the model JSON, such as validators, need to read the new key for FOCUS 1.5.
 
-The model schema also adds two entity types, `DataModel` and `Condition`, to the existing `Dataset`, `Column`, `Attribute`, and `Object`. Rule IDs gain matching entity type codes, `M` and `N` (e.g., `DMO-DataModel-M-005-C`, `CON-IncludesUnitPricing-N-000-C`). Tools that dispatch on entity type, or that validate rule IDs against the FOCUS 1.4 pattern, need to accept both new types. See [Writing Requirements Model Guidelines](/guidelines/contributors/writing-requirements-model-guidelines.md).
+The model schema also adds two entity types, `DataModel` and `Condition`, to the existing `Dataset`, `Column`, `Attribute`, and `Object`. Rule IDs gain matching entity type codes, `M` and `N` (e.g., `DMO-DataModel-M-001-M`, `CON-IncludesUnitPricing-N-000-C`). `DatasetId` and `DatasetName` can now be null, as they are on `DataModel` rules. Tools that dispatch on entity type, validate rule IDs against the FOCUS 1.4 pattern, or expect a string `DatasetId` need to accept these changes.
+
+The FOCUS 1.5 model marks the two requirements that the SKU Price preview excludes from conformance, `DMO-DataModel-M-005-C` and `CAU-ChargeCategory-C-009-C`, as `Active`. `conditions.json` leaves out the two preview operating model conditions, and no model rule references them. Tools that read the model need to skip those two rules to match the conformance scope in the specification. See [Writing Requirements Model Guidelines](/guidelines/contributors/writing-requirements-model-guidelines.md).
 
 #### Recommended Implementation Sequence
 
 For a release with multiple changes, data generators can reduce consumer disruption by sequencing the transition:
 
 * Adopt additive changes first. New columns and `SkuPriceDetails` properties do not affect existing consumers and can be introduced independently. Implementing the SKU Price preview is optional; data generators that implement it help answer its open questions and should expect it to change.
-* Re-evaluate presence. Map the operating model to each operating model condition and add any column that is now required, such as `ContractedUnitPrice`.
+* Re-evaluate presence. Map the operating model to each operating model condition and add any column that is now required, such as `ContractedUnitPrice`. Tell consumers before dropping a column that is no longer required.
 * Apply identifier and categorical value changes. Scope SKU identifiers to `ServiceProviderName`, normalize `ContractCommitmentDurationType`, reclassify bare-metal services, and classify `PricingCurrency` values. Document each change for consumers.
-* Apply the list and contracted price redefinition last, and document for consumers which negotiated terms moved between List, Contracted, and Effective Cost, since this change alters savings results.
+* Apply the list and contracted price redefinition and the cached token rule last. Document for consumers which negotiated terms moved between List, Contracted, and Effective Cost, and when prompt rows stop counting cached tokens, since these changes alter savings results and token totals.
 
 During staggered adoption, practitioners may receive FOCUS 1.4 and FOCUS 1.5 data from different providers during the same period. Because the affected columns keep their names, consumers cannot tell the versions apart from the schema. They should read the [FOCUS Version](/specification/metadata/schema/focus_version.md) metadata of each dataset and apply the definitions for that version.
 
 ### Affected Supported Features
 
-The following supported features reference columns, attributes, or behaviors changed in FOCUS 1.5. Several reflect additive changes and require no query updates; the list and contracted price redefinition, the SKU identifier scope, the "Bare Metal" split, and the cached token rule require review (see What Requires Migration above):
+The following supported features reference columns, attributes, or behaviors changed in FOCUS 1.5, or revise their example queries. Practitioners who copied an earlier version of a query should compare it with the current one. Several entries reflect additive changes and require no query updates; the list and contracted price redefinition, the SKU identifier scope, the "Bare Metal" split, and the cached token rule require review (see What Requires Migration above):
 
-* [Cost Comparison](/specification/supported_features/cost_comparison.md), for the list and contracted price redefinition
-* [Verify, Compare, and Track Unit Prices](/specification/supported_features/verify_compare_track_unit_prices.md), for the list and contracted price redefinition and the SKU identifier scope, since a SKU Price ID identifies a price only within a given `ServiceProviderName`
+* [Cost Comparison](/specification/supported_features/cost_comparison.md), which adds commitment discount savings and billing period vs. charge period comparison queries, and for the list and contracted price redefinition
+* [Verify, Compare, and Track Unit Prices](/specification/supported_features/verify_compare_track_unit_prices.md), for the list and contracted price redefinition and the SKU identifier scope, since a SKU Price ID identifies a price only within a given `ServiceProviderName`. Its query now selects `BillingPeriodStart` in place of `BillingPeriodId`, which is not a Cost and Usage column
 * [Service Categorization](/specification/supported_features/service_categorization.md), for the "Bare Metal" `ServiceSubcategory` value
 * [Resource Usage](/specification/supported_features/resource_usage.md), which adds cache hit rate and input-to-output token ratio queries, and for the cached token rule in `ConsumedQuantity`
-* [Data Generator-Calculated Split Cost Allocation](/specification/supported_features/data_generator_calculated_split_cost_allocation.md), for the new `AllocatedServiceName` column
+* [Data Generator-Calculated Split Cost Allocation](/specification/supported_features/data_generator_calculated_split_cost_allocation.md), which adds an effective cost by allocated service name query, and for the new `AllocatedServiceName` column. Its query for how a single resource has been split now filters on `ResourceId` and `AllocatedMethodId IS NOT NULL` in place of `AllocatedResourceId`
+* [Commitment Program Eligibility Details](/specification/supported_features/commitment_program_eligibility_details.md), whose coverage rate query now excludes rows where `CommitmentDiscountStatus` is "Unused" in the query itself, where FOCUS 1.4 described that filter in a note
 * [Effective Cost](/specification/supported_features/effective_cost.md) and [Invoice Reconciliation](/specification/supported_features/invoice_reconciliation.md), which add example queries
 
 ### Additional Resources
