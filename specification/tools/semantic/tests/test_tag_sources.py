@@ -11,25 +11,55 @@ import pytest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from registry import Registry  # noqa: E402
-from tag_sources import Tagger, set_front_matter  # noqa: E402
+from tag_sources import Tagger, check, convert_file, set_front_matter  # noqa: E402
 from test_resolve_semantic import ENTRIES  # noqa: E402
 
 SCRIPT = HERE.parent / "tag_sources.py"
-COLUMN_FILE = "datasets/cost_and_usage/columns/billedcost.md"
+CU = "datasets/cost_and_usage"
+COLUMN_FILE = f"{CU}/columns/billedcost.md"
 LINE = "ChargeCategory MUST be null for a *charge*.\n"
 
 
-def convert(text, kinds=None, path=COLUMN_FILE):
-    return Tagger(Registry(ENTRIES), path, kinds=kinds).run(text)
+def convert(text, kinds=None, path=COLUMN_FILE, heuristic=False):
+    return Tagger(Registry(ENTRIES), path, kinds=kinds, heuristic=heuristic).run(text)
 
 
 def test_all_kinds_by_default():
-    assert convert(LINE) == "[ChargeCategory](#col) MUST be null for a [charge](#term).\n"
+    assert convert(LINE, heuristic=True) == "[ChargeCategory](#col) MUST be null for a [charge](#term).\n"
 
 
 def test_kinds_limit_what_is_converted():
-    assert convert(LINE, ["col"]) == "[ChargeCategory](#col) MUST be null for a *charge*.\n"
-    assert convert(LINE, ["term"]) == "ChargeCategory MUST be null for a [charge](#term).\n"
+    assert convert(LINE, ["col"], heuristic=True) == "[ChargeCategory](#col) MUST be null for a *charge*.\n"
+    assert convert(LINE, ["term"], heuristic=True) == "ChargeCategory MUST be null for a [charge](#term).\n"
+
+
+def test_certain_conversion_applies_only_the_certain_rules():
+    """Italics, one-word IDs, Display Names, and the file's own values wait for the review step."""
+    text = 'ChargeCategory and Tags and Charge Category and "Usage" for a *charge*.\n'
+    assert convert(text, path=f"{CU}/columns/chargecategory.md") == (
+        '[ChargeCategory](#col) and Tags and Charge Category and "Usage" for a *charge*.\n')
+    assert convert(text, path=f"{CU}/columns/chargecategory.md", heuristic=True) == (
+        '[ChargeCategory](#col) and [Tags](#col) and [Charge Category](#col) and ["Usage"](#val:ChargeCategory) '
+        'for a [charge](#term).\n')
+
+
+def test_a_link_with_a_title_is_left_as_written():
+    text = 'See [Charge Category](https://example.org "details") and ChargeCategory.\n'
+    assert convert(text, heuristic=True) == (
+        'See [Charge Category](https://example.org "details") and [ChargeCategory](#col).\n')
+
+
+def test_a_plural_is_not_tagged_as_a_shorter_name():
+    entries = [
+        {"type": "ds", "id": "InvoiceDetail", "display": "Invoice Detail", "aliases": [],
+         "anchor": "datamodel.invoicedetail", "source": "datasets/invoice_detail/dataset.md"},
+        {"type": "col", "id": "InvoiceDetailId", "display": "Invoice Detail ID", "dataset": "InvoiceDetail",
+         "aliases": [], "anchor": "datamodel.invoicedetail.invoicedetailid",
+         "source": "datasets/invoice_detail/columns/invoicedetailid.md"},
+    ]
+    tagger = Tagger(Registry(entries), "datasets/invoice_detail/columns/invoicedetailid.md", heuristic=True)
+    assert tagger.run("Invoice Detail IDs are distinct.\n") == "Invoice Detail IDs are distinct.\n"
+    assert any('plural display name "Invoice Detail IDs"' in item for item in tagger.review)
 
 
 def test_hand_written_links_of_other_kinds_stay():
@@ -113,10 +143,45 @@ def test_check_passes_after_conversion_and_reports_a_later_plain_reference(spec)
     assert source.read_text(encoding="utf-8").endswith("ChargeCategory is a column.\n")
 
 
-def test_check_ignores_files_without_mechanical_kinds(spec):
+def test_check_ignores_files_without_listed_kinds(spec):
     assert tag(spec, "--check").returncode == 0
-    spec[2].write_text("---\nsemantic:\n  col: reviewed\n---\n\nChargeCategory\n", encoding="utf-8")
+
+
+def test_check_reruns_only_the_certain_rules(spec):
+    """A heuristic proposal a person reverted stays reverted; a certain rule still applies to a
+    kind listed as reviewed."""
+    source = spec[2]
+    source.write_text("Tags are key-value pairs.\n", encoding="utf-8")
+    tag(spec, "--kinds", "col", "--heuristic")
+    assert "[Tags](#col) are key-value pairs." in source.read_text(encoding="utf-8")
+    source.write_text("---\nsemantic:\n  col: reviewed\n---\n\nTags are key-value pairs.\n", encoding="utf-8")
     assert tag(spec, "--check").returncode == 0
+    source.write_text("---\nsemantic:\n  col: reviewed\n---\n\nChargeCategory\n", encoding="utf-8")
+    assert tag(spec, "--check").returncode == 1
+
+
+def test_kinds_already_mechanical_are_converted_again():
+    """Converting val and then col leaves the file passing its check: the second run also reruns val."""
+    original = 'ChargeCategory is "Usage".\n'
+    _, first, _ = convert_file(Registry(ENTRIES), COLUMN_FILE, original, ["val"])
+    _, second, _ = convert_file(Registry(ENTRIES), COLUMN_FILE, first, ["col"])
+    assert second.endswith('[ChargeCategory](#col) is ["Usage"](#val:CostAndUsage.ChargeCategory).\n')
+    assert check(Registry(ENTRIES), COLUMN_FILE, second) == 0
+
+
+def test_a_rerun_after_inferring_from_a_qualified_id_changes_nothing():
+    entries = [*ENTRIES, {"type": "ds", "id": "InvoiceDetail", "display": "Invoice Detail", "aliases": [],
+                          "anchor": "datamodel.invoicedetail", "source": "datasets/invoice_detail/dataset.md"}]
+    original = "InvoiceDetail.BilledCost and BilledCost.\n"
+    _, converted, _ = convert_file(Registry(entries), "appendix/example.md", original, ["col"], heuristic=True)
+    _, again, _ = convert_file(Registry(entries), "appendix/example.md", converted, ["col"], heuristic=True)
+    assert again == converted
+
+
+def test_empty_kinds_are_rejected(spec):
+    result = tag(spec, "--kinds", "")
+    assert result.returncode == 2
+    assert "names no kind" in result.stderr
 
 
 def test_unknown_kind_is_rejected(spec):

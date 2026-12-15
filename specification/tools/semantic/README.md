@@ -9,14 +9,14 @@ Semantic tags apply to FOCUS 1.6 and later. Text without tags passes through the
 | Script | What it does | When it runs |
 | :--- | :--- | :--- |
 | `build_registry.py` | Reads every entity from the file that defines it (columns, allowed values, datasets, attributes, operating model conditions, JSON objects and schemas, metadata, glossary terms) and writes the entity registry as JSON. Checks each definition's structure (REG codes). | `make semantic=1` |
-| `tag_sources.py` | Converts references written in today's conventions to tags and records each converted kind in the file's `semantic:` front matter. With `--check`, changes nothing and reports each line a file listed as `mechanical` would still convert (FOCUS021). | `--check` with `make semantic=1`; conversion by hand |
+| `tag_sources.py` | Converts references written in today's conventions to tags and records each converted kind in the file's `semantic:` front matter. By default it applies only the certain rules; with `--heuristic`, also the heuristic rules, whose changes are proposals for a person. With `--check`, changes nothing and reports each line the certain rules would still convert for a kind the file lists (FOCUS021). | `--check` with `make semantic=1`; conversion by hand |
 | `resolve_semantic.py` | Turns tags into today's links and italics in the assembled specification and checks every tag (FOCUS codes). | `make semantic=1` |
 | `registry.py` | Shared lookups: which entity a tag names, in which dataset or metadata collection. | Imported by the scripts above |
 | `convert_all.sh` | Runs `tag_sources.py` on the files the build includes, optionally limited to paths and tag kinds. | By hand |
 | `compare_rendered.sh` | Builds the published `spec.md` for a base commit and for the working tree, and lists every changed line. | By hand |
-| `classify_rendered.py` | Sorts each difference between two `spec.md` files into whitespace, link added, link removed, link retargeted, italics, or text changed. Called by `compare_rendered.sh`. | By hand |
+| `classify_rendered.py` | Sorts each difference between two `spec.md` files into whitespace, link added, link removed, link retargeted, italics, text changed, or other. Called by `compare_rendered.sh`. | By hand |
 
-Each script's docstring describes its options in full. How `build_registry.py` finds each kind of entity, and the guideline sections that justify it, are in [Registry Rules](registry-rules.md). The rules `tag_sources.py` converts by, each with its basis in the Editorial Guidelines and the cases it must handle, are in [Conversion Rules](conversion-rules.md).
+Each script's docstring describes its options in full. How `build_registry.py` finds each kind of entity, and the guideline sections that justify it, are in [Registry Rules](registry-rules.md). The rules `tag_sources.py` converts by, each with its basis in the Editorial Guidelines and the cases it must handle, and the two-step conversion process, are in [Conversion Rules](conversion-rules.md). The semantic review in the second step follows [Semantic Review](semantic-review.md).
 
 ## How the Build Uses Them
 
@@ -47,11 +47,17 @@ Compare the specification with the Requirements Model before a model release (fa
 make check-requirements-model
 ```
 
-Convert one area, or only some tag kinds. The report is written to `tools/semantic/build/convert-run.txt`:
+Step 1, the certain conversion, for one area or only some tag kinds. The report is written to `tools/semantic/build/convert-run.txt`:
 
 ```bash
 tools/semantic/convert_all.sh datasets/billing_period
 tools/semantic/convert_all.sh --kinds col,term datasets/billing_period
+```
+
+Step 2, the review: apply the heuristic rules as proposals, then decide each one in the diff and run the [Semantic Review](semantic-review.md) on each file:
+
+```bash
+tools/semantic/convert_all.sh --heuristic datasets/billing_period
 ```
 
 Check converted files without changing them:
@@ -60,10 +66,10 @@ Check converted files without changing them:
 python3 tools/semantic/tag_sources.py --check --registry semantic-registry.json datasets/billing_period/columns/*.md
 ```
 
-Compare the published output with the base branch, after a conversion. The full list is in `tools/semantic/build/compare/classification.tsv`:
+Compare the published output with the merge base of this branch and `origin/working_draft_interim`, after a conversion. The full list is in `tools/semantic/build/compare/classification.tsv`:
 
 ```bash
-tools/semantic/compare_rendered.sh origin/working_draft_interim
+tools/semantic/compare_rendered.sh
 ```
 
 Everything the scripts write under `tools/semantic/build/` is ignored by git.
@@ -126,7 +132,7 @@ Reported by `resolve_semantic.py`, except FOCUS021, which `tag_sources.py --chec
 | FOCUS018 | Error | An explicit ID the tag text already gives, or a dataset qualifier that names the file's own dataset |
 | FOCUS019 | Error | A requirement mixes ColumnIds and Display Names |
 | FOCUS020 | Error | `semantic:` front matter names an unknown kind or status |
-| FOCUS021 | Error | A file lists a kind as `mechanical`, but rerunning the converter would change a line (`tag_sources.py --check`) |
+| FOCUS021 | Error | A file lists a kind in `semantic:`, but rerunning the certain conversion rules would change a line (`tag_sources.py --check`) |
 | FOCUS022 | Error | A tag in a file whose front matter has no `semantic:` key; during the migration, only files that record their conversion status hold tags (reported once per file) |
 | FOCUS023 | Warning | A column tag in a file with no dataset has no dataset qualifier |
 | FOCUS024 | Info | `{.link}` after a tag the build links without it (its first occurrence, or a Content Constraints table) |

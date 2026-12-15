@@ -11,6 +11,7 @@ plus its inline references, and the difference is sorted into:
 * link retargeted the same text links somewhere else (investigate)
 * italics         emphasis added or removed around the same text
 * text changed    the visible words differ (investigate; should be 0)
+* other           the line changed in a way none of the above describes (investigate)
 
 Usage:
     classify_rendered.py BASE.md CURRENT.md [--examples N] [--detail FILE]
@@ -23,15 +24,20 @@ import re
 import sys
 
 LINK = re.compile(r"\[((?:[^\[\]]|\[[^\]]*\])*)\]\((#[^)\s]*)\)")
+# An underscore that marks emphasis, not one inside a word such as x_custom
+EMPHASIS_UNDERSCORE = re.compile(r"(?<![A-Za-z0-9])_+|_+(?![A-Za-z0-9])")
+
+
+def unemphasized(text):
+    return EMPHASIS_UNDERSCORE.sub("", text.replace("*", ""))
 
 
 def links(line):
-    return [(re.sub(r"[*_]", "", m.group(1)).strip(), m.group(2)) for m in LINK.finditer(line)]
+    return [(unemphasized(m.group(1)).strip(), m.group(2)) for m in LINK.finditer(line)]
 
 
 def plain(line):
-    text = LINK.sub(lambda m: m.group(1), line)
-    return re.sub(r"[\s*_]+", "", text)
+    return re.sub(r"\s+", "", unemphasized(LINK.sub(lambda m: m.group(1), line)))
 
 
 def italic_chars(line):
@@ -86,26 +92,36 @@ def main():
             if (italic_chars(old) - italic_chars(new)) % 2:
                 items.append(("text changed", "an unpaired * was added or removed", where, new))
                 continue
-            before, after = collections.Counter(links(old)), collections.Counter(links(new))
-            removed, added = before - after, after - before
-            retargeted = [(t, o, n) for (t, o) in removed for (t2, n) in added if t == t2]
-            for text, old_target, new_target in retargeted:
-                items.append(("link retargeted", f'"{text}" {old_target} -> {new_target}', where, new))
-                removed[(text, old_target)] -= 1
-                added[(text, new_target)] -= 1
-            for (text, target), count in added.items():
-                for _ in range(max(count, 0)):
+            # Links are compared in order, so two links that swap targets, or a link that moves
+            # to other words, still count as a difference
+            before, after = links(old), links(new)
+            found = len(items)
+            if len(before) == len(after):
+                # The same number of links: compare them position by position
+                changes = [([x], [y]) for x, y in zip(before, after) if x != y]
+            else:
+                changes = [(before[i1:i2], after[j1:j2]) for op, i1, i2, j1, j2 in
+                           difflib.SequenceMatcher(None, before, after, autojunk=False).get_opcodes() if op != "equal"]
+            for removed, added in changes:
+                removed, added = list(removed), list(added)
+                for text, old_target in list(removed):
+                    match = next((a for a in added if a[0] == text), None)
+                    if match:
+                        items.append(("link retargeted", f'"{text}" {old_target} -> {match[1]}', where, new))
+                        removed.remove((text, old_target))
+                        added.remove(match)
+                for text, target in added:
                     items.append(("link added", f'"{text}" -> {target}', where, new))
-            for (text, target), count in removed.items():
-                for _ in range(max(count, 0)):
+                for text, target in removed:
                     items.append(("link removed", f'"{text}" ({target})', where, new))
-            if italic_chars(old) != italic_chars(new) and not (added or removed or retargeted):
-                items.append(("italics", "", where, new))
+            if len(items) == found:
+                kind = "italics" if italic_chars(old) != italic_chars(new) else "other"
+                items.append((kind, "", where, new))
 
     counts = collections.Counter(c for c, *_ in items)
     lines_changed = len({w for _, _, w, _ in items})
     print(f"{lines_changed} changed line(s), {len(items)} difference(s)")
-    for category in ("whitespace", "link added", "link removed", "link retargeted", "italics", "text changed"):
+    for category in ("whitespace", "link added", "link removed", "link retargeted", "italics", "text changed", "other"):
         print(f"  {category:16s} {counts.get(category, 0):6d}")
     by_kind = collections.Counter()
     for category, detail, *_ in items:
@@ -115,7 +131,7 @@ def main():
     for (category, kind), n in sorted(by_kind.items()):
         print(f"    {category:12s} {kind:28s} {n:6d}")
 
-    for category in ("link retargeted", "text changed"):
+    for category in ("link retargeted", "text changed", "other"):
         sample = [i for i in items if i[0] == category][:args.examples]
         for _, detail, where, _ in sample:
             print(f"  e.g. {category}: {where} {detail}")

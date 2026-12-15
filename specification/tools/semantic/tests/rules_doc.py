@@ -49,6 +49,8 @@ def parse_rules(text, first_group):
                 rules[rule] = {"basis": None, "blocks": []}
         elif rule and line.startswith("**Basis:**"):
             rules[rule]["basis"] = line
+        elif rule and line.startswith("**Step:**"):
+            rules[rule]["step"] = line[len("**Step:**"):].strip()
     return rules
 
 

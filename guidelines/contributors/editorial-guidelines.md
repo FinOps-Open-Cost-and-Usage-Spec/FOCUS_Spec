@@ -229,10 +229,10 @@ The Tag Text is the link text, which is what readers see. The Tag Target names t
   * A file that contains a semantic tag MUST contain `semantic:` front matter.
   * Each key MUST be a Kind.
   * Each value MUST be `mechanical` or `reviewed`.
-  * In a file that lists a Kind as `mechanical`, each reference of that Kind that the [conversion rules](../../specification/tools/semantic/conversion-rules.md) convert MUST be a semantic tag.
+  * In a file that lists a Kind as `mechanical` or `reviewed`, each reference of that Kind that the certain [conversion rules](../../specification/tools/semantic/conversion-rules.md#certain-rules) convert MUST be a semantic tag.
   * In a file that lists a Kind as `reviewed`, each reference of that Kind MUST be a semantic tag.
 
-> **Note:** `mechanical` means the conversion tool converted the Kind. `reviewed` means a person has also decided every reference the tool left. Today the build checks `reviewed` only for `col`, by reporting an untagged ColumnId; the checks for the other Kinds are added during the migration. The `semantic:` key and these requirements are temporary, and are revised when the whole specification is converted.
+> **Note:** A file is converted in two steps (see Conversion Process in the [conversion rules](../../specification/tools/semantic/conversion-rules.md#conversion-process)). `mechanical` means the conversion tool applied the certain rules, whose matches are always entity references. `reviewed` means a person has also decided every tag the heuristic rules proposed and every finding of the semantic review, which reads each file for tags that are wrong in context and references no rule can find. Today the build checks `reviewed` only for `col`, by reporting an untagged ColumnId; the checks for the other Kinds are added during the migration. The `semantic:` key and these requirements are temporary, and are revised when the whole specification is converted.
 
 ```yaml
 ---

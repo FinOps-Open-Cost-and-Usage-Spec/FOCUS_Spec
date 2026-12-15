@@ -1,18 +1,33 @@
 # Semantic Tag Conversion Rules
 
-This document states every rule `tag_sources.py` uses to convert references written in today's conventions into semantic tags (FR #2779). For each rule, it names the Editorial Guidelines sections the rule is based on and gives the cases it must handle.
+This document states every rule `tag_sources.py` uses to convert references written in today's conventions into semantic tags (FR #2779), and the [Conversion Process](#conversion-process) that applies them. For each rule, it names the step that applies it, the Editorial Guidelines sections the rule is based on, and the cases it must handle.
 
 It serves three purposes:
 
-* **Review.** A conversion PR is reviewed by checking that it applies only these rules, using the converter's report and the rendered comparison as evidence.
+* **Review.** A conversion PR is reviewed by checking that it applies only the rules of its step, using the converter's report and the rendered comparison as evidence.
 * **Tests.** Every case below is a test. `tests/test_conversion_rules.py` runs each case through the converter and fails when the result differs from the case.
 * **Change tracking.** The [Guideline Sections](#guideline-sections) table records a fingerprint of each cited guideline section. When a section changes, a test fails until someone checks the rules that cite it and updates the fingerprint.
 
 The rules here decide which text becomes which tag. How a tag is published (which mention links, which renders in italics) is decided by the resolver, following [Linking](../../../guidelines/contributors/editorial-guidelines.md#linking) and [Semantic Tags](../../../guidelines/contributors/editorial-guidelines.md#semantic-tags) in the Editorial Guidelines. Which rules are approved for the conversion PRs is decided in AI #2861.
 
+## Conversion Process
+
+A file is converted in two steps, each in its own PR. The file's `semantic:` front matter records the step each tag kind has reached ([Semantic Tags > Conversion Status](../../../guidelines/contributors/editorial-guidelines.md#semantic-tags)).
+
+| Step | What runs | Who decides | Status afterwards |
+| :--- | :--- | :--- | :--- |
+| 1. Certain conversion | `convert_all.sh` (or `tag_sources.py`) with the [Certain Rules](#certain-rules) | Reviewers spot-check the PR, since these rules match only entity references | `mechanical`, written by the converter |
+| 2. Review | `convert_all.sh --heuristic` with the [Heuristic Rules](#heuristic-rules), then the [Semantic Review](semantic-review.md) of each file | A person decides every heuristic proposal and every semantic review finding | `reviewed`, written by that person |
+
+* **Step 1** changes no visible word. Hand-written links render as before (`{.link}` keeps those that are not the first occurrence), with two exceptions the guidelines require: a first occurrence that had no link gains one ([Linking](../../../guidelines/contributors/editorial-guidelines.md#linking)), and a link to a glossary term written without italics gains them ([Entity and Glossary References > Glossary Links](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references)). The rendered comparison shows each added link. The known failure modes of these rules keep today's output (e.g., a link to the wrong entity stays a link to the same entity), so a step 1 PR can cover many files at once.
+* **Step 2** is when people read the files. The heuristic rules propose tags that may be wrong (see each rule's known failure modes), so each proposal in the PR diff is accepted or reverted. The [Semantic Review](semantic-review.md) then reads each file for meaning, to find tags that are wrong in context and references no rule can find, and a person decides each finding. A step 2 PR covers an area a reviewer can read in full. Its description states that the semantic review was done and lists the findings that were rejected, with the reason. The person who decides the last of them sets each kind to `reviewed`. The converter never writes `reviewed`.
+* **After step 2,** `tag_sources.py --check` (FOCUS021) still reruns the certain rules for every kind a file lists, so a reference added later in today's conventions is caught. It does not rerun the heuristic rules, so a proposal a person reverted stays reverted.
+
+Which rules are approved for each step is decided in AI #2861.
+
 ## How to Read the Cases
 
-Each rule has a **Basis** (the guideline sections it rests on, or "None" with the reason), a description, and cases. A case is a block like this:
+Each rule has a **Basis** (the guideline sections it rests on, or "None" with the reason), a **Step** (Certain, Heuristic, or Both), a description, and cases. A case is a block like this:
 
 ```text
 File: datasets/cost_and_usage/columns/billedcost.md
@@ -22,6 +37,7 @@ After: [ChargeCategory](#col) MUST be null for a *charge*.
 ```
 
 * **File** is the path of the source file, relative to `specification/`. The path decides the file's dataset and which entity it defines.
+* **Step** runs the case in that step, when it differs from the rule's. A case of a Certain rule runs the certain conversion. A case of a Heuristic rule, or of a rule for Both, runs the review step, which applies the certain rules too.
 * **Kinds** limits the conversion to those tag kinds, as `--kinds` does. Without it, every kind is converted.
 * **Before** and **After** are the file's text before and after conversion. Each is either the rest of the line, or the lines that follow it up to the next field. `After: unchanged` means the converter leaves the text as written.
 * **After** leaves out the `semantic:` front matter every conversion adds, unless the case shows it (see [Conversion Status](#conversion-status)).
@@ -38,22 +54,24 @@ Each rule has at least one case that converts and at least one that leaves text 
 
 ## Order
 
-The converter reads a file once, line by line:
+The converter reads a file once, line by line. The certain conversion applies only the Certain rules below; the review step applies all of them:
 
 1. When the file has no dataset of its own, it first decides whether the [File Dataset](#file-dataset) rule applies.
 2. It skips the lines the [Exclusions](#exclusions) cover.
 3. On each other line, it sets code spans aside, then converts hand-written links ([Entity Links](#entity-links)), then italic phrases ([Italic Glossary Terms](#italic-glossary-terms)), then Display Names ([Plain Display Names](#plain-display-names)), then IDs and the file's own values ([Plain Entity IDs](#plain-entity-ids), [Values of the File's Own Column](#values-of-the-files-own-column)), and last, values after a column reference ([Values After a Column Reference](#values-after-a-column-reference)). Each step only touches text that is still outside a link.
 4. It records each converted kind in the file's front matter ([Conversion Status](#conversion-status)).
 
-Running the converter again on its own output changes nothing. `tag_sources.py --check` relies on this.
+Running the converter again on its own output changes nothing. `tag_sources.py --check` relies on this for the certain rules.
 
-## Translations
+## Certain Rules
 
-These rules carry over what today's markup already says, without reading the prose. A reference converts to the entity its current markup names, even when the markup looks wrong. The checks report those cases, and they are corrected separately.
+These rules carry over what today's markup already says, or match text that can only be an entity reference (an ID of more than one word, or an allowed value right after its column). A reference converts to the entity its current markup names, even when the markup looks wrong. The checks report those cases, and they are corrected separately. The certain conversion (step 1 of the [Conversion Process](#conversion-process)) applies only these rules, and `tag_sources.py --check` reruns them.
 
 ### Entity Links
 
 **Basis:** [Linking > Linking on First Occurrence](../../../guidelines/contributors/editorial-guidelines.md#linking), [Entity and Glossary References > Display Names Formatting](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Entity and Glossary References > Glossary Links](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Semantic Tags > Link Attribute](../../../guidelines/contributors/editorial-guidelines.md#semantic-tags)
+
+**Step:** Certain
 
 A hand-written link to an entity's anchor becomes the shortest tag that resolves to the same entity. Emphasis that wraps the whole link text is dropped, since the build sets the style. When the link text does not name the entity, the tag carries an explicit ID. In a file with no dataset, a column tag names the column's dataset (a Qualifier), as the Editorial Guidelines recommend. A column tag with a dataset qualifier the file's dataset makes unnecessary loses the qualifier, unless the link text is qualified too.
 
@@ -110,13 +128,20 @@ Before: See [the overview](#datamodel.costandusage.overview) and [FinOps](https:
 After: unchanged
 ```
 
-An italic, lowercase link to an entity that is not a glossary term is used like a glossary term. A tag for the entity would drop the italics, so the link is left as written and reported.
+An italic link to an entity that is not a glossary term is used like a glossary term. A tag for the entity would drop the italics, so the link is left as written and reported.
 
 ```text
 File: supported_features/sample.md
 Before: The [*data generator*](#metadata.datagenerator) sets it.
 After: unchanged
 Review: italic link "data generator" points to meta DataGenerator, not a glossary term
+```
+
+```text
+File: supported_features/sample.md
+Before: It uses [*Date/Time Format*](#attributes.date/timeformat).
+After: unchanged
+Review: italic link "Date/Time Format" points to attr DateTimeFormat, not a glossary term
 ```
 
 A hand-written link the build would not link where it is, because it is not the first occurrence of its entity in the file (or in its glossary entry) or it links to the entity the file defines, becomes a tag followed by `{.link}` and is reported. The built specification keeps the link, and a person decides whether it stays. A first occurrence that was not linked becomes a tag like any other, so the build links it.
@@ -154,31 +179,13 @@ Review: kept as [Billed Cost](#col){.link}: the entity this file defines
 * A link to the wrong entity becomes a tag for the same wrong entity.
 * A repeated link that was a mistake is kept, with `{.link}`, until a person removes it.
 
-### Italic Glossary Terms
-
-**Basis:** [Entity and Glossary References > Glossary Links](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Entity and Glossary References > Unlinked Glossary Mentions](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references)
-
-An italic phrase outside a link becomes a term tag when it is a glossary term or its plural. Other italics and bold text are left as written.
-
-```text
-File: supported_features/sample.md
-Before: Each *charges* and *commitment discounts* has *emphasis*.
-After: Each [charges](#term) and [commitment discounts](#term) has *emphasis*.
-```
-
-```text
-File: supported_features/sample.md
-Before: Each **charge** is bold.
-After: unchanged
-```
-
-**Known failure modes:** Italics used for emphasis on a phrase that is also a glossary term become a term tag.
-
 ### Plain Entity IDs
 
 **Basis:** [Entity and Glossary References > Entity ID Formatting](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Entity and Glossary References > Entity ID Case](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references)
 
-A ColumnId, dataset ID, attribute ID, operating model condition ID, JSON object or schema ID, or metadata ID of more than one word, written as plain text, becomes a tag. This includes the file's own entity. A column resolves in the file's dataset. When it is not in the file's dataset but only one other dataset defines it, the tag names that dataset. In a file with no dataset, every column tag names its dataset.
+**Step:** Certain
+
+A ColumnId, dataset ID, attribute ID, operating model condition ID, JSON object or schema ID, or metadata ID of more than one word (e.g., BilledCost, not Tags), written as plain text, becomes a tag. An ID of one word is left to [One-Word Entity IDs](#one-word-entity-ids), since it may be an ordinary word. This includes the file's own entity. A column resolves in the file's dataset. When it is not in the file's dataset but only one other dataset defines it, the tag names that dataset. In a file with no dataset, every column tag names its dataset.
 
 ```text
 File: datasets/cost_and_usage/columns/billedcost.md
@@ -221,7 +228,92 @@ After: unchanged
 Review: col "BilledCost" exists in several datasets (CostAndUsage, InvoiceDetail)
 ```
 
-**Known failure modes:** A one-word ColumnId that is also an ordinary word becomes a tag wherever it appears with its capitalization, including at the start of a sentence:
+### Values After a Column Reference
+
+**Basis:** [Entity and Glossary References > Column Values](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Wording > State and Conditions](../../../guidelines/contributors/editorial-guidelines.md#wording)
+
+**Step:** Certain
+
+A quoted value right after a column reference and `is`, `is not`, `MUST be`, `MUST NOT be`, `equals`, `=`, or `!=` becomes a value tag when it is one of that column's allowed values. The tag names the column's dataset.
+
+```text
+File: supported_features/sample.md
+Before: [ChargeCategory](#col) is "Usage".
+After: [ChargeCategory](#col) is ["Usage"](#val:CostAndUsage.ChargeCategory).
+```
+
+The column reference can be a hand-written link that becomes a tag in the same run, or a tag with `{.link}`.
+
+```text
+File: datasets/cost_and_usage/columns/billedcost.md
+Before: See [Charge Category](#datamodel.costandusage.chargecategory). Then [Charge Category](#datamodel.costandusage.chargecategory) is "Tax".
+After: See [Charge Category](#col). Then [Charge Category](#col){.link} is ["Tax"](#val:CostAndUsage.ChargeCategory).
+```
+
+A quoted string that is not one of the column's allowed values is left as written. The resolver would report it (FOCUS008) if it were tagged.
+
+```text
+File: supported_features/sample.md
+Before: [ChargeCategory](#col) is "Credit".
+After: unchanged
+```
+
+```text
+File: supported_features/sample.md
+Before: When ChargeCategory is "Tax", ChargeClass MUST be "Correction".
+After: When [ChargeCategory](#col:CostAndUsage.ChargeCategory) is ["Tax"](#val:CostAndUsage.ChargeCategory), [ChargeClass](#col:CostAndUsage.ChargeClass) MUST be ["Correction"](#val:CostAndUsage.ChargeClass).
+```
+
+## Heuristic Rules
+
+These rules match text that may or may not be an entity reference: italics that may be emphasis, a one-word ID that may be an ordinary word, a Display Name that may mean the concept, a quoted string that may be another column's value, or a dataset decided from context. A wrong result looks like a deliberate choice. They run only in the review step (step 2 of the [Conversion Process](#conversion-process)), with `tag_sources.py --heuristic`, and each change they make is a proposal a person accepts or reverts. `--check` does not rerun them, so a reverted proposal stays reverted.
+
+### Italic Glossary Terms
+
+**Basis:** [Entity and Glossary References > Glossary Links](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Entity and Glossary References > Unlinked Glossary Mentions](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references)
+
+**Step:** Heuristic
+
+An italic phrase outside a link becomes a term tag when it is a glossary term or its plural. Other italics and bold text are left as written.
+
+```text
+File: supported_features/sample.md
+Before: Each *charges* and *commitment discounts* has *emphasis*.
+After: Each [charges](#term) and [commitment discounts](#term) has *emphasis*.
+```
+
+```text
+File: supported_features/sample.md
+Before: Each **charge** is bold.
+After: unchanged
+```
+
+**Known failure modes:** Italics used for emphasis on a phrase that is also a glossary term become a term tag.
+
+### One-Word Entity IDs
+
+**Basis:** [Entity and Glossary References > Entity ID Formatting](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Entity and Glossary References > Entity ID Case](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references)
+
+**Step:** Heuristic
+
+A ColumnId of one word (e.g., Tags), or another entity ID of one word, written as plain text, becomes a tag in the same way as [Plain Entity IDs](#plain-entity-ids). One-word metadata IDs (e.g., Schema) are not converted, because they are also ordinary words.
+
+```text
+File: supported_features/sample.md
+Before: Tags MUST be a JSON object, and Schema is a word.
+After: [Tags](#col:CostAndUsage.Tags) MUST be a JSON object, and Schema is a word.
+```
+
+The certain conversion leaves one-word IDs as written.
+
+```text
+File: supported_features/sample.md
+Step: Certain
+Before: Tags MUST be a JSON object.
+After: unchanged
+```
+
+**Known failure modes:** A one-word ID that is also an ordinary word becomes a tag wherever it appears with its capitalization, including at the start of a sentence:
 
 ```text
 File: supported_features/sample.md
@@ -229,15 +321,11 @@ Before: Tags are key-value pairs.
 After: [Tags](#col:CostAndUsage.Tags) are key-value pairs.
 ```
 
-One-word metadata IDs (e.g., Schema) are not converted, because they are also ordinary words.
-
-## Inferences
-
-These rules decide from context what today's markup leaves unstated, so a wrong result looks like a deliberate choice.
-
 ### Plain Display Names
 
 **Basis:** [Entity and Glossary References > Entity Display Name References](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Entity and Glossary References > Display Names Formatting](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references)
+
+**Step:** Heuristic
 
 A Display Name in plain text becomes a tag when it is written exactly as defined, names one entity, and is not also a glossary term. It must have at least two words, unless it names the file's own entity. It must sit outside quotes, headings, and code. Metadata names count only in files under `metadata/`.
 
@@ -302,35 +390,11 @@ Glossary terms are different: a plural of a glossary term resolves to the term, 
 
 **Known failure modes:** Title Case words that mean the concept rather than the entity become a tag. A plural is formed by the regular English rules on the last word, so an irregular plural is not found.
 
-### Values After a Column Reference
-
-**Basis:** [Entity and Glossary References > Column Values](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references), [Wording > State and Conditions](../../../guidelines/contributors/editorial-guidelines.md#wording)
-
-A quoted value right after a column reference and `is`, `is not`, `MUST be`, `MUST NOT be`, `equals`, `=`, or `!=` becomes a value tag when it is one of that column's allowed values. The tag names the column's dataset.
-
-```text
-File: supported_features/sample.md
-Before: [ChargeCategory](#col) is "Usage".
-After: [ChargeCategory](#col) is ["Usage"](#val:CostAndUsage.ChargeCategory).
-```
-
-A quoted string that is not one of the column's allowed values is left as written. The resolver would report it (FOCUS008) if it were tagged.
-
-```text
-File: supported_features/sample.md
-Before: [ChargeCategory](#col) is "Credit".
-After: unchanged
-```
-
-```text
-File: supported_features/sample.md
-Before: When ChargeCategory is "Tax", ChargeClass MUST be "Correction".
-After: When [ChargeCategory](#col:CostAndUsage.ChargeCategory) is ["Tax"](#val:CostAndUsage.ChargeCategory), [ChargeClass](#col:CostAndUsage.ChargeClass) MUST be ["Correction"](#val:CostAndUsage.ChargeClass).
-```
-
 ### Values of the File's Own Column
 
 **Basis:** [Entity and Glossary References > Column Values](../../../guidelines/contributors/editorial-guidelines.md#entity-and-glossary-references)
+
+**Step:** Heuristic
 
 In a column file, a quoted string that is one of that column's allowed values becomes a value tag. A quoted value of another column is left to the rule above.
 
@@ -351,6 +415,8 @@ After: unchanged
 ### File Dataset
 
 **Basis:** [Semantic Tags > Datasets](../../../guidelines/contributors/editorial-guidelines.md#semantic-tags)
+
+**Step:** Heuristic
 
 A file outside `datasets/` with no `dataset:` front matter gets one when every column it references that only one dataset defines is in the same dataset, and it uses a column that several datasets define. That column then resolves in the inferred dataset, and the file's column tags need no Qualifier. When no dataset is added, every column tag names its dataset instead. Evidence is every such column, in any form: a hand-written link, a tag, a plain ColumnId, or a plain Display Name.
 
@@ -376,7 +442,7 @@ dataset: InvoiceDetail
 [Billed Cost](#col) in invoices.
 ```
 
-When the evidence points to more than one dataset, or there is none, no dataset is added. See the fourth case under [Entity Links](#entity-links) and this one:
+When the evidence points to more than one dataset, or there is none, no dataset is added. See the fifth case under [Entity Links](#entity-links) and this one:
 
 ```text
 File: appendix/example.md
@@ -393,6 +459,7 @@ Review: col "BilledCost" exists in several datasets
 
 **Basis:** [Semantic Tags > Formatting](../../../guidelines/contributors/editorial-guidelines.md#semantic-tags) and [Header Syntax](../../../guidelines/contributors/markdownpp-guidelines.md#header-syntax) for headings. None in the Editorial Guidelines for code and raw HTML: code is shown as written, and the resolver does not read HTML.
 
+**Step:** Both
 Headings, code spans, code blocks, and lines that start with an HTML tag are left as written. The second case shows the same references converted in prose.
 
 ````text
@@ -438,6 +505,7 @@ SELECT ChargeCategory
 
 **Basis:** None in the Editorial Guidelines. These sections define the entity's ID and name, which the registry reads from them as written.
 
+**Step:** Both
 The Column ID, Display Name, Attribute ID, Attribute Name, Operating Model Condition ID, Dataset ID, Metadata ID, Metadata Name, Object ID, Object Display Name, Value ID, and Value Display Name sections are left as written. The second case shows the same name converted in the Description.
 
 ```text
@@ -485,6 +553,7 @@ Charge Class
 
 **Basis:** [Linking](../../../guidelines/contributors/editorial-guidelines.md#linking), whose exceptions link every reference in Content Constraints
 
+**Step:** Both
 Tables in Content Constraints sections are converted cell by cell, and each cell keeps its width so the columns stay aligned. Other tables (example data, catalogs of entities) are left as written, and the report counts their rows that hold references.
 
 ```text
@@ -518,6 +587,7 @@ After: unchanged
 
 **Basis:** [Semantic Tags > Front Matter](../../../guidelines/contributors/editorial-guidelines.md#semantic-tags)
 
+**Step:** Both
 Front matter is not converted, and keys other than `dataset:` and `semantic:` are kept as written.
 
 ```text
@@ -553,7 +623,30 @@ aliases: [class]
 
 **Basis:** [Semantic Tags > Conversion Status](../../../guidelines/contributors/editorial-guidelines.md#semantic-tags)
 
-Each converted kind is recorded as `mechanical` in the file's `semantic:` front matter, in the order of the tag kinds. A kind already listed as `reviewed` keeps that status. A kind the run does not convert is left as written. Because every converted file gets `semantic:` front matter, a converted file meets the requirement that a file with a semantic tag has it.
+**Step:** Both
+Each converted kind is recorded as `mechanical` in the file's `semantic:` front matter, in the order of the tag kinds, in either step. A kind already listed as `reviewed` keeps that status, and only a person sets it (see [Conversion Process](#conversion-process)). A kind the run does not convert is left as written. Because every converted file gets `semantic:` front matter, a converted file meets the requirement that a file with a semantic tag has it.
+
+Kinds the file already lists as `mechanical` are converted again with the kinds asked for, because one kind's rule can depend on another's tags: a value after a column reference becomes a tag only once the column reference is one.
+
+```text
+File: datasets/cost_and_usage/columns/chargeclass.md
+Kinds: col
+Before:
+---
+semantic:
+  val: mechanical
+---
+
+ChargeCategory is "Tax".
+After:
+---
+semantic:
+  col: mechanical
+  val: mechanical
+---
+
+[ChargeCategory](#col) is ["Tax"](#val:CostAndUsage.ChargeCategory).
+```
 
 ```text
 File: datasets/cost_and_usage/columns/chargeclass.md
@@ -604,17 +697,17 @@ Each guideline section a rule cites, the rules that cite it (separated by semico
 | `editorial-guidelines.md` | Entity and Glossary References > Column Values | Values After a Column Reference; Values of the File's Own Column | `f88ebc8be801` |
 | `editorial-guidelines.md` | Entity and Glossary References > Display Names Formatting | Entity Links; Plain Display Names | `c2cc16ddc187` |
 | `editorial-guidelines.md` | Entity and Glossary References > Entity Display Name References | Plain Display Names | `680a51076100` |
-| `editorial-guidelines.md` | Entity and Glossary References > Entity ID Case | Plain Entity IDs | `00e0d0053f48` |
-| `editorial-guidelines.md` | Entity and Glossary References > Entity ID Formatting | Plain Entity IDs | `06337462c8ed` |
+| `editorial-guidelines.md` | Entity and Glossary References > Entity ID Case | Plain Entity IDs; One-Word Entity IDs | `00e0d0053f48` |
+| `editorial-guidelines.md` | Entity and Glossary References > Entity ID Formatting | Plain Entity IDs; One-Word Entity IDs | `06337462c8ed` |
 | `editorial-guidelines.md` | Entity and Glossary References > Glossary Links | Entity Links; Italic Glossary Terms | `c98fe83fa2ac` |
 | `editorial-guidelines.md` | Entity and Glossary References > Unlinked Glossary Mentions | Italic Glossary Terms | `3eae17d7f6c3` |
 | `editorial-guidelines.md` | Linking | Tables Outside Content Constraints | `b6e1bdba86e9` |
 | `editorial-guidelines.md` | Linking > Linking on First Occurrence | Entity Links | `eff78a9d8dad` |
-| `editorial-guidelines.md` | Semantic Tags > Conversion Status | Kinds and Status | `092d8f6cf3e3` |
+| `editorial-guidelines.md` | Semantic Tags > Conversion Status | Kinds and Status | `efd69724e9a7` |
 | `editorial-guidelines.md` | Semantic Tags > Datasets | File Dataset | `eb6aba9247a4` |
-| `editorial-guidelines.md` | Semantic Tags > Link Attribute | Entity Links | `a39025ed3b1b` |
 | `editorial-guidelines.md` | Semantic Tags > Formatting | Headings, Code, and Raw HTML | `d752607bcc0c` |
 | `editorial-guidelines.md` | Semantic Tags > Front Matter | Front Matter | `137049e83ecd` |
+| `editorial-guidelines.md` | Semantic Tags > Link Attribute | Entity Links | `a39025ed3b1b` |
 | `editorial-guidelines.md` | Wording > State and Conditions | Values After a Column Reference | `83a7f50de452` |
 | `markdownpp-guidelines.md` | Header Syntax | Headings, Code, and Raw HTML | `4a7e36b8f42c` |
 

@@ -3,7 +3,11 @@
 
 It edits files in place, records each converted kind as "mechanical" in the
 file's "semantic:" front matter (a kind already "reviewed" keeps that status),
-and prints what it could not decide, which is left for a person:
+and prints what it could not decide, which is left for a person. A conversion
+has two steps (see "Conversion Process" in conversion-rules.md).
+
+Step 1, the certain conversion (the default), applies only the rules whose
+matches are always entity references:
 
 * Hand-written links to an entity's anchor become semantic references, in the
   shortest form that resolves to the same entity:
@@ -14,26 +18,34 @@ and prints what it could not decide, which is left for a person:
   [*charge*](#glossary:charge) -> [charge](#term){.link}
 * Dataset-qualified column references lose a qualifier the file's dataset makes
   unnecessary: [BilledCost](#col:CostAndUsage.BilledCost) -> [BilledCost](#col)
+* ColumnIds, dataset IDs, attribute IDs, operating model condition IDs, JSON
+  object and schema IDs, and metadata IDs of more than one word written as
+  plain words become references, including the file's own entity:
+  BilledCost -> [BilledCost](#col), CostAndUsage -> [CostAndUsage](#ds)
+* A quoted value right after a column reference becomes a value reference when
+  the value is one of that column's allowed values:
+  [ChargeCategory](#col) is "Tax" -> is ["Tax"](#val:CostAndUsage.ChargeCategory)
+
+Step 2, the review (--heuristic), also applies the rules whose matches may be
+ordinary words. Each change is a proposal a person accepts or reverts:
+
 * Italic phrases that name a glossary term become term references:
   *charges* -> [charges](#term)
+* IDs of one word written as plain words become references: Tags -> [Tags](#col)
 * Display Names written as plain words become references when they name one
   entity unambiguously: at least two words, written exactly as the registry
   has them, outside quotes, headings, and code, and not also a glossary term.
   The file's own entity is tagged even when its name is one word.
   Billed Cost -> [Billed Cost](#col)
+* In a column file, quoted allowed values of that column become value
+  references: "Correction" -> ["Correction"](#val:ChargeClass)
 * A file with no dataset of its own gets a default from the columns it already
   references: when every hard-coded column link, and every ColumnId that only
   one dataset defines, points into a single dataset, the file gets
   "dataset: <Dataset>" in its front matter and shared ColumnIds resolve there.
-* A quoted value right after a column reference becomes a value reference when
-  the value is one of that column's allowed values:
-  [ChargeCategory](#col) is "Tax" -> is ["Tax"](#val:ChargeCategory)
-* ColumnIds, dataset IDs, attribute IDs, operating model condition IDs, JSON
-  object and schema IDs, and multi-word metadata IDs written as plain words
-  become references, including the file's own entity:
-  BilledCost -> [BilledCost](#col), CostAndUsage -> [CostAndUsage](#ds)
-* In a column file, quoted allowed values of that column become value
-  references: "Correction" -> ["Correction"](#val:ChargeClass)
+
+Kinds the file already lists as "mechanical" are converted again with the kinds
+asked for, since a value reference needs the column reference before it.
 
 Left alone, and reported as NEEDS-REVIEW where relevant:
 
@@ -52,16 +64,18 @@ Left alone, and reported as NEEDS-REVIEW where relevant:
   inferred for the file.
 * ColumnIds that are not in the file's dataset; they need a qualifier.
 
-With --check it changes nothing. For each file, it reruns the conversion for the
-kinds the file lists as "mechanical" and reports each line the converter would
-change (FOCUS021), so a reference added later in the old style is caught.
+With --check it changes nothing. For each file, it reruns the certain rules for
+the kinds the file lists in "semantic:" and reports each line they would change
+(FOCUS021), so a reference added later in the old style is caught. It does not
+rerun the heuristic rules, so a proposal a person reverted stays reverted.
 `make semantic=1` runs it on every source file.
 
-Each rule, its basis in the Editorial Guidelines, and the cases it must handle
-are in conversion-rules.md; tests/test_conversion_rules.py runs those cases.
+Each rule, its step, its basis in the Editorial Guidelines, and the cases it
+must handle are in conversion-rules.md; tests/test_conversion_rules.py runs
+those cases.
 
 Usage:
-    tag_sources.py --registry semantic-registry.json [--spec-dir DIR] [--kinds col,term,...] FILE...
+    tag_sources.py --registry semantic-registry.json [--spec-dir DIR] [--heuristic] [--kinds col,term,...] FILE...
     tag_sources.py --registry semantic-registry.json [--spec-dir DIR] --check FILE...
 """
 
@@ -76,21 +90,24 @@ from build_registry import split_front_matter  # noqa: E402
 from registry import TYPES, Registry  # noqa: E402
 from resolve_semantic import LINK_ATTRIBUTE, SEMANTIC_LINK, conversion_status  # noqa: E402
 
-LINK = re.compile(r"\[([^\]\n]+)\]\(([^)\s]+)\)")
+LINK = re.compile(r"\[([^\]\n]+)\]\(([^)\s]+)(?:\s+\"[^\"\n]*\")?\)")
 # Follows each tag converted from a hand-written link until mark_links decides whether it needs {.link}
 FROM_LINK = "\x00"
 CODE_SPAN = re.compile(r"(`+[^`]*`+)")
 ITALIC = re.compile(r"(?<![*\w])\*(?![\s*])([^*\n]+?)(?<![\s*])\*(?![*\w])")
 QUOTED = re.compile(r'(?<![\[\w])"([^"\n]+)"(?!\]\()')
+MULTI_WORD = re.compile(r"[a-z0-9][A-Z]")
 DEFINITION_SECTIONS = {"Column ID", "Display Name", "Attribute ID", "Attribute Name",
                        "Operating Model Condition ID", "Dataset ID", "Metadata ID", "Metadata Name",
                        "Object ID", "Object Display Name", "Value ID", "Value Display Name"}
 
 
 class Tagger:
-    def __init__(self, registry, path, declared=None, kinds=None, infer=True):
+    def __init__(self, registry, path, declared=None, kinds=None, infer=True, heuristic=False):
         self.registry = registry
-        self.infer = infer
+        # The certain rules always run; the heuristic rules run only in the review step
+        self.heuristic = heuristic
+        self.infer = infer and heuristic
         self.kinds = set(kinds or TYPES)
         self.path = path
         cols = registry.by_type["col"]
@@ -127,7 +144,12 @@ class Tagger:
         self.name_reason = {}
         self.name_re = self.build_names()
         self.plural_names, self.plural_re = self.build_plurals()
+        if self.plural_re is not None:
+            # Plurals join the name pattern, so a shorter name inside one is not tagged by mistake
+            phrases = sorted([*self.name_phrases, *self.plural_names], key=len, reverse=True)
+            self.name_re = re.compile(r"(?<![\w/#-])(" + "|".join(re.escape(n) for n in phrases) + r")(?![\w-])")
         self.changes = 0
+        self.proposals = 0  # changes made by the heuristic rules, each for a person to decide
         self.seen = set()  # entities already mentioned, as the resolver counts them for linking
         self.lineno = 0
         self.review = []
@@ -154,6 +176,7 @@ class Tagger:
                 usable.append(name)
         # Skipped phrases stay in the pattern so a shorter name inside one is not tagged by mistake
         phrases = sorted([*usable, *self.name_reason], key=len, reverse=True)
+        self.name_phrases = phrases
         if not phrases:
             return None
         return re.compile(r"(?<![\w/#-])(" + "|".join(re.escape(n) for n in phrases) + r")(?![\w-])")
@@ -226,13 +249,14 @@ class Tagger:
                 evidence.add(entity["dataset"])
         plain = CODE_SPAN.sub("", re.sub(r"\[[^\]\n]*\]\([^)]*\)", "", body))
         for word in self.id_word.findall(plain):
-            datasets = self.col_datasets.get(word.rpartition(".")[2])
+            qualifier, _, bare = word.rpartition(".")
+            datasets = {qualifier} if qualifier and bare in self.col_datasets else self.col_datasets.get(bare)
             if datasets and len(datasets) == 1:
                 evidence |= datasets
         if self.name_re is not None:
             for m in self.name_re.finditer(plain):
                 entity, _ = self.registry.find("col", None, m.group(1), None)
-                if entity:
+                if entity and m.group(1) not in self.plural_names:
                     evidence.add(entity["dataset"])
         if len(evidence) == 1:
             self.inferred = self.dataset = next(iter(evidence))
@@ -240,6 +264,15 @@ class Tagger:
     def ok(self, kind):
         """True when this run converts references of this kind."""
         return kind in self.kinds
+
+    def count(self, tag):
+        self.changes += 1
+        return tag
+
+    def propose(self, tag):
+        """Count a change made by a heuristic rule."""
+        self.proposals += 1
+        return self.count(tag)
 
     def note(self, lineno, message):
         self.review.append(f"{self.path}:{lineno}: NEEDS-REVIEW {message}")
@@ -284,8 +317,8 @@ class Tagger:
         # Strip emphasis only when it wraps the whole text; a stray * (e.g., "Allocated*") is text
         emphasized = len(raw) > 2 and raw[0] == raw[-1] and raw[0] in "*_" and raw[1] != raw[0]
         plain = raw[1:-1].strip() if emphasized else raw
-        if emphasized and entity["type"] != "term" and plain[:1].islower():
-            # A lowercase italic phrase linking to a non-term (e.g., *data generator*) is used like a
+        if emphasized and entity["type"] != "term":
+            # An italic link to a non-term (e.g., *data generator*, *JSON object format*) is used like a
             # glossary term; tagging it as the entity would drop the italics
             self.note(self.lineno, f'italic link "{plain}" points to {entity["type"]} {entity["id"]}, not a glossary term; left as written')
             return match.group(0)
@@ -335,10 +368,9 @@ class Tagger:
     def convert_italic(self, match):
         phrase = match.group(1)
         entity, _ = self.registry.find("term", None, phrase, None)
-        if entity is None or not self.ok("term"):
+        if entity is None or not self.ok("term") or not self.heuristic:
             return match.group(0)
-        self.changes += 1
-        return self.reference("term", entity, phrase)
+        return self.propose(self.reference("term", entity, phrase))
 
     def convert_id(self, match, lineno):
         word = match.group(1)
@@ -348,16 +380,21 @@ class Tagger:
             return word
         if qualifier and kind != "col":
             return word
+        one_word = not qualifier and not MULTI_WORD.search(bare)
+        if one_word and not self.heuristic:
+            return word
         entity, error = self.registry.find(kind, word, bare, self.dataset, self.collection)
         if entity is None and kind == "col" and "is not in the" in (error or ""):
             # The column lives in exactly one other dataset: qualify it, which keeps the reference exact
             entity, _ = self.registry.find(kind, word, bare, None)
             if entity is not None:
-                self.changes += 1
-                return self.reference(kind, entity, word)
+                tag = self.reference(kind, entity, word)
+                return self.propose(tag) if one_word else self.count(tag)
         if entity is None:
             self.note(lineno, f"{word}: {error}")
             return word
+        if one_word:
+            return self.propose(self.reference(kind, entity, word))
         self.changes += 1
         if qualifier:
             return f"[{word}](#col:{word})"
@@ -365,28 +402,28 @@ class Tagger:
 
     def convert_value(self, match):
         value = match.group(1)
-        if value not in self.home_values or not self.ok("val"):
+        if value not in self.home_values or not self.ok("val") or not self.heuristic:
             return match.group(0)
-        self.changes += 1
-        return f'["{value}"](#val:{self.home_col["id"]})'
+        return self.propose(f'["{value}"](#val:{self.home_col["id"]})')
 
     def convert_text(self, text, lineno):
         """Convert plain text that holds no links or code."""
         self.lineno = lineno
         text = ITALIC.sub(self.convert_italic, text)
         # Each step produces links; the next only touches what is still outside links
-        text = self.map_plain(text, lambda c: self.tag_names(c, lineno))
-        text = self.map_plain(text, lambda c: self.report_plurals(c, lineno))
+        if self.heuristic:
+            text = self.map_plain(text, lambda c: self.tag_names(c, lineno))
+            text = self.map_plain(text, lambda c: self.report_plurals(c, lineno))
         return self.map_plain(text, lambda c: self.tag_ids_and_values(c, lineno))
 
     @staticmethod
     def map_plain(text, fn):
-        pieces = LINK.split(text)
-        out = []
-        for i in range(0, len(pieces), 3):
-            out.append(fn(pieces[i]))
-            if i + 2 < len(pieces):
-                out.append(f"[{pieces[i + 1]}]({pieces[i + 2]})")
+        out, last = [], 0
+        for m in LINK.finditer(text):
+            out.append(fn(text[last:m.start()]))
+            out.append(m.group(0))
+            last = m.end()
+        out.append(fn(text[last:]))
         return "".join(out)
 
     def tag_names(self, chunk, lineno):
@@ -395,8 +432,8 @@ class Tagger:
 
         def replace(m):
             phrase = m.group(1)
-            if chunk[:m.start()].count('"') % 2:
-                return phrase  # inside a quoted value
+            if chunk[:m.start()].count('"') % 2 or phrase in self.plural_names:
+                return phrase  # inside a quoted value, or a plural, which report_plurals reports
             if phrase in self.name_reason:
                 self.note(lineno, f'plain display name "{phrase}"; {self.name_reason[phrase]}')
                 return phrase
@@ -410,8 +447,7 @@ class Tagger:
                 return phrase
             if not self.ok(kind):
                 return phrase
-            self.changes += 1
-            return self.reference(kind, entity, phrase)
+            return self.propose(self.reference(kind, entity, phrase))
         return self.name_re.sub(replace, chunk)
 
     def tag_ids_and_values(self, chunk, lineno):
@@ -444,7 +480,8 @@ class Tagger:
             parts[i] = self.tag_column_values("".join(segments))
         return "".join(parts)
 
-    COLUMN_VALUE = re.compile(r'(\[[^\]]+\]\(#col(?::([^)\s]+))?\)(?:\s+column)?\s+'
+    # A column tag may carry {.link}, or the marker for a converted link that mark_links has not yet seen
+    COLUMN_VALUE = re.compile(r'(\[[^\]]+\]\(#col(?::([^)\s]+))?\)(?:\x00|\{\.link\})?(?:\s+column)?\s+'
                               r'(?:is not|is|MUST NOT be|MUST be|equals|!=|=)\s+)"([^"\n]+)"(?!\]\()')
 
     def tag_column_values(self, text):
@@ -527,24 +564,29 @@ def set_front_matter(text, dataset=None, semantic=None):
     return "---\n" + "\n".join(kept) + "\n---\n" + body if kept else body.lstrip("\n")
 
 
-def convert(registry, rel, original, kinds):
+def convert(registry, rel, original, kinds, heuristic=False):
     """Convert one file; return (tagger, converted text without front matter changes)."""
     front, _ = split_front_matter(original)
-    tagger = Tagger(registry, rel, front.get("dataset") or None, kinds)
+    tagger = Tagger(registry, rel, front.get("dataset") or None, kinds, heuristic=heuristic)
     converted = tagger.run(original)
     if tagger.inferred and not (tagger.used_default and "dataset" not in front):
         # The inferred dataset is not written to the front matter, so the file still has no
         # dataset: convert again without it, which names each column's dataset (FOCUS023)
-        tagger = Tagger(registry, rel, front.get("dataset") or None, kinds, infer=False)
+        tagger = Tagger(registry, rel, front.get("dataset") or None, kinds, infer=False, heuristic=heuristic)
         converted = tagger.run(original)
     return tagger, converted
 
 
-def convert_file(registry, rel, original, kinds):
+def convert_file(registry, rel, original, kinds, heuristic=False):
     """Convert one file as the command line does: tags, any inferred "dataset:", and the
-    "semantic:" status. Return (tagger, new text, inferred dataset or None)."""
+    "semantic:" status. Return (tagger, new text, inferred dataset or None).
+
+    Kinds the file already lists as "mechanical" are converted again with the kinds asked for,
+    since one kind's rule can depend on another's tags (a value tag follows a column tag)."""
     front, _ = split_front_matter(original)
-    tagger, converted = convert(registry, rel, original, kinds)
+    status, _ = conversion_status(front)
+    kinds = [k for k in TYPES if k in kinds or status.get(k) == "mechanical"]
+    tagger, converted = convert(registry, rel, original, kinds, heuristic)
     dataset = None
     if tagger.inferred and tagger.used_default and "dataset" not in front:
         dataset = tagger.inferred
@@ -554,10 +596,12 @@ def convert_file(registry, rel, original, kinds):
 
 
 def check(registry, rel, original):
-    """Report what rerunning the converter would change for the kinds a file lists as mechanical."""
+    """Report what rerunning the certain rules would change for the kinds a file lists.
+
+    Only the certain rules are rerun: a heuristic proposal a person reverted stays reverted."""
     front, _ = split_front_matter(original)
     status, _ = conversion_status(front)
-    kinds = [k for k, v in status.items() if v == "mechanical"]
+    kinds = [k for k, v in status.items() if v in ("mechanical", "reviewed")]
     if not kinds:
         return 0
     tagger, converted = convert(registry, rel, original, kinds)
@@ -567,8 +611,8 @@ def check(registry, rel, original):
         problems += 1
     for lineno, (old, new) in enumerate(zip(original.splitlines(), converted.splitlines()), 1):
         if old != new:
-            print(f"{rel}:{lineno}: ERROR FOCUS021 {', '.join(kinds)} listed as mechanical, but the converter "
-                  f"would write: {new.strip()}", file=sys.stderr)
+            print(f"{rel}:{lineno}: ERROR FOCUS021 {', '.join(kinds)} listed in \"semantic:\", but the "
+                  f"certain rules would write: {new.strip()}", file=sys.stderr)
             problems += 1
     return problems
 
@@ -580,12 +624,17 @@ def main():
     parser.add_argument("--spec-dir", type=Path, default=Path("."))
     parser.add_argument("--kinds", default=",".join(TYPES),
                         help=f"comma-separated tag kinds to convert (default: all: {','.join(TYPES)})")
+    parser.add_argument("--heuristic", action="store_true",
+                        help="the review step: also apply the heuristic rules, each change a proposal "
+                             "for a person to decide (see conversion-rules.md)")
     parser.add_argument("--check", action="store_true",
                         help="change nothing; fail when rerunning the converter would change a file "
                              "for a kind it lists as mechanical")
     args = parser.parse_args()
 
     kinds = [k.strip() for k in args.kinds.split(",") if k.strip()]
+    if not kinds:
+        parser.error(f"--kinds names no kind; kinds: {', '.join(TYPES)}")
     unknown = [k for k in kinds if k not in TYPES]
     if unknown:
         parser.error(f"unknown kind(s) {', '.join(unknown)}; kinds: {', '.join(TYPES)}")
@@ -598,13 +647,14 @@ def main():
         if args.check:
             problems += check(registry, rel, original)
             continue
-        tagger, converted, dataset = convert_file(registry, rel, original, kinds)
+        tagger, converted, dataset = convert_file(registry, rel, original, kinds, args.heuristic)
         if dataset:
             print(f"{rel}: dataset: {dataset} inferred")
         if converted != original:
             file.write_text(converted, encoding="utf-8")
         skipped = f", {tagger.table_rows_skipped} table row(s) left as is" if tagger.table_rows_skipped else ""
-        print(f"{rel}: {tagger.changes} reference(s) tagged, {len(tagger.review)} to review{skipped}")
+        proposals = f" ({tagger.proposals} by heuristic rules)" if args.heuristic else ""
+        print(f"{rel}: {tagger.changes} reference(s) tagged{proposals}, {len(tagger.review)} to review{skipped}")
         for item in tagger.review:
             print(f"  {item}")
     if args.check:
