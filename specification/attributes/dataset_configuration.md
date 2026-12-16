@@ -54,10 +54,10 @@ Dataset conforming to DatasetConfiguration attribute MUST adhere to the followin
   * *FOCUS dataset* MUST use the UpdatedSince of the previous delivery as UpdatedSince for a *scheduled delivery* when the previous delivery had no rows, unless UpdatedSince is configured.
   * *FOCUS dataset* MUST allow UpdatedSince to be configured as none for a *scheduled delivery*.
   * *FOCUS dataset* MUST adhere to the following requirements when UpdatedSince is not set:
-    * *FOCUS dataset* MUST include all rows not excluded by PeriodStart, PeriodEnd, or a later version of the same *row key*.
-    * *FOCUS dataset* MUST NOT include a row when another row with the same *row key* has a later last-updated column value.
+    * *FOCUS dataset* MUST include all rows last updated before the start of the delivery that are not excluded by PeriodStart, PeriodEnd, or a later version of the same *row key*.
+    * *FOCUS dataset* MUST NOT include a row when another row with the same *row key* has a later last-updated column value that is before the start of the delivery.
   * *FOCUS dataset* MUST adhere to the following requirements when UpdatedSince is set:
-    * *FOCUS dataset* MUST include every row last updated after UpdatedSince that is not excluded by PeriodStart or PeriodEnd.
+    * *FOCUS dataset* MUST include every row last updated after UpdatedSince and before the start of the delivery that is not excluded by PeriodStart or PeriodEnd.
     * *FOCUS dataset* MUST NOT include rows last updated on or before UpdatedSince.
 
 ## Example
