@@ -159,6 +159,8 @@ Each outcome is a pull request in that version, on the same schedule as any othe
 
 For example, a pull request that promotes a 1.5 preview in 1.6 meets the same 1.6 deadlines in [Release Planning](../../RELEASE-PLANNING.md) as any other 1.6 pull request, including the deadlines to start Task Force review and to complete FOCUS Members approval.
 
+When no outcome pull request has FOCUS Members approval by the release's Deadline to Approve Member Review PRs, the outcome is Remove when Remove is the default, and Extend otherwise. The pull request that applies that outcome needs only FOCUS Members approval, and it merges before the release's Final Consistency Review ends. An Extend chosen this way records its plan for the next evidence in the tracking issue.
+
 A finding is a result recorded in the tracking issue by someone who generated or used the dataset with real data (e.g., a data generator's output, or billing data a practitioner converted). Evidence is one or more findings.
 
 A preview has enough evidence to promote when its tracking issue records an answer to each open question and at least one finding. Each answer comes from a finding, or states why the question no longer applies.
