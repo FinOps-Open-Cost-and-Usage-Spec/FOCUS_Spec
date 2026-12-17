@@ -31,7 +31,7 @@ The row key lets a practitioner tell which delivered row a new version supersede
 | 5 | Prices active during S to E, only if changed since S1 | S | E | S1 | Versioned Append |
 | 6 | Every version of prices active during S to E | S | E | earliest date | Versioned Append |
 
-> **Note:** Versioned Append means each row is a new version that supersedes earlier rows with the same row key. Additive Append, where rows only add, is a different case.
+> **Note:** Versioned Append means each row may be a new version that supersedes earlier rows with the same row key. Additive Append, where rows only add, is a different case.
 
 A practitioner who sets PeriodStart with UpdatedSince can miss rows that arrive late. Leave PeriodStart unset to receive every changed row.
 

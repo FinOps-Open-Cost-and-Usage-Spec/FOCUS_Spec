@@ -11,7 +11,7 @@ A [*dataset instance*](#glossary:dataset-instance) represents a specific impleme
 FOCUS recognizes three *FOCUS dataset* delivery mechanisms:
 
 * Overwrite: Each delivery provides a complete snapshot, superseding any previously delivered [*dataset artifact*](#glossary:dataset-artifact) for the same [*delivery scope*](#glossary:delivery-scope) (e.g., temporal grouping such as a [*billing period*](#glossary:billing-period) or non-temporal, logical grouping such as a [*contract*](#glossary:contract)).
-* Additive Append: Each delivery adds new rows, while previously delivered *dataset artifacts* are preserved. Rows are additive, so practitioners sum them.
+* Additive Append: Each delivery adds new rows, while previously delivered *dataset artifacts* are preserved. Practitioners combine the rows from every delivery, summing the additive columns (e.g., cost and quantity columns).
 * Versioned Append: Each delivery adds rows that may be new versions of earlier rows, while previously delivered *dataset artifacts* are preserved. Practitioners take the latest version of each row by [*row key*](#glossary:row-key).
 
 Overwrite, Additive Append, and Versioned Append mechanisms are not mutually exclusive, and hybrid implementations are common in practice, allowing data generators to meet specific technical and auditability requirements.
@@ -44,7 +44,7 @@ Subsequent *dataset artifacts* using the Additive Append mechanism may include t
 
 #### Versioned Append Delivery
 
-In the Versioned Append delivery mechanism, a subsequent *dataset artifact* adds rows that are new versions of earlier rows, without modifying or removing previously delivered ones. Each *FOCUS dataset* using this mechanism identifies a row by its *row key* and orders versions by its last-updated column. A row supersedes each earlier row with the same *row key* and an earlier last-updated column value. Practitioners take the latest version of each *row key*. Total data volume increases over time as all delivered dataset artifacts are preserved.
+In the Versioned Append delivery mechanism, a subsequent *dataset artifact* adds rows that may be new versions of earlier rows, without modifying or removing previously delivered ones. Each *FOCUS dataset* using this mechanism identifies a row by its *row key* and orders versions by its last-updated column. A row supersedes each earlier row with the same *row key* and an earlier last-updated column value. Practitioners take the latest version of each *row key*. Total data volume increases over time as all delivered dataset artifacts are preserved.
 
 Subsequent *dataset artifacts* using the Versioned Append mechanism may include the following:
 
