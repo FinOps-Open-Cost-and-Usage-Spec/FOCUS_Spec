@@ -131,7 +131,7 @@ A preview tracking issue MUST adhere to the following requirements:
 * A preview tracking issue SHOULD list at least one early implementer, who is any person or organization, inside or outside the working group, that will generate or use the dataset to answer open questions.
 * A preview tracking issue MUST state the date of the next status decision.
 * A preview tracking issue MUST record that a request for comments went to existing data generators, and who responded.
-* A preview tracking issue MUST name a single person who keeps it up to date.
+* A preview tracking issue MUST name a single person who keeps it up to date and leads the work toward the next status decision.
 * A preview tracking issue SHOULD have these sections, in this order: a detailed description, the pull requests, the open questions, the scope list, and the definition of done.
 * A preview tracking issue's definition of done SHOULD list the other requirements in this list as checklist items (e.g., the early implementer, the date of the next status decision, and the request for comments).
 
@@ -155,7 +155,7 @@ At each later version, FOCUS Members choose one outcome and record it with its e
 * **Extend:** Keep the preview for one more version, with a plan for the next evidence.
 * **Remove:** Remove the dataset without a deprecation notice or retention period. This is the default when there is no new evidence since the last decision and the preview does not have enough evidence to promote.
 
-A Promote choice is a pull request in that version, on the same schedule as any other pull request in its release: out of draft, then Task Force review, then review and approval by FOCUS Members. FOCUS Members approval of that pull request confirms that the preview has enough evidence to promote.
+Each outcome is a pull request in that version, on the same schedule as any other pull request in its release: out of draft, then Task Force review, then review and approval by FOCUS Members. FOCUS Members approval of a Promote pull request confirms that the preview has enough evidence to promote.
 
 For example, a pull request that promotes a 1.5 preview in 1.6 meets the same 1.6 deadlines in [Release Planning](../../RELEASE-PLANNING.md) as any other 1.6 pull request, including the deadlines to start Task Force review and to complete FOCUS Members approval.
 
