@@ -22,7 +22,7 @@
         "Items": [
           {
             "CheckFunction": "CheckModelRule",
-            "ModelRuleId": "ATT-DeliveryHandling-A-001-M"
+            "ModelRuleId": "ATT-DeliveryHandling-A-001-C"
           },
           {
             "CheckFunction": "CheckModelRule",
@@ -31,6 +31,10 @@
           {
             "CheckFunction": "CheckModelRule",
             "ModelRuleId": "ATT-DeliveryHandling-A-005-C"
+          },
+          {
+            "CheckFunction": "CheckModelRule",
+            "ModelRuleId": "ATT-DeliveryHandling-A-012-C"
           },
           {
             "CheckFunction": "CheckModelRule",
@@ -44,15 +48,16 @@
       },
       "Condition": {},
       "Dependencies": [
-        "ATT-DeliveryHandling-A-001-M",
+        "ATT-DeliveryHandling-A-001-C",
         "ATT-DeliveryHandling-A-002-C",
         "ATT-DeliveryHandling-A-005-C",
+        "ATT-DeliveryHandling-A-012-C",
         "ATT-DeliveryHandling-A-006-O",
         "ATT-DeliveryHandling-A-007-M"
       ]
     }
   },
-  "ATT-DeliveryHandling-A-001-M": {
+  "ATT-DeliveryHandling-A-001-C": {
     "Function": "Validation",
     "Reference": "DeliveryHandling",
     "EntityType": "Attribute",
@@ -68,7 +73,7 @@
     "DatasetId": null,
     "DatasetName": null,
     "ValidationCriteria": {
-      "MustSatisfy": "FOCUS dataset MUST NOT require practitioners to deduplicate records within or across delivered dataset artifacts.",
+      "MustSatisfy": "FOCUS dataset MUST NOT require practitioners to deduplicate records within or across delivered dataset artifacts when using Overwrite or Additive Append delivery mechanisms.",
       "Keyword": "MUST NOT",
       "Requirement": {},
       "Condition": {},
@@ -175,7 +180,119 @@
     "DatasetId": null,
     "DatasetName": null,
     "ValidationCriteria": {
-      "MustSatisfy": "FOCUS dataset MUST preserve all previously delivered dataset artifacts when using Append delivery mechanism.",
+      "MustSatisfy": "FOCUS dataset MUST preserve all previously delivered dataset artifacts when using Additive Append or Versioned Append delivery mechanism.",
+      "Keyword": "MUST",
+      "Requirement": {},
+      "Condition": {},
+      "Dependencies": []
+    }
+  },
+  "ATT-DeliveryHandling-A-012-C": {
+    "Function": "Composite",
+    "Reference": "DeliveryHandling",
+    "EntityType": "Attribute",
+    "EntityName": "Delivery Handling",
+    "EntityId": "DeliveryHandling",
+    "Notes": "",
+    "ModelVersionIntroduced": "1.5",
+    "Status": "Active",
+    "Conditions": [],
+    "Type": "Static",
+    "Order": 51,
+    "DatasetType": "ATT",
+    "DatasetId": null,
+    "DatasetName": null,
+    "ValidationCriteria": {
+      "MustSatisfy": "When using Versioned Append delivery mechanism, FOCUS dataset MUST adhere to the following additional requirements:",
+      "Keyword": "MUST",
+      "Requirement": {
+        "CheckFunction": "AND",
+        "Items": [
+          {
+            "CheckFunction": "CheckModelRule",
+            "ModelRuleId": "ATT-DeliveryHandling-A-013-M"
+          },
+          {
+            "CheckFunction": "CheckModelRule",
+            "ModelRuleId": "ATT-DeliveryHandling-A-014-M"
+          },
+          {
+            "CheckFunction": "CheckModelRule",
+            "ModelRuleId": "ATT-DeliveryHandling-A-015-M"
+          }
+        ]
+      },
+      "Condition": {},
+      "Dependencies": [
+        "ATT-DeliveryHandling-A-013-M",
+        "ATT-DeliveryHandling-A-014-M",
+        "ATT-DeliveryHandling-A-015-M"
+      ]
+    }
+  },
+  "ATT-DeliveryHandling-A-013-M": {
+    "Function": "Validation",
+    "Reference": "DeliveryHandling",
+    "EntityType": "Attribute",
+    "EntityName": "Delivery Handling",
+    "EntityId": "DeliveryHandling",
+    "Notes": "",
+    "ModelVersionIntroduced": "1.5",
+    "Status": "Active",
+    "Conditions": [],
+    "Type": "Dynamic",
+    "Order": 52,
+    "DatasetType": "ATT",
+    "DatasetId": null,
+    "DatasetName": null,
+    "ValidationCriteria": {
+      "MustSatisfy": "FOCUS dataset MUST include a last-updated column.",
+      "Keyword": "MUST",
+      "Requirement": {},
+      "Condition": {},
+      "Dependencies": []
+    }
+  },
+  "ATT-DeliveryHandling-A-014-M": {
+    "Function": "Validation",
+    "Reference": "DeliveryHandling",
+    "EntityType": "Attribute",
+    "EntityName": "Delivery Handling",
+    "EntityId": "DeliveryHandling",
+    "Notes": "",
+    "ModelVersionIntroduced": "1.5",
+    "Status": "Active",
+    "Conditions": [],
+    "Type": "Dynamic",
+    "Order": 53,
+    "DatasetType": "ATT",
+    "DatasetId": null,
+    "DatasetName": null,
+    "ValidationCriteria": {
+      "MustSatisfy": "FOCUS dataset MUST include a row key.",
+      "Keyword": "MUST",
+      "Requirement": {},
+      "Condition": {},
+      "Dependencies": []
+    }
+  },
+  "ATT-DeliveryHandling-A-015-M": {
+    "Function": "Validation",
+    "Reference": "DeliveryHandling",
+    "EntityType": "Attribute",
+    "EntityName": "Delivery Handling",
+    "EntityId": "DeliveryHandling",
+    "Notes": "",
+    "ModelVersionIntroduced": "1.5",
+    "Status": "Active",
+    "Conditions": [],
+    "Type": "Dynamic",
+    "Order": 54,
+    "DatasetType": "ATT",
+    "DatasetId": null,
+    "DatasetName": null,
+    "ValidationCriteria": {
+      "MustSatisfy": "FOCUS dataset MUST have each row supersede each earlier row with the same row key and an earlier last-updated column value.",
       "Keyword": "MUST",
       "Requirement": {},
       "Condition": {},
@@ -269,7 +386,7 @@
     "DatasetId": null,
     "DatasetName": null,
     "ValidationCriteria": {
-      "MustSatisfy": "FOCUS dataset delivery mechanism documentation MUST include the delivery mechanism used (Overwrite or Append).",
+      "MustSatisfy": "FOCUS dataset delivery mechanism documentation MUST include the delivery mechanism used (Overwrite, Additive Append, or Versioned Append).",
       "Keyword": "MUST",
       "Requirement": {},
       "Condition": {},
