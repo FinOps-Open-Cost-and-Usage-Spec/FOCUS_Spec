@@ -457,9 +457,7 @@
         "CAU-ContractedCost-C-013-M",
         "CAU-ContractedCost-C-014-M",
         "CAU-ContractedCost-C-015-C",
-        "CAU-ChargeCategory-C-002-M",
-        "CAU-ChargeCategory-C-004-C",
-        "CAU-ChargeCategory-C-005-C",
+        "CAU-ChargeCategory-C-000-M",
         "CAU-ChargeClass-C-000-M"
       ]
     }
@@ -565,8 +563,7 @@
       },
       "Dependencies": [
         "CAU-BilledCost-C-000-M",
-        "CAU-ChargeCategory-C-002-M",
-        "CAU-ChargeCategory-C-007-C"
+        "CAU-ChargeCategory-C-000-M"
       ]
     }
   },
@@ -591,8 +588,7 @@
       "Requirement": {},
       "Condition": {},
       "Dependencies": [
-        "CAU-ChargeCategory-C-002-M",
-        "CAU-ChargeCategory-C-006-C"
+        "CAU-ChargeCategory-C-000-M"
       ]
     }
   }

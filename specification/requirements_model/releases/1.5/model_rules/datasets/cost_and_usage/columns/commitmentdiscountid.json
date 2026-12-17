@@ -310,8 +310,7 @@
       },
       "Dependencies": [
         "CAU-ResourceId-C-003-C",
-        "CAU-ChargeCategory-C-002-M",
-        "CAU-ChargeCategory-C-005-C"
+        "CAU-ChargeCategory-C-000-M"
       ]
     }
   },
@@ -341,8 +340,7 @@
       },
       "Dependencies": [
         "CAU-ResourceId-C-003-C",
-        "CAU-ChargeCategory-C-002-M",
-        "CAU-ChargeCategory-C-004-C"
+        "CAU-ChargeCategory-C-000-M"
       ]
     }
   }

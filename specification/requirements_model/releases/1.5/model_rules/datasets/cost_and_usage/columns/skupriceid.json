@@ -228,9 +228,7 @@
       },
       "Dependencies": [
         "CAU-ChargeClass-C-000-M",
-        "CAU-ChargeCategory-C-002-M",
-        "CAU-ChargeCategory-C-004-C",
-        "CAU-ChargeCategory-C-005-C"
+        "CAU-ChargeCategory-C-000-M"
       ]
     }
   },
@@ -660,9 +658,7 @@
         ]
       },
       "Dependencies": [
-        "CAU-ChargeCategory-C-002-M",
-        "CAU-ChargeCategory-C-004-C",
-        "CAU-ChargeCategory-C-005-C",
+        "CAU-ChargeCategory-C-000-M",
         "CAU-ServiceProviderName-C-000-M"
       ]
     }

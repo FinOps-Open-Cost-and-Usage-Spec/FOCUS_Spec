@@ -235,8 +235,7 @@
         "Value": "Purchase"
       },
       "Dependencies": [
-        "CAU-ChargeCategory-C-002-M",
-        "CAU-ChargeCategory-C-005-C"
+        "CAU-ChargeCategory-C-000-M"
       ]
     }
   },
@@ -339,9 +338,7 @@
       "Dependencies": [
         "CAU-EffectiveCost-C-009-M",
         "CAU-EffectiveCost-C-010-M",
-        "CAU-ChargeCategory-C-002-M",
-        "CAU-ChargeCategory-C-004-C",
-        "CAU-ChargeCategory-C-005-C"
+        "CAU-ChargeCategory-C-000-M"
       ]
     }
   },
@@ -391,8 +388,7 @@
       "Requirement": {},
       "Condition": {},
       "Dependencies": [
-        "CAU-ChargeCategory-C-002-M",
-        "CAU-ChargeCategory-C-007-C",
+        "CAU-ChargeCategory-C-000-M",
         "CAU-BilledCost-C-000-M"
       ]
     }
@@ -478,9 +474,7 @@
       },
       "Dependencies": [
         "CAU-BilledCost-C-000-M",
-        "CAU-ChargeCategory-C-002-M",
-        "CAU-ChargeCategory-C-004-C",
-        "CAU-ChargeCategory-C-005-C",
+        "CAU-ChargeCategory-C-000-M",
         "CAU-CommitmentDiscountId-C-000-C"
       ]
     }
@@ -522,8 +516,7 @@
       },
       "Dependencies": [
         "CAU-CommitmentDiscountStatus-C-000-C",
-        "CAU-ChargeCategory-C-002-M",
-        "CAU-ChargeCategory-C-004-C",
+        "CAU-ChargeCategory-C-000-M",
         "CAU-CommitmentDiscountId-C-000-C"
       ]
     }
@@ -577,8 +570,7 @@
       },
       "Dependencies": [
         "CAU-BilledCost-C-000-M",
-        "CAU-ChargeCategory-C-002-M",
-        "CAU-ChargeCategory-C-004-C"
+        "CAU-ChargeCategory-C-000-M"
       ]
     }
   },
@@ -608,8 +600,7 @@
       },
       "Dependencies": [
         "CAU-BilledCost-C-000-M",
-        "CAU-ChargeCategory-C-002-M",
-        "CAU-ChargeCategory-C-005-C"
+        "CAU-ChargeCategory-C-000-M"
       ]
     }
   },
@@ -653,9 +644,7 @@
       },
       "Dependencies": [
         "CAU-BilledCost-C-000-M",
-        "CAU-ChargeCategory-C-002-M",
-        "CAU-ChargeCategory-C-006-C",
-        "CAU-ChargeCategory-C-007-C"
+        "CAU-ChargeCategory-C-000-M"
       ]
     }
   },
@@ -685,8 +674,7 @@
       },
       "Dependencies": [
         "CAU-BilledCost-C-000-M",
-        "CAU-ChargeCategory-C-002-M",
-        "CAU-ChargeCategory-C-008-C"
+        "CAU-ChargeCategory-C-000-M"
       ]
     }
   },
@@ -712,8 +700,7 @@
       "Condition": {},
       "Dependencies": [
         "CAU-BilledCost-C-000-M",
-        "CAU-ChargeCategory-C-002-M",
-        "CAU-ChargeCategory-C-005-C"
+        "CAU-ChargeCategory-C-000-M"
       ]
     }
   },
@@ -742,8 +729,7 @@
         "Value": "Purchase"
       },
       "Dependencies": [
-        "CAU-ChargeCategory-C-002-M",
-        "CAU-ChargeCategory-C-005-C",
+        "CAU-ChargeCategory-C-000-M",
         "CAU-ServiceProviderName-C-003-M"
       ]
     }
