@@ -19,7 +19,7 @@ A *FOCUS dataset* is configured through the following options. Each applies to *
 | Columns | Columns to include. | Default column set, when offered |
 | PeriodStart | Beginning (inclusive) of the period to deliver. Rows whose period ends on or before PeriodStart are excluded. | Start of the current [*billing period*](#glossary:billing-period), when UpdatedSince is not set |
 | PeriodEnd | End (exclusive) of the period to deliver. Rows whose period starts on or after PeriodEnd are excluded. | None |
-| UpdatedSince | Only rows last updated after this time are delivered. Use to receive only changes since an earlier delivery. | None (latest version of all rows in the period), except later *scheduled deliveries*, which default to the latest last-updated value in the previous delivery |
+| UpdatedSince | Only rows last updated after this time are delivered. Use to receive only changes since an earlier delivery. | None (latest version of all rows in the period), except later *scheduled deliveries*, which default to the latest last-updated value in the previous delivery, or that delivery's UpdatedSince when it had no rows |
 
 Not setting UpdatedSince delivers the latest version of every row in the period, so practitioners receive every row they may need. Setting it reduces data size. Defaults differ by delivery:
 
@@ -50,11 +50,11 @@ Dataset conforming to DatasetConfiguration attribute MUST adhere to the followin
 * *FOCUS dataset* MUST NOT have a last-updated column value on or after the start of the delivery that includes the row when the dataset declares a last-updated column.
 * *FOCUS dataset* MUST adhere to the following requirements when the dataset declares a last-updated column and a *row key*:
   * *FOCUS dataset* MUST be configurable with an UpdatedSince option.
-  * *FOCUS dataset* MUST use the latest last-updated column value of the previous delivery as UpdatedSince for each *scheduled delivery* after the first, unless UpdatedSince is configured.
+  * *FOCUS dataset* MUST use the latest last-updated column value of the previous delivery as UpdatedSince for each *scheduled delivery* after the first when the previous delivery had rows, unless UpdatedSince is configured.
   * *FOCUS dataset* MUST use the UpdatedSince of the previous delivery as UpdatedSince for a *scheduled delivery* when the previous delivery had no rows, unless UpdatedSince is configured.
   * *FOCUS dataset* MUST allow UpdatedSince to be configured as none for a *scheduled delivery*.
   * *FOCUS dataset* MUST adhere to the following requirements when UpdatedSince is not set:
-    * *FOCUS dataset* MUST include all rows last updated before the start of the delivery that are not excluded by PeriodStart, PeriodEnd, or a later version of the same *row key*.
+    * *FOCUS dataset* MUST include all rows last updated before the start of the delivery that are not excluded by PeriodStart, PeriodEnd, or a later version of the same *row key* last updated before the start of the delivery.
     * *FOCUS dataset* MUST NOT include a row when another row with the same *row key* has a later last-updated column value that is before the start of the delivery.
   * *FOCUS dataset* MUST adhere to the following requirements when UpdatedSince is set:
     * *FOCUS dataset* MUST include every row last updated after UpdatedSince and before the start of the delivery that is not excluded by PeriodStart or PeriodEnd.

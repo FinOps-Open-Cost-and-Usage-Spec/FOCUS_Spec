@@ -78,8 +78,8 @@ Each changed row must be delivered once. Duplicates raise support requests becau
 
 A data generator does not need to track every row it delivered. It can use a dated query instead:
 
-* Deliver every row last updated after UpdatedSince.
-* Use the latest last-updated value delivered as UpdatedSince for the next delivery.
+* Deliver every row last updated after UpdatedSince and before the delivery starts.
+* Use the latest last-updated value delivered as UpdatedSince for the next delivery, or this delivery's UpdatedSince when it delivered no rows.
 
 A delivered row has a last-updated value at or before the next UpdatedSince, so it is not repeated. A row updated after the delivery has a later value, so the next delivery carries it. SKU Price Last Updated is never earlier than when the row became available, so no row is skipped.
 
