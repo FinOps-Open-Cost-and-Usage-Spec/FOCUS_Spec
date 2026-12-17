@@ -46,7 +46,7 @@ FROM CostAndUsage CU
 CROSS JOIN
   UNNEST(JSON_EXTRACT_ARRAY(CU.ContractApplied, '$.Elements')) AS CA
 WHERE JSON_VALUE(CA, '$.ContractCommitmentAppliedCost') IS NOT NULL
-  AND ChargePeriodStart >= ? AND ChargePeriodEnd < ?
+  AND ChargePeriodStart >= ? AND ChargePeriodEnd <= ?
   AND ChargeCategory = 'Purchase'
 GROUP BY ServiceProviderName, ContractCommitmentId
 ORDER BY ServiceProviderName, ContractCommitmentId
@@ -67,7 +67,7 @@ FROM CostAndUsage CU
 CROSS JOIN
   UNNEST(JSON_EXTRACT_ARRAY(CU.ContractApplied, '$.Elements')) AS CA
 WHERE JSON_VALUE(CA, '$.ContractCommitmentAppliedCost') IS NOT NULL
-  AND ChargePeriodStart >= ? AND ChargePeriodEnd < ?
+  AND ChargePeriodStart >= ? AND ChargePeriodEnd <= ?
   AND ChargeCategory = 'Usage'
 GROUP BY ServiceProviderName, ContractCommitmentId
 ORDER BY ServiceProviderName, ContractCommitmentId
@@ -101,7 +101,7 @@ INNER JOIN
 ON
   JSON_VALUE(CA, '$.ContractCommitmentId') = CC.ContractCommitmentId
 WHERE JSON_VALUE(CA, '$.ContractCommitmentAppliedCost') IS NOT NULL
-  AND ChargePeriodStart >= ? AND ChargePeriodEnd < ?
+  AND ChargePeriodStart >= ? AND ChargePeriodEnd <= ?
   AND ChargeCategory = 'Usage'
 GROUP BY
   CU.ServiceProviderName,

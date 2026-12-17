@@ -33,7 +33,7 @@ SELECT
   BillingCurrency,
   SUM(BilledCost)
 FROM CostAndUsage
-WHERE BillingPeriodStart >= ? AND BillingPeriodEnd < ?
+WHERE BillingPeriodStart >= ? AND BillingPeriodEnd <= ?
 GROUP BY
   BillingAccountId,
   BillingAccountName,

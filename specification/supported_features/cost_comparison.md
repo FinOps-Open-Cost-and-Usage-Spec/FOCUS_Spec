@@ -58,7 +58,7 @@ WITH AggregatedData AS (
         END) AS TotalListCost
   FROM CostAndUsage
   WHERE BillingPeriodStart >= ?
-    AND BillingPeriodEnd < ?
+    AND BillingPeriodEnd <= ?
     AND ChargeClass IS NULL
   GROUP BY
     ServiceProviderName,
@@ -92,7 +92,7 @@ SELECT
   SUM(EffectiveCost) AS TotalEffectiveCost,
   SUM(EffectiveCost) - SUM(BilledCost) AS CostBasisDifference
 FROM CostAndUsage
-WHERE BillingPeriodStart >= ? AND BillingPeriodEnd < ?
+WHERE BillingPeriodStart >= ? AND BillingPeriodEnd <= ?
 GROUP BY
   ServiceProviderName,
   InvoiceIssuerName,
@@ -116,7 +116,7 @@ SELECT
   SUM(EffectiveCost) AS TotalEffectiveCost,
   SUM(CASE WHEN CommitmentDiscountStatus = 'Used' THEN ContractedCost ELSE 0 END) - SUM(EffectiveCost) AS CommitmentDiscountSavings
 FROM CostAndUsage
-WHERE ChargePeriodStart >= ? AND ChargePeriodEnd < ?
+WHERE ChargePeriodStart >= ? AND ChargePeriodEnd <= ?
   AND ChargeCategory = 'Usage'
   AND CommitmentDiscountId IS NOT NULL
 GROUP BY
@@ -145,7 +145,7 @@ SELECT
   SUM(BilledCost) AS TotalBilledCost,
   SUM(EffectiveCost) AS TotalEffectiveCost
 FROM CostAndUsage
-WHERE BillingPeriodStart >= ? AND BillingPeriodEnd < ?
+WHERE BillingPeriodStart >= ? AND BillingPeriodEnd <= ?
 GROUP BY
   ServiceProviderName,
   BillingCurrency,
