@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 <sup>Announced December 2026</sup>
 
+> ⚠️ **Note: Errata Available**
+> A list of non-material editorial corrections and clarifications for this release can be found in the [FOCUS 1.5 Errata](ERRATA.md#version-15). Please review this document alongside the 1.5 specification.
+
 v1.5 adds 1 dataset (`SkuPrice`, preview), 27 new columns, 3 new supported features (2 preview), 26 operating model conditions (2 preview), 6 new `SkuPriceDetails` properties, and 16 new glossary entries.
 
 ### Changes to Supported Features by [Change Impact Classification](/guidelines/contributors/spec-change-guidelines.md)
@@ -249,6 +252,9 @@ Operating model conditions are a new specification entity. Each is a named, veri
 ## v1.4
 
 <sup>Announced June 2026</sup>
+
+> ⚠️ **Note: Errata Available**
+> A list of non-material editorial corrections and clarifications for this release can be found in the [FOCUS 1.4 Errata](ERRATA.md#version-14). Please review this document alongside the 1.4 specification.
 
 v1.4 adds 2 datasets (`BillingPeriod`, `InvoiceDetail`), 47 new columns, 6 new attributes, 2 new supported features, and 17 new glossary entries.
 

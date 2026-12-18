@@ -50,7 +50,7 @@ SELECT
   SUM(EffectiveCost) AS TotalEffectiveCost,
   SUM(PricingQuantity) AS TotalPricingQuantity
 FROM CostAndUsage
-WHERE BillingPeriodStart >= ? AND BillingPeriodEnd < ?
+WHERE BillingPeriodStart >= ? AND BillingPeriodEnd <= ?
 GROUP BY
   ServiceProviderName,
   BillingPeriodStart,
@@ -75,7 +75,7 @@ SELECT
   ChargePeriodEnd,
   SUM(EffectiveCost) AS TotalEffectiveCost
 FROM CostAndUsage
-WHERE ChargePeriodStart >= ? AND ChargePeriodEnd < ?
+WHERE ChargePeriodStart >= ? AND ChargePeriodEnd <= ?
   AND CommitmentDiscountId IS NOT NULL
   AND ChargeCategory = 'Usage'
 GROUP BY
@@ -104,7 +104,7 @@ SELECT
   SUM(EffectiveCost) / NULLIF(SUM(ConsumedQuantity), 0) AS EffectiveCostPerConsumedUnit,
   SUM(EffectiveCost) / NULLIF(SUM(PricingQuantity), 0) AS EffectiveCostPerPricingUnit
 FROM CostAndUsage
-WHERE ChargePeriodStart >= ? AND ChargePeriodEnd < ?
+WHERE ChargePeriodStart >= ? AND ChargePeriodEnd <= ?
   AND ChargeCategory = 'Usage'
   AND ConsumedQuantity IS NOT NULL
 GROUP BY

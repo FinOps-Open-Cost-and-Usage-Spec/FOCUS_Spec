@@ -6,12 +6,25 @@ These updates serve as the basis for revising FOCUS enablement artifacts, such a
 
 ---
 
-## Version 1.4
+## Version 1.5
 
-This section outlines discrepancies found in the enablement artifacts (Requirements Model) for the 1.4 release of the FOCUS specification. The underlying specification text for version 1.4 remains accurate and unchanged.
+This section outlines minor discrepancies found in the 1.5 release of the FOCUS specification and its Requirements Model.
+
+All issues are considered clarifications to intended language and are not meant to represent material changes.
 
 ### A. Schema & Validation Logic Corrections
-*No errata reported for this release.*
+*The following corrections align requirement lines with the rest of their definitions, and example queries with the meaning of the period columns.*
+
+| Issue | Section / Location | Original | Corrected | Tracking |
+| :--- | :--- | :--- | :--- | :--- |
+| **#2: Redundant ContractId not-null condition**<br><br>*(Defect also present in the 1.3 and 1.4 specifications. The 1.3 line is worded differently.)* | Section 3.3.24.1, lines [12](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/datasets/contract_commitment/columns/contractid.md?plain=1#L12), [13](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/datasets/contract_commitment/columns/contractid.md?plain=1#L13) and [14](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/datasets/contract_commitment/columns/contractid.md?plain=1#L14) | When ContractId is not null, ContractId MUST adhere to the following requirements: (with two nested bullets) | The condition line is removed and its two nested bullets move up one level. ContractId MUST NOT be null (line 11), so the condition was always met. | Issue: [#2837](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2837)<br>PR: [#2864](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/pull/2864) |
+| **#5: ServiceName refers to a ServiceSubcategory value that is not allowed**<br><br>*(Defect also present in the 1.2 to 1.4 specifications)* | Section 3.1.59.1, line [19](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/datasets/cost_and_usage/columns/servicename.md?plain=1#L19) | ServiceName SHOULD be associated with the ServiceSubcategory "Other" when no suitable ServiceSubcategory is available. | ServiceName SHOULD be associated with the ServiceSubcategory "Other ([ServiceCategory])" corresponding to its ServiceCategory (e.g., "Other (Compute)") when no suitable ServiceSubcategory is available. (ServiceSubcategory has no plain "Other" value. Each ServiceCategory has its own, named after it.) | Issue: [#2905](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2905)<br>PR: [#2864](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/pull/2864) |
+| **#6: "MAY NOT" requirement in AllocatedResourceId**<br><br>*(Defect also present in the 1.3 and 1.4 specifications)* | Section 3.1.3.1, line [17](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/datasets/cost_and_usage/columns/allocatedresourceid.md?plain=1#L17) | AllocatedResourceId MAY NOT be unique across ResourceId or ChargePeriod values. | The line is removed. "MAY NOT" is not a BCP 14 keyword, and it can be read as a permission or as a prohibition. | Issue: [#2912](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2912)<br>PR: [#2864](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/pull/2864) |
+| **#10: CommitmentDiscountStatus allowed-values requirement does not exempt null**<br><br>*(Defect also present in the 1.2 to 1.4 specifications)* | Section 3.1.27.1, line [13](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/datasets/cost_and_usage/columns/commitmentdiscountstatus.md?plain=1#L13) | CommitmentDiscountStatus MUST be one of the allowed values. | CommitmentDiscountStatus MUST be one of the allowed values when CommitmentDiscountStatus is not null. (The nullability requirements already require null in some rows.) | Issue: [#2924](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2924)<br>PR: [#2864](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/pull/2864) |
+| **#11: CommitmentDiscountCategory allowed-values requirement does not exempt null**<br><br>*(Defect also present in the 1.2 to 1.4 specifications)* | Section 3.1.23.1, line [13](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/datasets/cost_and_usage/columns/commitmentdiscountcategory.md?plain=1#L13) | CommitmentDiscountCategory MUST be one of the allowed values. | CommitmentDiscountCategory MUST be one of the allowed values when CommitmentDiscountCategory is not null. (The nullability requirements already require null in some rows.) | Issue: [#2924](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2924)<br>PR: [#2864](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/pull/2864) |
+| **#12: SKU Price CommitmentDiscountCategory allowed-values requirement does not exempt null** | Section 3.5.2.1, line [13](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/datasets/sku_price/columns/commitmentdiscountcategory.md?plain=1#L13) | CommitmentDiscountCategory MUST be one of the allowed values. | CommitmentDiscountCategory MUST be one of the allowed values when CommitmentDiscountCategory is not null. (The nullability requirements already require null in some rows.) | Issue: [#2924](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2924)<br>PR: [#2864](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/pull/2864) |
+| **#13: PurchasePaymentModel allowed-values requirement does not exempt null** | Section 3.5.10.1, line [14](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/datasets/sku_price/columns/purchasepaymentmodel.md?plain=1#L14) | PurchasePaymentModel MUST be one of the allowed values. | PurchasePaymentModel MUST be one of the allowed values when PurchasePaymentModel is not null. (The nullability requirements already require null in some rows.) | Issue: [#2924](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2924)<br>PR: [#2864](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/pull/2864) |
+| **#18: Example SQL queries leave out the last period of a date range**<br><br>*(Defect also present in the 1.2 to 1.4 specifications, in 9, 13 and 20 date filters)* | Section 2.1, line [36](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/account_structures.md?plain=1#L36)<br>Section 2.5, lines [41](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/charge_categorization.md?plain=1#L41) and [65](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/charge_categorization.md?plain=1#L65)<br>Section 2.6, lines [36](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/commit_usage_and_under_usage.md?plain=1#L36) and [57](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/commit_usage_and_under_usage.md?plain=1#L57)<br>Section 2.7, lines [63](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/commitment_program_eligibility_details.md?plain=1#L63), [89](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/commitment_program_eligibility_details.md?plain=1#L89), [131](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/commitment_program_eligibility_details.md?plain=1#L131) and [168](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/commitment_program_eligibility_details.md?plain=1#L168)<br>Section 2.8, lines [49](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/contract_commitments.md?plain=1#L49), [70](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/contract_commitments.md?plain=1#L70) and [104](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/contract_commitments.md?plain=1#L104)<br>Section 2.9, line [28](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/cost_and_usage_attribution.md?plain=1#L28)<br>Section 2.10, lines [61](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/cost_comparison.md?plain=1#L61), [95](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/cost_comparison.md?plain=1#L95), [119](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/cost_comparison.md?plain=1#L119) and [148](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/cost_comparison.md?plain=1#L148)<br>Section 2.15, lines [53](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/effective_cost.md?plain=1#L53), [78](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/effective_cost.md?plain=1#L78) and [107](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/effective_cost.md?plain=1#L107)<br>Section 2.19, line [30](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/participating_entity_identification.md?plain=1#L30)<br>Section 2.24, line [34](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/service_categorization.md?plain=1#L34)<br>Section 2.26, line [43](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/09d09ab07fbbb098eea09452222154c5d14eb407/specification/supported_features/verify_compare_track_unit_prices.md?plain=1#L43) | `ChargePeriodEnd < ?` or `BillingPeriodEnd < ?` in 23 date filters | `ChargePeriodEnd <= ?` or `BillingPeriodEnd <= ?` (Both end columns are exclusive. A charge in the last period ends at the same time as the range, so `<` leaves it out. Section 2.20 and other example queries already use `<=`.) | Issue: [#2911](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2911)<br>PR: [#2864](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/pull/2864) |
 
 ### B. Terminology & Reference Corrections
 *No errata reported for this release.*
@@ -20,7 +33,35 @@ This section outlines discrepancies found in the enablement artifacts (Requireme
 *No errata reported for this release.*
 
 ### D. Requirements Model Corrections
-*The following corrections address bugs found strictly within the FOCUS 1.4 Requirements Model validation rules.*
+*The following corrections address the FOCUS 1.5 Requirements Model validation rules. They are included in model version 1.5.0.1. The earlier models named in the notes do not include them yet.*
+
+| Issue | File | Original | Corrected | Tracking |
+| :--- | :--- | :--- | :--- | :--- |
+| **#4: ContractId not-null composite**<br><br>*(Defect also present in the 1.3 and 1.4 Requirements Models)* | `contractid.json` | `CCT-ContractId-C-004-C` models the "When ContractId is not null" condition removed by erratum #2. | `CCT-ContractId-C-004-C` is marked Removed. `CCT-ContractId-C-000-M` lists its two rules (`CCT-ContractId-C-005-M`, `CCT-ContractId-C-006-O`) directly, in both `Requirement` and `Dependencies`. (Follows erratum #2.) | Issue: [#2837](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2837)<br>PR: [#2864](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/pull/2864) |
+| **#7: ServiceName rule text refers to a ServiceSubcategory value that is not allowed**<br><br>*(Defect also present in the 1.2 to 1.4 Requirements Models)* | `servicename.json` | The `MustSatisfy` text of `CAU-ServiceName-C-009-C` refers to the ServiceSubcategory "Other". | The `MustSatisfy` text matches the corrected line in erratum #5. `CAU-ServiceCategory-C-002-M` is added to `Dependencies`, because the text now names ServiceCategory. (Follows erratum #5.) | Issue: [#2905](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2905)<br>PR: [#2864](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/pull/2864) |
+| **#8: "MAY NOT" rule in AllocatedResourceId**<br><br>*(Defect also present in the 1.3 and 1.4 Requirements Models)* | `allocatedresourceid.json` | `CAU-AllocatedResourceId-C-009-O` models the "MAY NOT" line removed by erratum #6. | `CAU-AllocatedResourceId-C-009-O` is marked Removed. `CAU-AllocatedResourceId-C-007-C` no longer lists it in `Requirement` or `Dependencies`. (Follows erratum #6.) | Issue: [#2912](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2912)<br>PR: [#2864](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/pull/2864) |
+| **#14: CommitmentDiscountStatus rule text does not match its condition** | `commitmentdiscountstatus.json` | `CAU-CommitmentDiscountStatus-C-005-C` skips null values, but its `MustSatisfy` text is "CommitmentDiscountStatus MUST be one of the allowed values." | The `MustSatisfy` text matches the corrected line in erratum #10. (Follows erratum #10.) | Issue: [#2924](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2924)<br>PR: [#2864](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/pull/2864) |
+| **#15: CommitmentDiscountCategory rule text does not match its condition** | `commitmentdiscountcategory.json` | `CAU-CommitmentDiscountCategory-C-005-C` skips null values, but its `MustSatisfy` text is "CommitmentDiscountCategory MUST be one of the allowed values." | The `MustSatisfy` text matches the corrected line in erratum #11. (Follows erratum #11.) | Issue: [#2924](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2924)<br>PR: [#2864](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/pull/2864) |
+| **#16: "Bare Metal" missing from the ServiceSubcategory rules** | `servicesubcategory.json` | `CAU-ServiceSubcategory-C-003-M` does not list "Bare Metal" as an allowed value, and `CAU-ServiceSubcategory-C-004-M` does not give it a parent ServiceCategory. Both rules fail valid rows. | "Bare Metal" is added to both rules, with "Compute" as its parent ServiceCategory. This matches the Allowed Values table. | Issue: [#2926](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2926)<br>PR: [#2864](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/pull/2864) |
+| **#17: Incorrect ContractCommitmentFulfillmentInterval allowed values**<br><br>*(Defect also present in the 1.4 Requirements Model)* | `contractcommitmentfulfillmentinterval.json` | `CCT-ContractCommitmentFulfillmentInterval-C-003-M` lists `Semi-Annually`, `Annually` and `Total Term`, which are not in the specification. | Corrected to `Semi-Annual`, `Annual` and `Full Period`. This matches the Allowed Values table. | Issue: [#2927](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2927)<br>PR: [#2864](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/pull/2864) |
+
+---
+
+## Version 1.4
+
+This section outlines discrepancies found in the 1.4 release of the FOCUS specification and its Requirements Model. The published specification text for version 1.4 is not edited. Errata #2, #4 to #8, #10, #11, #17 and #18 in the Version 1.5 section also apply to version 1.4.
+
+### A. Schema & Validation Logic Corrections
+*See errata #2, #5, #6, #10, #11 and #18 in the Version 1.5 section.*
+
+### B. Terminology & Reference Corrections
+*No errata reported for this release.*
+
+### C. Typographical Errors
+*No errata reported for this release.*
+
+### D. Requirements Model Corrections
+*The following corrections address bugs found strictly within the FOCUS 1.4 Requirements Model validation rules. See also errata #4, #7, #8 and #17 in the Version 1.5 section.*
 
 | Issue | File | Original | Corrected | Tracking |
 | :--- | :--- | :--- | :--- | :--- |
@@ -32,10 +73,10 @@ This section outlines discrepancies found in the enablement artifacts (Requireme
 
 This section outlines minor discrepancies found in the 1.3 release of the FOCUS specification. 
 
-All issues are considered clarifications to intended language and are not meant to represent material changes. The working group has implemented checks going forward that will prevent the introduction of similar issues. These issues have been addressed in version 1.4.
+All issues are considered clarifications to intended language and are not meant to represent material changes. The working group has implemented checks going forward that will prevent the introduction of similar issues. The issues listed below have been addressed in version 1.4. Errata #2, #4 to #8, #10, #11 and #18 in the Version 1.5 section also apply to version 1.3.
 
 ### A. Schema & Validation Logic Corrections
-*The following corrections address schema definitions and validation rules to ensure automated tooling and JSON parsers function correctly.*
+*The following corrections address schema definitions and validation rules to ensure automated tooling and JSON parsers function correctly. See also errata #2, #5, #6, #10, #11 and #18 in the Version 1.5 section.*
 
 | Issue | Section / Location | Original | Corrected | Tracking |
 | :--- | :--- | :--- | :--- | :--- |
@@ -61,7 +102,7 @@ All issues are considered clarifications to intended language and are not meant 
 | **#6: Property typo** | Section 3.1.31.1.2, line [46](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/c67b95bd40e6fb43a57f74a53a615c4d6d3c118f/specification/datasets/cost_and_usage/columns/contractapplied.md?plain=1#L46C8-L46C9) | ...unless it is a FOCUS-defined **allocation** property. | ...unless it is a FOCUS-defined **application** property. | Issue: [#2048](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/pull/2048)<br>PR: [#2052](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/pull/2052) |
 
 ### D. Requirements Model Corrections
-*The following corrections address bugs found strictly within the FOCUS Requirements Model (the JSON validation rules). In these instances, the underlying specification text is correct, but the programmatic model contained implementation errors.*
+*The following corrections address bugs found strictly within the FOCUS Requirements Model (the JSON validation rules). In these instances, the underlying specification text is correct, but the programmatic model contained implementation errors. See also errata #4, #7 and #8 in the Version 1.5 section.*
 
 | Issue | File | Original | Corrected | Tracking |
 | :--- | :--- | :--- | :--- | :--- |
@@ -77,10 +118,10 @@ All issues are considered clarifications to intended language and are not meant 
 
 ## Version 1.2
 
-This section outlines discrepancies found in the enablement artifacts (Requirements Model) for the 1.2 release of the FOCUS specification. The underlying specification text for version 1.2 remains accurate and unchanged.
+This section outlines discrepancies found in the 1.2 release of the FOCUS specification and its Requirements Model. The published specification text for version 1.2 is not edited. Errata #5, #7, #10, #11 and #18 in the Version 1.5 section also apply to version 1.2.
 
 ### A. Schema & Validation Logic Corrections
-*No errata reported for this release.*
+*See errata #5, #10, #11 and #18 in the Version 1.5 section.*
 
 ### B. Terminology & Reference Corrections
 *No errata reported for this release.*
@@ -89,7 +130,7 @@ This section outlines discrepancies found in the enablement artifacts (Requireme
 *No errata reported for this release.*
 
 ### D. Requirements Model Corrections
-*The following corrections address bugs found strictly within the FOCUS 1.2 Requirements Model validation rules.*
+*The following corrections address bugs found strictly within the FOCUS 1.2 Requirements Model validation rules. See also erratum #7 in the Version 1.5 section.*
 
 | Issue | File | Original | Corrected | Tracking |
 | :--- | :--- | :--- | :--- | :--- |

@@ -25,7 +25,7 @@ SELECT
   SUM(EffectiveCost),
   SUM(ConsumedQuantity)
 FROM CostAndUsage
-WHERE BillingPeriodStart >= ? AND BillingPeriodEnd < ?
+WHERE BillingPeriodStart >= ? AND BillingPeriodEnd <= ?
 GROUP BY
   Tags,
   ConsumedUnit

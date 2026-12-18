@@ -38,7 +38,7 @@ SELECT
   ChargeFrequency,
   SUM(BilledCost) AS TotalBilledCost
 FROM CostAndUsage
-WHERE ChargePeriodStart >= ? AND ChargePeriodEnd < ?
+WHERE ChargePeriodStart >= ? AND ChargePeriodEnd <= ?
   AND ChargeCategory = 'Purchase'
   AND CommitmentDiscountId IS NOT NULL
 GROUP BY
@@ -62,7 +62,7 @@ SELECT
   ServiceName,
   SUM(BilledCost) AS TotalBilledCost
 FROM CostAndUsage
-WHERE BillingPeriodStart >= ? AND BillingPeriodEnd < ?
+WHERE BillingPeriodStart >= ? AND BillingPeriodEnd <= ?
   AND ChargeClass = 'Correction'
 GROUP BY
   ServiceProviderName,
