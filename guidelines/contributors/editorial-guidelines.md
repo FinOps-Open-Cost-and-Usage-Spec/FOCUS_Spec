@@ -269,8 +269,8 @@ To ensure consistent language when describing relationships and evaluations betw
 <!-- ED-CAL-21 -->
 * **Informative Status Note:** Each of the following files MUST include an informative, non-normative status note directly below its first heading:
   * `specification/overview.md`
-  * `specification/supported_features/supported_features_overview.md`
-  * `specification/appendix/appendix_overview.md`
+  * `specification/supported-features/supported-features-overview.md`
+  * `specification/appendix/appendix-overview.md`
 
 <!-- ED-CAL-22 -->
 * **Informative Status Note Scope:**
@@ -349,7 +349,7 @@ To ensure consistent language when describing relationships and evaluations betw
 
 <!-- ED-COD-05 -->
 <!-- ED-COD-05: no working_draft source -->
-* **Valid SQL:** Every block fenced as `sql` in `datasets/` and `supported_features/` MUST be valid SQL, and its column references MUST be FOCUS Column IDs, custom columns (`x_` prefix) or names defined in the query (e.g., column aliases, CTE names, table aliases).
+* **Valid SQL:** Every block fenced as `sql` in `datasets/` and `supported-features/` MUST be valid SQL, and its column references MUST be FOCUS Column IDs, custom columns (`x_` prefix) or names defined in the query (e.g., column aliases, CTE names, table aliases).
 
 ### Tables
 
@@ -388,9 +388,9 @@ To ensure consistent language when describing relationships and evaluations betw
 #### Pricing Quantity
 
 <!-- adapted from proposal (Column Examples link); replaces working_draft note L300 (ED-SCP-04) -->
-> **Note:** This example is an illustrative copy of [Pricing Quantity](../../specification/datasets/cost_and_usage/columns/pricingquantity.md). The column file is the source of truth, and this copy may not reflect its latest version.
+> **Note:** This example is an illustrative copy of [Pricing Quantity](../../specification/datasets/costandusage/columns/pricingquantity.md). The column file is the source of truth, and this copy may not reflect its latest version.
 
-<!-- added: not in proposal; copy of specification/datasets/cost_and_usage/columns/pricingquantity.md at e9cdcc7; replaces the working_draft worked example (L413-452) -->
+<!-- added: not in proposal; copy of specification/datasets/costandusage/columns/pricingquantity.md at e9cdcc7; replaces the working_draft worked example (L413-452) -->
 ```markdown
 # Pricing Quantity
 

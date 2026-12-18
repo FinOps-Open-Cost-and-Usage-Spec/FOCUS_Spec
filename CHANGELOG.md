@@ -4,6 +4,248 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## v1.5
+
+<sup>Announced December 2026</sup>
+
+v1.5 adds 1 dataset (`SkuPrice`, preview), 27 new columns, 3 new supported features (2 preview), 26 operating model conditions (2 preview), 6 new `SkuPriceDetails` properties, and 16 new glossary entries.
+
+### Changes to Supported Features by [Change Impact Classification](/guidelines/contributors/spec-change-guidelines.md)
+
+#### Compatible Changes
+
+* New `SkuPriceDetails` properties and an informative supported feature to support [AI Model Billing](/specification/supported-features/ai-model-billing.md): model identity (`ModelDeveloper`, `ModelFamily`, `ModelId`, `ModelVersion`) and token metering (`TokenDirection`, `TokenCacheAction`). Affecting:
+  * [Resource Usage](/specification/supported-features/resource-usage.md), which adds cache hit rate and input-to-output token ratio queries.
+* New dataset and columns to support [Catalog Discovery and Price Estimation](/specification/supported-features/catalog-discovery-and-price-estimation.md) (preview) and [Rate Optimization and Contract Evaluation](/specification/supported-features/rate-optimization-and-contract-evaluation.md) (preview).
+* New columns for requester attribution (`PrincipalId`, `CredentialId`, `RequesterDetails`), with documentation requirements, a [Requester Attribution](/specification/appendix/requester-attribution.md) appendix entry, and a dataset note on personal data in Cost and Usage.
+* New [`AllocatedServiceName`](/specification/datasets/costandusage/columns/allocatedservicename.md) column, with a [Split Cost Allocation Field Mapping](/specification/appendix/split-cost-allocation-field-mapping.md) appendix entry and new example queries. `AllocatedMethodDetails`, `AllocatedMethodId`, `AllocatedResourceId`, `AllocatedResourceName`, and `AllocatedTags` presence now depends on whether the operating model includes split cost allocation; previously it depended on whether the data generator supported data generator-calculated split cost allocation. The dataset's split cost allocation requirements (a documented method, opt-in, and `DataGeneratorCalculatedSplitCostAllocationHandling` conformance) now use the same condition. Affecting:
+  * [Data Generator-Calculated Split Cost Allocation](/specification/supported-features/data-generator-calculated-split-cost-allocation.md)
+* Column and dataset presence requirements are now expressed through named [operating model conditions](/specification/operating-model-conditions/operating-model-conditions-overview.md) (e.g., `CostAndUsage MUST include RegionId when the operating model includes regions`). Dataset presence requirements moved to a new Data Model level. Each column's Content Constraints table names its operating model conditions.
+* Presence of [`ListUnitPrice`](/specification/datasets/costandusage/columns/listunitprice.md), `SkuId`, `SkuMeter`, `SkuPriceDetails`, and `SkuPriceId` now depends on whether the operating model includes unit pricing. Previously it depended on whether the service provider published undiscounted prices or supported unit pricing and published price lists. `PricingCurrencyEffectiveCost` presence no longer depends on publishing undiscounted prices.
+* Removed the duplicative cost-formula requirement from [`PricingQuantity`](/specification/datasets/costandusage/columns/pricingquantity.md). The same formula remains on `ListCost` and `ContractedCost`.
+* [`Tags`](/specification/datasets/costandusage/columns/tags.md) and [`AllocatedTags`](/specification/datasets/costandusage/columns/allocatedtags.md): added the requirement that user-defined tag keys match the keys assigned at the tag source, with or without a tag scheme-specific prefix. For `Tags`, this restores the key preservation that v1.0 and v1.1 required and v1.2 removed.
+* [`ChargeCategory`](/specification/datasets/costandusage/columns/chargecategory.md): added a cross-dataset requirement to match `SkuPrice.ChargeCategory` for the same `SkuPriceId` and `ServiceProviderName` when `ChargeCategory` is "Usage" or "Purchase". Excluded from conformance while SKU Price is a preview.
+* [`ServiceCategory`](/specification/datasets/costandusage/columns/servicecategory.md) allowed value descriptions are now technology-agnostic. Values are unchanged.
+* New example queries in [Cost Comparison](/specification/supported-features/cost-comparison.md) (commitment discount savings, billing period vs. charge period), [Effective Cost](/specification/supported-features/effective-cost.md) (consumed vs. pricing quantity), and [Invoice Reconciliation](/specification/supported-features/invoice-reconciliation.md) (reconciliation by Invoice Detail ID).
+
+#### Migration Compatible Changes
+
+* Revised [`ListCost`](/specification/datasets/costandusage/columns/listcost.md), [`ListUnitPrice`](/specification/datasets/costandusage/columns/listunitprice.md), [`ContractedCost`](/specification/datasets/costandusage/columns/contractedcost.md), [`ContractedUnitPrice`](/specification/datasets/costandusage/columns/contractedunitprice.md), [`PricingCurrencyListUnitPrice`](/specification/datasets/costandusage/columns/pricingcurrencylistunitprice.md), and [`PricingCurrencyContractedUnitPrice`](/specification/datasets/costandusage/columns/pricingcurrencycontractedunitprice.md) to separate *negotiated pricing terms* from discount-bearing *commitment programs*. The revised definitions state explicitly that a negotiated discount received in exchange for a spend commitment is reflected in Contracted Unit Price; the effect of applying a commitment discount is not. List values do not reflect negotiated tier configurations or negotiated FX pricing terms. Savings queries that compare List, Contracted, and Effective Cost may return different results for affected providers. Affecting:
+  * [Cost Comparison](/specification/supported-features/cost-comparison.md)
+  * [Verify, Compare, and Track Unit Prices](/specification/supported-features/verify-compare-track-unit-prices.md)
+* Replaced the virtual currency allowance with *consumption currency* (e.g., platform credits, normalized billing units). [`CurrencyFormat`](/specification/attributes/currencyformat.md) prohibits ISO 4217 codes for values that are not a national currency, and [`PricingCurrency`](/specification/datasets/costandusage/columns/pricingcurrency.md) (Cost and Usage and Contract Commitment) MUST be a national or consumption currency, with documentation of how to tell them apart. `PricingCurrencyEffectiveCost`, `PricingCurrencyListUnitPrice`, and `PricingCurrencyContractedUnitPrice` presence now depends on consumption currency.
+* `SkuId`, `SkuMeter`, `SkuPriceId`, and `SkuPriceDetails` identity requirements are now scoped to a given `ServiceProviderName`. Queries that join or group on SKU identifiers across providers should include `ServiceProviderName`. [`SkuPriceId`](/specification/datasets/costandusage/columns/skupriceid.md) adds requirements for one `PricingUnit`, one `ListUnitPrice` per `BillingCurrency` and `ChargePeriodStart`, one `ContractedUnitPrice` per contract, `BillingAccountId`, `BillingCurrency`, and `ChargePeriodStart`, and no mix of "Usage" and "Purchase" charges. These replace the 1.4 requirements that `SkuPriceId` be a valid reference to `ListUnitPrice` and to `ContractedUnitPrice`. Providers with tiered pricing use a distinct `SkuPriceId` for each tier, so queries that count or group on `SkuPriceId` may return more values.
+* [`ContractedUnitPrice`](/specification/datasets/costandusage/columns/contractedunitprice.md) presence now depends on whether the operating model includes unit pricing. Previously it depended on whether the service provider supported negotiated pricing concepts. A dataset whose operating model includes negotiated pricing but not unit pricing (e.g., a flat-fee contract) may omit `ContractedUnitPrice`, so queries that select it may need updating.
+* [`ContractCommitmentDurationType`](/specification/datasets/contractcommitment/columns/contractcommitmentdurationtype.md) MUST use the largest whole time-based unit (e.g., "1 Year", not "12 Months"). "Quarter" and "Quarters" are no longer among its units. Queries that match on duration strings may need updating.
+* [`ServiceSubcategory`](/specification/datasets/costandusage/columns/servicesubcategory.md): split a new "Bare Metal" value out of "Virtual Machines" under "Compute". Queries on "Virtual Machines" no longer return bare-metal charges.
+* [`ConsumedQuantity`](/specification/datasets/costandusage/columns/consumedquantity.md) MUST NOT include tokens counted on a different row with `TokenCacheAction` "Read" or "Write" in `SkuPriceDetails`. Queries that subtract cached tokens from prompt token totals would subtract them twice. Affecting:
+  * [Resource Usage](/specification/supported-features/resource-usage.md)
+
+#### Incompatible Changes
+
+* None
+
+### Added
+
+#### New supported features
+
+* [AI Model Billing](/specification/supported-features/ai-model-billing.md)
+* [Catalog Discovery and Price Estimation](/specification/supported-features/catalog-discovery-and-price-estimation.md) (preview)
+* [Rate Optimization and Contract Evaluation](/specification/supported-features/rate-optimization-and-contract-evaluation.md) (preview)
+
+#### New datasets
+
+* [`SkuPrice`](/specification/datasets/skuprice/dataset.md) (preview). The [Data Model](/specification/datasets/datamodel.md) requirement to include `SkuPrice` is excluded from conformance while the dataset is a preview.
+
+#### New columns
+
+* [`CostAndUsage`](/specification/datasets/costandusage/dataset.md)
+  * [`AllocatedServiceName`](/specification/datasets/costandusage/columns/allocatedservicename.md)
+  * [`CredentialId`](/specification/datasets/costandusage/columns/credentialid.md)
+  * [`PrincipalId`](/specification/datasets/costandusage/columns/principalid.md)
+  * [`RequesterDetails`](/specification/datasets/costandusage/columns/requesterdetails.md)
+* [`SkuPrice`](/specification/datasets/skuprice/dataset.md) (preview)
+  * [`ChargeCategory`](/specification/datasets/skuprice/columns/chargecategory.md)
+  * [`CommitmentDiscountCategory`](/specification/datasets/skuprice/columns/commitmentdiscountcategory.md)
+  * [`ContractId`](/specification/datasets/skuprice/columns/contractid.md)
+  * [`PricingCurrency`](/specification/datasets/skuprice/columns/pricingcurrency.md)
+  * [`PricingCurrencyCategory`](/specification/datasets/skuprice/columns/pricingcurrencycategory.md)
+  * [`PricingRegionId`](/specification/datasets/skuprice/columns/pricingregionid.md)
+  * [`PricingServiceName`](/specification/datasets/skuprice/columns/pricingservicename.md)
+  * [`PricingUnit`](/specification/datasets/skuprice/columns/pricingunit.md)
+  * [`PurchaseDurationType`](/specification/datasets/skuprice/columns/purchasedurationtype.md)
+  * [`PurchasePaymentModel`](/specification/datasets/skuprice/columns/purchasepaymentmodel.md)
+  * [`QuantityTierMaximum`](/specification/datasets/skuprice/columns/quantitytiermaximum.md)
+  * [`QuantityTierMinimum`](/specification/datasets/skuprice/columns/quantitytierminimum.md)
+  * [`ServiceProviderName`](/specification/datasets/skuprice/columns/serviceprovidername.md)
+  * [`SkuId`](/specification/datasets/skuprice/columns/skuid.md)
+  * [`SkuPriceCreated`](/specification/datasets/skuprice/columns/skupricecreated.md)
+  * [`SkuPriceDescription`](/specification/datasets/skuprice/columns/skupricedescription.md)
+  * [`SkuPriceEffectiveEnd`](/specification/datasets/skuprice/columns/skupriceeffectiveend.md)
+  * [`SkuPriceEffectiveStart`](/specification/datasets/skuprice/columns/skupriceeffectivestart.md)
+  * [`SkuPriceEligibility`](/specification/datasets/skuprice/columns/skupriceeligibility.md)
+  * [`SkuPriceId`](/specification/datasets/skuprice/columns/skupriceid.md)
+  * [`SkuPriceLastUpdated`](/specification/datasets/skuprice/columns/skupricelastupdated.md)
+  * [`UnitPrice`](/specification/datasets/skuprice/columns/unitprice.md)
+  * [`UnitPriceType`](/specification/datasets/skuprice/columns/unitpricetype.md)
+
+#### New column properties
+
+* [`SkuPriceDetails`](/specification/datasets/costandusage/columns/skupricedetails.md)
+  * `ModelDeveloper`
+  * `ModelFamily`
+  * `ModelId`
+  * `ModelVersion`
+  * `TokenCacheAction`
+  * `TokenDirection`
+
+#### New operating model conditions
+
+Operating model conditions are a new specification entity. Each is a named, verifiable state (e.g., Includes Regions) that evaluates to true or false for the *operating model* behind a dataset: the combined capabilities of the participating entities (e.g., service provider, host provider, invoice issuer, data generator). v1.4 stated each presence trigger inline and tied it to one party (e.g., "when the host provider supports deploying resources or services within a region"). v1.5 replaces those triggers with references to these conditions, so each is defined once, reused across datasets, and shown in each column's Content Constraints table and in the requirements model's `Conditions` key. Most conditions restate a v1.4 trigger, generalized from one party to the operating model. The exceptions are described under Changes to Supported Features: Includes Unit Pricing replaces three separate triggers, and Includes Split Cost Allocation no longer requires the data generator to calculate the split.
+
+* [Operating Model Conditions](/specification/operating-model-conditions/operating-model-conditions-overview.md)
+  * Includes Aggregation Level Currency Differences
+  * Includes Availability Zones
+  * Includes Billing and Payment Currency Differences
+  * Includes Capacity Reservations
+  * Includes Commitment Discounts
+  * Includes Commitment Programs
+  * Includes Consumption Currency
+  * Includes Contract Commitments
+  * Includes Multiple Billing Account Types
+  * Includes Multiple Pricing Categories
+  * Includes Multiple Sub Account Types
+  * Includes Partial Upfront Payments
+  * Includes Payable Invoices
+  * Includes Pricing and Billing Currency Differences
+  * Includes Provisioned Resources
+  * Includes Purchase Order Numbers
+  * Includes Purchases (preview)
+  * Includes Quantity Tier Pricing (preview)
+  * Includes Regions
+  * Includes Requester Attribution
+  * Includes Resource Type Assignment
+  * Includes Split Cost Allocation
+  * Includes Sub Accounts
+  * Includes Tags
+  * Includes Unit Pricing
+  * Includes Usage Measurement
+
+#### New allowed and recommended values
+
+* [`ServiceSubcategory`](/specification/datasets/costandusage/columns/servicesubcategory.md): "Bare Metal" (Compute)
+* [`UnitFormat`](/specification/attributes/unitformat.md): count-based units `Characters`, `Images`, `Jobs`, `Messages`, `Pages`, `Sessions`; time-based unit `Weeks`
+
+#### New appendix entries
+
+* [Examples: AI Model Billing](/specification/appendix/ai-model-billing-examples/ai-model-billing-examples.md)
+* [Examples: AI Model Identity](/specification/appendix/ai-model-identity-examples.md)
+* [Examples: AI Prompt Caching](/specification/appendix/ai-prompt-caching-examples.md)
+* [Examples: Requester Details](/specification/appendix/json-object-examples/requester-details-examples.md)
+* [Examples: SKU Price](/specification/appendix/sku-price-examples/sku-price-examples-overview.md)
+* [Examples: SKU Price Eligibility](/specification/appendix/json-object-examples/sku-price-eligibility-examples.md)
+* [Examples: Split Cost Allocation](/specification/appendix/split-cost-allocation-examples.md)
+* [Consumption Currency Pricing Model](/specification/appendix/saas-examples/consumption-currency-pricing-model.md) (replaces Virtual Currency Pricing Model)
+* [Requester Attribution](/specification/appendix/requester-attribution.md)
+* [Split Cost Allocation Field Mapping](/specification/appendix/split-cost-allocation-field-mapping.md)
+
+#### New glossary entries
+
+* [Glossary](/specification/glossary.md)
+  * `AI Model`
+  * `Consumption Currency`
+  * `Credential`
+  * `Foreign Exchange (FX)`
+  * `General Availability (GA)`
+  * `Negotiated FX Pricing Terms`
+  * `Negotiated Non-FX Pricing Terms`
+  * `Negotiated Pricing Terms`
+  * `Operating Model`
+  * `Preview`
+  * `Principal`
+  * `Prompt Cache`
+  * `Requester`
+  * `Split Cost Allocation`
+  * `Token`
+  * `Unit Pricing`
+
+#### New requirements model features
+
+* Added the v1.5 requirements model release, including `conditions.json` for operating model conditions and JSON schemas for datasets.
+* Breaking: renamed the model rule key `ApplicabilityCriteria` to `Conditions`, and added the `Condition` and `DataModel` entity types. Tools that read the model JSON need to use the new key name. See [Writing Requirements Model Guidelines](/guidelines/contributors/writing-requirements-model-guidelines.md).
+* Requirements model extraction now runs in GitHub Actions.
+* Build-time validation for JSON blocks, JSON schemas, SQL example blocks, and specification links.
+
+### Changed
+
+#### Changed datasets
+
+* [`CostAndUsage`](/specification/datasets/costandusage/dataset.md), [`BillingPeriod`](/specification/datasets/billingperiod/dataset.md), [`ContractCommitment`](/specification/datasets/contractcommitment/dataset.md), and [`InvoiceDetail`](/specification/datasets/invoicedetail/dataset.md): column presence requirements now use operating model conditions. Dataset presence requirements moved to the [Data Model](/specification/datasets/datamodel.md).
+* [`CostAndUsage`](/specification/datasets/costandusage/dataset.md): added a note that the dataset can carry personal data, such as identity attributes in `RequesterDetails` and customer-defined values in `Tags`.
+
+#### Changed columns
+
+* [`ContractCommitment`](/specification/datasets/contractcommitment/dataset.md)
+  * [`ContractCommitmentDurationType`](/specification/datasets/contractcommitment/columns/contractcommitmentdurationtype.md): SHOULD use the "[Numeric Value] [Unit]" format with `UnitFormat` time units, which have no "Quarter" or "Quarters", and MUST use the largest whole time-based unit.
+  * [`PricingCurrency`](/specification/datasets/contractcommitment/columns/pricingcurrency.md): MUST be a national or consumption currency, with documentation requirements.
+* [`CostAndUsage`](/specification/datasets/costandusage/dataset.md)
+  * [`AllocatedTags`](/specification/datasets/costandusage/columns/allocatedtags.md): added user-defined tag key requirements.
+  * [`ChargeCategory`](/specification/datasets/costandusage/columns/chargecategory.md): added a requirement to match `SkuPrice.ChargeCategory` for the same `SkuPriceId` and `ServiceProviderName` on "Usage" and "Purchase" charges (excluded from conformance while SKU Price is a preview).
+  * [`ConsumedQuantity`](/specification/datasets/costandusage/columns/consumedquantity.md): MUST NOT double count tokens reported on a separate cache "Read" or "Write" row.
+  * [`ContractedCost`](/specification/datasets/costandusage/columns/contractedcost.md): redefined around negotiated pricing terms, with requirements for "Usage" and "Purchase" charges that are not corrections. The "Credit" and "Tax" rules no longer depend on `ContractedUnitPrice` being null.
+  * [`ContractedUnitPrice`](/specification/datasets/costandusage/columns/contractedunitprice.md): redefined around negotiated pricing terms; added Implementation Guidance.
+  * [`ListCost`](/specification/datasets/costandusage/columns/listcost.md): redefined around service-provider-suggested pricing, with requirements for "Usage" and "Purchase" charges that are not corrections. The "Credit" and "Tax" rules no longer depend on `ListUnitPrice` being null.
+  * [`ListUnitPrice`](/specification/datasets/costandusage/columns/listunitprice.md): redefined around service-provider-suggested pricing; added Implementation Guidance.
+  * [`PricingCurrency`](/specification/datasets/costandusage/columns/pricingcurrency.md): MUST be a national or consumption currency, with documentation requirements.
+  * [`PricingCurrencyContractedUnitPrice`](/specification/datasets/costandusage/columns/pricingcurrencycontractedunitprice.md): redefined to reflect negotiated non-FX pricing terms.
+  * [`PricingCurrencyEffectiveCost`](/specification/datasets/costandusage/columns/pricingcurrencyeffectivecost.md): clarified that values are before any currency exchange rate conversion.
+  * [`PricingCurrencyListUnitPrice`](/specification/datasets/costandusage/columns/pricingcurrencylistunitprice.md): redefined around service-provider-suggested pricing.
+  * [`PricingQuantity`](/specification/datasets/costandusage/columns/pricingquantity.md): removed the duplicative cost-formula requirement; revised the aggregation note.
+  * [`ServiceCategory`](/specification/datasets/costandusage/columns/servicecategory.md): allowed value descriptions are now technology-agnostic (e.g., Compute includes physical infrastructure; Migration covers moves between any environments).
+  * [`ServiceSubcategory`](/specification/datasets/costandusage/columns/servicesubcategory.md): added "Bare Metal" and narrowed "Virtual Machines" to hypervisor-based instances.
+  * [`SkuId`](/specification/datasets/costandusage/columns/skuid.md) and [`SkuMeter`](/specification/datasets/costandusage/columns/skumeter.md): consistency requirements scoped to a given `ServiceProviderName`.
+  * [`SkuPriceDetails`](/specification/datasets/costandusage/columns/skupricedetails.md): added AI model and token properties with requirements; properties MUST use allowed values where specified; requirements scoped to a given `ServiceProviderName`.
+  * [`SkuPriceId`](/specification/datasets/costandusage/columns/skupriceid.md): scoped to a given `ServiceProviderName`; replaced the valid-reference requirements with requirements for one `PricingUnit`, one list and contracted unit price per scope, and no mix of "Usage" and "Purchase" charges.
+  * [`Tags`](/specification/datasets/costandusage/columns/tags.md): added user-defined tag key preservation requirements, restoring the key preservation in v1.0 and v1.1.
+
+#### Changed attributes
+
+* [`CurrencyFormat`](/specification/attributes/currencyformat.md): replaced virtual currency with consumption currency; ISO 4217 codes MUST NOT be used for values that are not a national currency; added Implementation Context.
+* [`CustomColumnHandling`](/specification/attributes/customcolumnhandling.md): currency requirements now apply to any currency custom column, not only national currency, and documentation SHOULD say how to identify a national currency.
+* [`JsonObjectFormat`](/specification/attributes/jsonobjectformat.md): allows a top-level array as well as an object; objects in an array MUST NOT be empty and SHOULD NOT exceed 3 levels of nesting.
+* [`UnitFormat`](/specification/attributes/unitformat.md): added recommended count-based units and descriptions, the `Weeks` time unit, and a SHOULD to use the largest whole time unit.
+
+#### Changed guidelines
+
+* [Normative Requirements Guidelines](/guidelines/contributors/normative-requirements-guidelines.md): refactored (Part 2), replaced Normative Subject with Constrainable Entity, and added composite-to-atomic resolution diagrams.
+* [Spec Change Guidelines](/guidelines/contributors/spec-change-guidelines.md): added the Preview Process for designating, marking, and exiting a preview.
+* [Editorial Guidelines](/guidelines/contributors/editorial-guidelines.md): added rules for note labels, informative status notes, inequalities, structural anchors, spelling out numbers, and brand-free identifiers in examples.
+* [Spec Design Guidelines](/guidelines/contributors/spec-design-guidelines.md): added Example Data rules for consistent identifiers and agreement between data files and narrative.
+* [Writing Requirements Model Guidelines](/guidelines/contributors/writing-requirements-model-guidelines.md) and [Dataset Mapping Documentation](/guidelines/data-generators/dataset-mapping-documentation.md): Feature Level lists now include Recommended; the requirements model guidelines also document the `Conditions` key and `Preview` status.
+* [Markdown++ Guidelines](/guidelines/contributors/markdownpp-guidelines.md): updated file paths to hyphenated names.
+* [Repository Naming Conventions](/guidelines/contributors/repository-naming-conventions.md): added conventions for non-Markdown file types.
+
+#### Changed glossary entries
+
+* [Glossary](/specification/glossary.md)
+  * `Contracted Unit Price`: Revised definition.
+  * `List Unit Price`: Revised definition.
+  * `SKU Price`: Revised definition.
+  * `Virtual Currency`: Revised definition, distinguished from *token* as a unit of measure.
+
+#### Changed specification structure
+
+* "Datasets" section renamed to [Data Model](/specification/datasets/datamodel.md), with its own requirements and entity ID.
+* Supported feature SQL examples now read from named datasets (e.g., `FROM CostAndUsage`) instead of `focus_data_table`.
+* Entity anchors renamed from `#datasets.` to `#datamodel.` (e.g., `#datamodel.costandusage.billedcost`). Deep links that use the old anchors need updating.
+* Each column's Content Constraints table adds an Operating model conditions row.
+* The [Overview](/specification/overview.md) adds a Preview section and a Conventions statement: the Introduction, Supported Features, and Appendix (except Rounding Variance Tolerance) are informative and non-normative, as are examples and notes wherever they appear.
+* Notes reformatted as labeled blockquotes across the specification, and display names capitalized consistently in column introductions.
+
+### Removed
+
+* Virtual Currency Pricing Model appendix entry (replaced by [Consumption Currency Pricing Model](/specification/appendix/saas-examples/consumption-currency-pricing-model.md))
+
 ## v1.4
 
 <sup>Announced June 2026</sup>
@@ -14,22 +256,22 @@ v1.4 adds 2 datasets (`BillingPeriod`, `InvoiceDetail`), 47 new columns, 6 new a
 
 #### Compatible Changes
 
-* New Datasets and Columns to support [Invoice Reconciliation](/specification/supported_features/invoice_reconciliation.md)
-* New Columns to support [Commitment Program Eligibility Details](/specification/supported_features/commitment_program_eligibility_details.md)
-* Revised normative requirements for [`BilledCost`](/specification/datasets/cost_and_usage/columns/billedcost.md) and [`EffectiveCost`](/specification/datasets/cost_and_usage/columns/effectivecost.md), affecting:
-  * [Billed Cost and Invoice Alignment](/specification/supported_features/billed_cost_and_invoice_alignment.md)
-  * [Effective Cost](/specification/supported_features/effective_cost.md)
-* Expanded [Cost Comparison](/specification/supported_features/cost_comparison.md) with cash-based vs accrual-based comparison guidance, new dependent columns, and additional example queries.
-* Tightened [`InvoiceId`](/specification/datasets/cost_and_usage/columns/invoiceid.md) Feature level from Recommended to Conditional (MUST when the invoice issuer supports payable invoices).
+* New Datasets and Columns to support [Invoice Reconciliation](/specification/supported-features/invoice-reconciliation.md)
+* New Columns to support [Commitment Program Eligibility Details](/specification/supported-features/commitment-program-eligibility-details.md)
+* Revised normative requirements for [`BilledCost`](/specification/datasets/costandusage/columns/billedcost.md) and [`EffectiveCost`](/specification/datasets/costandusage/columns/effectivecost.md), affecting:
+  * [Billed Cost and Invoice Alignment](/specification/supported-features/billed-cost-and-invoice-alignment.md)
+  * [Effective Cost](/specification/supported-features/effective-cost.md)
+* Expanded [Cost Comparison](/specification/supported-features/cost-comparison.md) with cash-based vs accrual-based comparison guidance, new dependent columns, and additional example queries.
+* Tightened [`InvoiceId`](/specification/datasets/costandusage/columns/invoiceid.md) Feature level from Recommended to Conditional (MUST when the invoice issuer supports payable invoices).
 
 #### Migration Compatible Changes
 
 * Revised `ContractApplied` format to use the JSON Object Schema format. Queries that parse the `ContractApplied` JSON structure will need to be updated to the new schema. Affecting:
-  * [Contract Commitments](/specification/supported_features/contract_commitments.md)
+  * [Contract Commitments](/specification/supported-features/contract-commitments.md)
 * Removal of the `ColumnHandling` attribute, with requirements shifted to `FocusColumnHandling` and `CustomColumnHandling`.
-* Removal of the `DiscountHandling` attribute, with content moved to the [Discount Handling](/specification/appendix/discount_handling.md) appendix entry.
+* Removal of the `DiscountHandling` attribute, with content moved to the [Discount Handling](/specification/appendix/discount-handling.md) appendix entry.
 * Removal of the `InvoiceHandling` attribute, with requirements shifted to `DeliveryHandling` and `DatasetCompleteness`.
-* Removal of deprecated `ProviderName` and `PublisherName` columns. Use cases were migrated to `ServiceProviderName`, `HostProviderName`, `InvoiceIssuerName`, and `DataGenerator` metadata during the v1.3 cycle. See [Participating Entity Identification](/specification/supported_features/participating_entity_identification.md) for guidance on selecting the correct successor column.
+* Removal of deprecated `ProviderName` and `PublisherName` columns. Use cases were migrated to `ServiceProviderName`, `HostProviderName`, `InvoiceIssuerName`, and `DataGenerator` metadata during the v1.3 cycle. See [Participating Entity Identification](/specification/supported-features/participating-entity-identification.md) for guidance on selecting the correct successor column.
 
 #### Incompatible Changes
 
@@ -39,87 +281,87 @@ v1.4 adds 2 datasets (`BillingPeriod`, `InvoiceDetail`), 47 new columns, 6 new a
 
 #### New supported features
 
-* [Invoice Reconciliation](/specification/supported_features/invoice_reconciliation.md)
-* [Commitment Program Eligibility Details](/specification/supported_features/commitment_program_eligibility_details.md)
+* [Invoice Reconciliation](/specification/supported-features/invoice-reconciliation.md)
+* [Commitment Program Eligibility Details](/specification/supported-features/commitment-program-eligibility-details.md)
 
 #### New datasets
 
-* [`BillingPeriod`](/specification/datasets/billing_period/dataset.md)
-* [`InvoiceDetail`](/specification/datasets/invoice_detail/dataset.md)
+* [`BillingPeriod`](/specification/datasets/billingperiod/dataset.md)
+* [`InvoiceDetail`](/specification/datasets/invoicedetail/dataset.md)
 
 #### New columns
 
-* [`BillingPeriod`](/specification/datasets/billing_period/dataset.md)
-  * [`BillingPeriodCreated`](/specification/datasets/billing_period/columns/billingperiodcreated.md)
-  * [`BillingPeriodEnd`](/specification/datasets/billing_period/columns/billingperiodend.md)
-  * [`BillingPeriodLastUpdated`](/specification/datasets/billing_period/columns/billingperiodlastupdated.md)
-  * [`BillingPeriodStart`](/specification/datasets/billing_period/columns/billingperiodstart.md)
-  * [`BillingPeriodStatus`](/specification/datasets/billing_period/columns/billingperiodstatus.md)
-  * [`InvoiceIssuerName`](/specification/datasets/billing_period/columns/invoiceissuername.md)
-* [`ContractCommitment`](/specification/datasets/contract_commitment/dataset.md)
-  * [`ContractCommitmentApplicability`](/specification/datasets/contract_commitment/columns/contractcommitmentapplicability.md)
-  * [`ContractCommitmentBenefitCategory`](/specification/datasets/contract_commitment/columns/contractcommitmentbenefitcategory.md)
-  * [`ContractCommitmentCreated`](/specification/datasets/contract_commitment/columns/contractcommitmentcreated.md)
-  * [`ContractCommitmentDiscountPercentage`](/specification/datasets/contract_commitment/columns/contractcommitmentdiscountpercentage.md)
-  * [`ContractCommitmentDurationType`](/specification/datasets/contract_commitment/columns/contractcommitmentdurationtype.md)
-  * [`ContractCommitmentFulfillmentInterval`](/specification/datasets/contract_commitment/columns/contractcommitmentfulfillmentinterval.md)
-  * [`ContractCommitmentLastUpdated`](/specification/datasets/contract_commitment/columns/contractcommitmentlastupdated.md)
-  * [`ContractCommitmentLifecycleStatus`](/specification/datasets/contract_commitment/columns/contractcommitmentlifecyclestatus.md)
-  * [`ContractCommitmentModel`](/specification/datasets/contract_commitment/columns/contractcommitmentmodel.md)
-  * [`ContractCommitmentOfferCategory`](/specification/datasets/contract_commitment/columns/contractcommitmentoffercategory.md)
-  * [`ContractCommitmentPaymentInterval`](/specification/datasets/contract_commitment/columns/contractcommitmentpaymentinterval.md)
-  * [`ContractCommitmentPaymentModel`](/specification/datasets/contract_commitment/columns/contractcommitmentpaymentmodel.md)
-  * [`ContractCommitmentPaymentUpfrontPercentage`](/specification/datasets/contract_commitment/columns/contractcommitmentpaymentupfrontpercentage.md)
-  * [`InvoiceIssuerName`](/specification/datasets/contract_commitment/columns/invoiceissuername.md)
-  * [`PricingCurrency`](/specification/datasets/contract_commitment/columns/pricingcurrency.md)
-  * [`PricingCurrencyContractCommitmentCost`](/specification/datasets/contract_commitment/columns/pricingcurrencycontractcommitmentcost.md)
-  * [`ServiceProviderName`](/specification/datasets/contract_commitment/columns/serviceprovidername.md)
-* [`CostAndUsage`](/specification/datasets/cost_and_usage/dataset.md)
-  * [`CommitmentProgramEligibilityDetails`](/specification/datasets/cost_and_usage/columns/commitmentprogrameligibilitydetails.md)
-  * [`InvoiceDetailId`](/specification/datasets/cost_and_usage/columns/invoicedetailid.md)
-* [`InvoiceDetail`](/specification/datasets/invoice_detail/dataset.md)
-  * [`BilledCost`](/specification/datasets/invoice_detail/columns/billedcost.md)
-  * [`BillingAccountId`](/specification/datasets/invoice_detail/columns/billingaccountid.md)
-  * [`BillingCurrency`](/specification/datasets/invoice_detail/columns/billingcurrency.md)
-  * [`BillingPeriodEnd`](/specification/datasets/invoice_detail/columns/billingperiodend.md)
-  * [`BillingPeriodStart`](/specification/datasets/invoice_detail/columns/billingperiodstart.md)
-  * [`ChargeCategory`](/specification/datasets/invoice_detail/columns/chargecategory.md)
-  * [`InvoiceDetailCreated`](/specification/datasets/invoice_detail/columns/invoicedetailcreated.md)
-  * [`InvoiceDetailDescription`](/specification/datasets/invoice_detail/columns/invoicedetaildescription.md)
-  * [`InvoiceDetailGrain`](/specification/datasets/invoice_detail/columns/invoicedetailgrain.md)
-  * [`InvoiceDetailId`](/specification/datasets/invoice_detail/columns/invoicedetailid.md)
-  * [`InvoiceDetailLastUpdated`](/specification/datasets/invoice_detail/columns/invoicedetaillastupdated.md)
-  * [`InvoiceId`](/specification/datasets/invoice_detail/columns/invoiceid.md)
-  * [`InvoiceIssueDate`](/specification/datasets/invoice_detail/columns/invoiceissuedate.md)
-  * [`InvoiceIssueStatus`](/specification/datasets/invoice_detail/columns/invoiceissuestatus.md)
-  * [`InvoiceIssuerName`](/specification/datasets/invoice_detail/columns/invoiceissuername.md)
-  * [`PaymentCurrency`](/specification/datasets/invoice_detail/columns/paymentcurrency.md)
-  * [`PaymentCurrencyBilledCost`](/specification/datasets/invoice_detail/columns/paymentcurrencybilledcost.md)
-  * [`PaymentCurrencyInvoiceDetailId`](/specification/datasets/invoice_detail/columns/paymentcurrencyinvoicedetailid.md)
-  * [`PaymentDueDate`](/specification/datasets/invoice_detail/columns/paymentduedate.md)
-  * [`PaymentTerms`](/specification/datasets/invoice_detail/columns/paymentterms.md)
-  * [`PurchaseOrderNumber`](/specification/datasets/invoice_detail/columns/purchaseordernumber.md)
-  * [`ReferenceInvoiceId`](/specification/datasets/invoice_detail/columns/referenceinvoiceid.md)
+* [`BillingPeriod`](/specification/datasets/billingperiod/dataset.md)
+  * [`BillingPeriodCreated`](/specification/datasets/billingperiod/columns/billingperiodcreated.md)
+  * [`BillingPeriodEnd`](/specification/datasets/billingperiod/columns/billingperiodend.md)
+  * [`BillingPeriodLastUpdated`](/specification/datasets/billingperiod/columns/billingperiodlastupdated.md)
+  * [`BillingPeriodStart`](/specification/datasets/billingperiod/columns/billingperiodstart.md)
+  * [`BillingPeriodStatus`](/specification/datasets/billingperiod/columns/billingperiodstatus.md)
+  * [`InvoiceIssuerName`](/specification/datasets/billingperiod/columns/invoiceissuername.md)
+* [`ContractCommitment`](/specification/datasets/contractcommitment/dataset.md)
+  * [`ContractCommitmentApplicability`](/specification/datasets/contractcommitment/columns/contractcommitmentapplicability.md)
+  * [`ContractCommitmentBenefitCategory`](/specification/datasets/contractcommitment/columns/contractcommitmentbenefitcategory.md)
+  * [`ContractCommitmentCreated`](/specification/datasets/contractcommitment/columns/contractcommitmentcreated.md)
+  * [`ContractCommitmentDiscountPercentage`](/specification/datasets/contractcommitment/columns/contractcommitmentdiscountpercentage.md)
+  * [`ContractCommitmentDurationType`](/specification/datasets/contractcommitment/columns/contractcommitmentdurationtype.md)
+  * [`ContractCommitmentFulfillmentInterval`](/specification/datasets/contractcommitment/columns/contractcommitmentfulfillmentinterval.md)
+  * [`ContractCommitmentLastUpdated`](/specification/datasets/contractcommitment/columns/contractcommitmentlastupdated.md)
+  * [`ContractCommitmentLifecycleStatus`](/specification/datasets/contractcommitment/columns/contractcommitmentlifecyclestatus.md)
+  * [`ContractCommitmentModel`](/specification/datasets/contractcommitment/columns/contractcommitmentmodel.md)
+  * [`ContractCommitmentOfferCategory`](/specification/datasets/contractcommitment/columns/contractcommitmentoffercategory.md)
+  * [`ContractCommitmentPaymentInterval`](/specification/datasets/contractcommitment/columns/contractcommitmentpaymentinterval.md)
+  * [`ContractCommitmentPaymentModel`](/specification/datasets/contractcommitment/columns/contractcommitmentpaymentmodel.md)
+  * [`ContractCommitmentPaymentUpfrontPercentage`](/specification/datasets/contractcommitment/columns/contractcommitmentpaymentupfrontpercentage.md)
+  * [`InvoiceIssuerName`](/specification/datasets/contractcommitment/columns/invoiceissuername.md)
+  * [`PricingCurrency`](/specification/datasets/contractcommitment/columns/pricingcurrency.md)
+  * [`PricingCurrencyContractCommitmentCost`](/specification/datasets/contractcommitment/columns/pricingcurrencycontractcommitmentcost.md)
+  * [`ServiceProviderName`](/specification/datasets/contractcommitment/columns/serviceprovidername.md)
+* [`CostAndUsage`](/specification/datasets/costandusage/dataset.md)
+  * [`CommitmentProgramEligibilityDetails`](/specification/datasets/costandusage/columns/commitmentprogrameligibilitydetails.md)
+  * [`InvoiceDetailId`](/specification/datasets/costandusage/columns/invoicedetailid.md)
+* [`InvoiceDetail`](/specification/datasets/invoicedetail/dataset.md)
+  * [`BilledCost`](/specification/datasets/invoicedetail/columns/billedcost.md)
+  * [`BillingAccountId`](/specification/datasets/invoicedetail/columns/billingaccountid.md)
+  * [`BillingCurrency`](/specification/datasets/invoicedetail/columns/billingcurrency.md)
+  * [`BillingPeriodEnd`](/specification/datasets/invoicedetail/columns/billingperiodend.md)
+  * [`BillingPeriodStart`](/specification/datasets/invoicedetail/columns/billingperiodstart.md)
+  * [`ChargeCategory`](/specification/datasets/invoicedetail/columns/chargecategory.md)
+  * [`InvoiceDetailCreated`](/specification/datasets/invoicedetail/columns/invoicedetailcreated.md)
+  * [`InvoiceDetailDescription`](/specification/datasets/invoicedetail/columns/invoicedetaildescription.md)
+  * [`InvoiceDetailGrain`](/specification/datasets/invoicedetail/columns/invoicedetailgrain.md)
+  * [`InvoiceDetailId`](/specification/datasets/invoicedetail/columns/invoicedetailid.md)
+  * [`InvoiceDetailLastUpdated`](/specification/datasets/invoicedetail/columns/invoicedetaillastupdated.md)
+  * [`InvoiceId`](/specification/datasets/invoicedetail/columns/invoiceid.md)
+  * [`InvoiceIssueDate`](/specification/datasets/invoicedetail/columns/invoiceissuedate.md)
+  * [`InvoiceIssueStatus`](/specification/datasets/invoicedetail/columns/invoiceissuestatus.md)
+  * [`InvoiceIssuerName`](/specification/datasets/invoicedetail/columns/invoiceissuername.md)
+  * [`PaymentCurrency`](/specification/datasets/invoicedetail/columns/paymentcurrency.md)
+  * [`PaymentCurrencyBilledCost`](/specification/datasets/invoicedetail/columns/paymentcurrencybilledcost.md)
+  * [`PaymentCurrencyInvoiceDetailId`](/specification/datasets/invoicedetail/columns/paymentcurrencyinvoicedetailid.md)
+  * [`PaymentDueDate`](/specification/datasets/invoicedetail/columns/paymentduedate.md)
+  * [`PaymentTerms`](/specification/datasets/invoicedetail/columns/paymentterms.md)
+  * [`PurchaseOrderNumber`](/specification/datasets/invoicedetail/columns/purchaseordernumber.md)
+  * [`ReferenceInvoiceId`](/specification/datasets/invoicedetail/columns/referenceinvoiceid.md)
 
 #### New attributes
 
-* [`CorrectionHandling`](/specification/attributes/correction_handling.md)
-* [`CustomColumnHandling`](/specification/attributes/custom_column_handling.md)
-* [`DatasetCompleteness`](/specification/attributes/dataset_completeness.md)
-* [`DatasetConfiguration`](/specification/attributes/dataset_configuration.md)
-* [`DeliveryHandling`](/specification/attributes/delivery_handling.md)
-* [`FocusColumnHandling`](/specification/attributes/focus_column_handling.md)
+* [`CorrectionHandling`](/specification/attributes/correctionhandling.md)
+* [`CustomColumnHandling`](/specification/attributes/customcolumnhandling.md)
+* [`DatasetCompleteness`](/specification/attributes/datasetcompleteness.md)
+* [`DatasetConfiguration`](/specification/attributes/datasetconfiguration.md)
+* [`DeliveryHandling`](/specification/attributes/deliveryhandling.md)
+* [`FocusColumnHandling`](/specification/attributes/focuscolumnhandling.md)
 
 #### New appendix entries
 
-* [Discount Handling](/specification/appendix/discount_handling.md)
-* [Examples: Commitment Program Eligibility Details](/specification/appendix/commitment_program_eligibility_details_examples.md)
-* [Examples: Contract Commitments](/specification/appendix/contract_commitments/contract_commitments.md)
-* [Examples: Correction Handling](/specification/appendix/correction_handling_examples/correction_handling_examples_overview.md)
-* [Examples: Invoice Detail](/specification/appendix/invoice_detail/invoice_detail.md)
-* [Examples: JSON Object](/specification/appendix/json_object_examples/json_object_examples_overview.md)
-* [Invoice and Billing Period Handling](/specification/appendix/invoice_and_billing_period_handling.md)
-* [Rounding Variance Tolerance](/specification/appendix/rounding_variance_tolerance.md)
+* [Discount Handling](/specification/appendix/discount-handling.md)
+* [Examples: Commitment Program Eligibility Details](/specification/appendix/commitment-program-eligibility-details-examples.md)
+* [Examples: Contract Commitments](/specification/appendix/contract-commitments/contract-commitments.md)
+* [Examples: Correction Handling](/specification/appendix/correction-handling-examples/correction-handling-examples-overview.md)
+* [Examples: Invoice Detail](/specification/appendix/invoice-detail/invoice-detail.md)
+* [Examples: JSON Object](/specification/appendix/json-object-examples/json-object-examples-overview.md)
+* [Invoice and Billing Period Handling](/specification/appendix/invoice-and-billing-period-handling.md)
+* [Rounding Variance Tolerance](/specification/appendix/rounding-variance-tolerance.md)
 
 #### New guidelines
 
@@ -161,25 +403,25 @@ v1.4 adds 2 datasets (`BillingPeriod`, `InvoiceDetail`), 47 new columns, 6 new a
 
 #### Changed datasets
 
-* [`CostAndUsage`](/specification/datasets/cost_and_usage/dataset.md) and [`ContractCommitment`](/specification/datasets/contract_commitment/dataset.md): Column presence requirements relocated from individual column files to dataset-level requirements, now expressed in dataset-subject form (e.g., `CostAndUsage MUST include ColumnId when Condition`). Promotes the "Column Presence in Dataset" pattern from future-use to active, centralizing presence rules previously scattered across column files. The [Normative Requirements Guidelines](/guidelines/contributors/normative-requirements-guidelines.md) were updated to document the new pattern.
+* [`CostAndUsage`](/specification/datasets/costandusage/dataset.md) and [`ContractCommitment`](/specification/datasets/contractcommitment/dataset.md): Column presence requirements relocated from individual column files to dataset-level requirements, now expressed in dataset-subject form (e.g., `CostAndUsage MUST include ColumnId when Condition`). Promotes the "Column Presence in Dataset" pattern from future-use to active, centralizing presence rules previously scattered across column files. The [Normative Requirements Guidelines](/guidelines/contributors/normative-requirements-guidelines.md) were updated to document the new pattern.
 
 #### Changed columns
 
-* [`CostAndUsage`](/specification/datasets/cost_and_usage/dataset.md)
-  * [`BilledCost`](/specification/datasets/cost_and_usage/columns/billedcost.md): Expanded requirements to clarify handling of pricing adjustments, *covered charges*, non-invoicing entities, and introduced a Rounding Variance Tolerance for invoice matching.
-  * [`ContractApplied`](/specification/datasets/cost_and_usage/columns/contractapplied.md): Revised format to follow new JSON Object Schema format.
-  * [`EffectiveCost`](/specification/datasets/cost_and_usage/columns/effectivecost.md): Heavily revised requirements to detail its exact relationship with `BilledCost` across various charge categories, including strict rules for amortizing *covering charges* and cross-record sum validations.
-  * [`InvoiceId`](/specification/datasets/cost_and_usage/columns/invoiceid.md): Changed Feature level from Recommended to Conditional.
-  * [`PricingCurrencyEffectiveCost`](/specification/datasets/cost_and_usage/columns/pricingcurrencyeffectivecost.md): Description expanded to position it as the `PricingCurrency`-denominated equivalent of `EffectiveCost`. Added a requirement that values MUST equal the `PricingCurrency`-denominated equivalent of `EffectiveCost`.
+* [`CostAndUsage`](/specification/datasets/costandusage/dataset.md)
+  * [`BilledCost`](/specification/datasets/costandusage/columns/billedcost.md): Expanded requirements to clarify handling of pricing adjustments, *covered charges*, non-invoicing entities, and introduced a Rounding Variance Tolerance for invoice matching.
+  * [`ContractApplied`](/specification/datasets/costandusage/columns/contractapplied.md): Revised format to follow new JSON Object Schema format.
+  * [`EffectiveCost`](/specification/datasets/costandusage/columns/effectivecost.md): Heavily revised requirements to detail its exact relationship with `BilledCost` across various charge categories, including strict rules for amortizing *covering charges* and cross-record sum validations.
+  * [`InvoiceId`](/specification/datasets/costandusage/columns/invoiceid.md): Changed Feature level from Recommended to Conditional.
+  * [`PricingCurrencyEffectiveCost`](/specification/datasets/costandusage/columns/pricingcurrencyeffectivecost.md): Description expanded to position it as the `PricingCurrency`-denominated equivalent of `EffectiveCost`. Added a requirement that values MUST equal the `PricingCurrency`-denominated equivalent of `EffectiveCost`.
 
 #### Changed attributes
 
-* [`CurrencyFormat`](/specification/attributes/currency_format.md): Requirements simplified to mandate ISO 4217:2015 three-letter codes for all currency values. Removed the prior allowance for virtual currency values to use `StringHandling` rules.
-* [`JsonObjectFormat`](/specification/attributes/json_object_format.md): Removed the requirement for data generators to document JSON object schemas for custom columns. Retained other requirements.
-* [`NullHandling`](/specification/attributes/null_handling.md): Clarified that empty-string and placeholder-value prohibitions apply to absent-value scenarios, and split into separate rules for string and numeric columns.
-* [`NumericFormat`](/specification/attributes/numeric_format.md): Added normative tables specifying allowed Data Types and Allowed Precisions, replacing the v1.3 pattern that delegated precision to data generator documentation.
-* [`StringHandling`](/specification/attributes/string_handling.md): Restructured rules for mutable versus immutable string values into an explicit set, and added new guidance on handling corrections to previously closed billing periods.
-* [`UnitFormat`](/specification/attributes/unit_format.md): Significantly expanded with normative rules for base units (data size, time-based, count-based), compound units, ratio units, and unit quantities. New definitions section clarifies terminology.
+* [`CurrencyFormat`](/specification/attributes/currencyformat.md): Requirements simplified to mandate ISO 4217:2015 three-letter codes for all currency values. Removed the prior allowance for virtual currency values to use `StringHandling` rules.
+* [`JsonObjectFormat`](/specification/attributes/jsonobjectformat.md): Removed the requirement for data generators to document JSON object schemas for custom columns. Retained other requirements.
+* [`NullHandling`](/specification/attributes/nullhandling.md): Clarified that empty-string and placeholder-value prohibitions apply to absent-value scenarios, and split into separate rules for string and numeric columns.
+* [`NumericFormat`](/specification/attributes/numericformat.md): Added normative tables specifying allowed Data Types and Allowed Precisions, replacing the v1.3 pattern that delegated precision to data generator documentation.
+* [`StringHandling`](/specification/attributes/stringhandling.md): Restructured rules for mutable versus immutable string values into an explicit set, and added new guidance on handling corrections to previously closed billing periods.
+* [`UnitFormat`](/specification/attributes/unitformat.md): Significantly expanded with normative rules for base units (data size, time-based, count-based), compound units, ratio units, and unit quantities. New definitions section clarifies terminology.
 * All attributes additionally refactored to a consistent structural format shared with datasets, columns, and other entities.
 
 #### Changed guidelines
@@ -207,7 +449,7 @@ v1.4 adds 2 datasets (`BillingPeriod`, `InvoiceDetail`), 47 new columns, 6 new a
 * `ProviderName` column (deprecated in v1.3, removed in v1.4)
 * `PublisherName` column (deprecated in v1.3, removed in v1.4)
 * `ColumnHandling` attribute (requirements shifted to `FocusColumnHandling` and `CustomColumnHandling`)
-* `DiscountHandling` attribute (content moved to the [Discount Handling](/specification/appendix/discount_handling.md) appendix entry)
+* `DiscountHandling` attribute (content moved to the [Discount Handling](/specification/appendix/discount-handling.md) appendix entry)
 * `InvoiceHandling` attribute (requirements shifted to `DeliveryHandling` and `DatasetCompleteness`)
 * `Billed Cost` glossary entry
 * `Effective Cost` glossary entry
@@ -223,24 +465,24 @@ v1.4 adds 2 datasets (`BillingPeriod`, `InvoiceDetail`), 47 new columns, 6 new a
 
 #### Compatible Changes
 
-* New Columns to support [Data Generator-Calculated Split Cost Allocation](/specification/supported_features/data_generator_calculated_split_cost_allocation.md)
-* New Dataset and Columns to support [Contract Commitments](/specification/supported_features/contract_commitments.md)
-* New Columns to support [Participating Entity Identification](/specification/supported_features/participating_entity_identification.md)
-* New Metadata to support [Dataset Instance Metadata](/specification/supported_features/dataset_instance_metadata.md)
-* New Metadata to support [Recency Metadata](/specification/supported_features/recency_metadata.md)
+* New Columns to support [Data Generator-Calculated Split Cost Allocation](/specification/supported-features/data-generator-calculated-split-cost-allocation.md)
+* New Dataset and Columns to support [Contract Commitments](/specification/supported-features/contract-commitments.md)
+* New Columns to support [Participating Entity Identification](/specification/supported-features/participating-entity-identification.md)
+* New Metadata to support [Dataset Instance Metadata](/specification/supported-features/dataset-instance-metadata.md)
+* New Metadata to support [Recency Metadata](/specification/supported-features/recency-metadata.md)
 
 #### Migration Compatible Changes
 
 * Replacement of Provider and Publisher Columns, affecting:
-  * [Charge Categorization](/specification/supported_features/charge_categorization.md)
-  * [Commit Usage and Under Usage](/specification/supported_features/commit_usage_and_under_usage.md)
-  * [Cost Comparison](/specification/supported_features/cost_comparison.md)
-  * [Effective Cost](/specification/supported_features/effective_cost.md)
-  * [Marketplace Purchases](/specification/supported_features/marketplace_purchases.md)
-  * [Participating Entity Identification](/specification/supported_features/participating_entity_identification.md)
-  * [Provider Services](/specification/supported_features/provider_services.md)
-  * [Resource Usage](/specification/supported_features/resource_usage.md)
-  * [Service Categorization](/specification/supported_features/service_categorization.md)
+  * [Charge Categorization](/specification/supported-features/charge-categorization.md)
+  * [Commit Usage and Under Usage](/specification/supported-features/commit-usage-and-under-usage.md)
+  * [Cost Comparison](/specification/supported-features/cost-comparison.md)
+  * [Effective Cost](/specification/supported-features/effective-cost.md)
+  * [Marketplace Purchases](/specification/supported-features/marketplace-purchases.md)
+  * [Participating Entity Identification](/specification/supported-features/participating-entity-identification.md)
+  * Provider Services
+  * [Resource Usage](/specification/supported-features/resource-usage.md)
+  * [Service Categorization](/specification/supported-features/service-categorization.md)
 
 #### Incompatible Changes
 
@@ -250,71 +492,71 @@ v1.4 adds 2 datasets (`BillingPeriod`, `InvoiceDetail`), 47 new columns, 6 new a
 
 #### New supported features
 
-* [Contract Commitments](/specification/supported_features/contract_commitments.md)
-* [Dataset Instance Metadata](/specification/supported_features/dataset_instance_metadata.md)
-* [Participating Entity Identification](/specification/supported_features/participating_entity_identification.md)
-* [Data Generator-Calculated Split Cost Allocation](/specification/supported_features/data_generator_calculated_split_cost_allocation.md)
-* [Recency Metadata](/specification/supported_features/recency_metadata.md)
+* [Contract Commitments](/specification/supported-features/contract-commitments.md)
+* [Dataset Instance Metadata](/specification/supported-features/dataset-instance-metadata.md)
+* [Participating Entity Identification](/specification/supported-features/participating-entity-identification.md)
+* [Data Generator-Calculated Split Cost Allocation](/specification/supported-features/data-generator-calculated-split-cost-allocation.md)
+* [Recency Metadata](/specification/supported-features/recency-metadata.md)
 
 #### New datasets
 
-* [`ContractCommitment`](/specification/datasets/contract_commitment/dataset.md)
+* [`ContractCommitment`](/specification/datasets/contractcommitment/dataset.md)
 
 #### New columns
 
-* [`CostAndUsage`](/specification/datasets/cost_and_usage/dataset.md)
-  * [`AllocatedMethodDetails`](/specification/datasets/cost_and_usage/columns/allocatedmethoddetails.md)
-  * [`AllocatedMethodId`](/specification/datasets/cost_and_usage/columns/allocatedmethodid.md)
-  * [`AllocatedResourceId`](/specification/datasets/cost_and_usage/columns/allocatedresourceid.md)
-  * [`AllocatedResourceName`](/specification/datasets/cost_and_usage/columns/allocatedresourcename.md)
-  * [`AllocatedTags`](/specification/datasets/cost_and_usage/columns/allocatedtags.md)
-  * [`ContractApplied`](/specification/datasets/cost_and_usage/columns/contractapplied.md)
-  * [`HostProviderName`](/specification/datasets/cost_and_usage/columns/hostprovidername.md)
-  * [`ServiceProviderName`](/specification/datasets/cost_and_usage/columns/serviceprovidername.md)
-* [`ContractCommitment`](/specification/datasets/contract_commitment/dataset.md)
-  * [`BillingCurrency`](/specification/datasets/contract_commitment/columns/billingcurrency.md)
-  * [`ContractCommitmentCategory`](/specification/datasets/contract_commitment/columns/contractcommitmentcategory.md)
-  * [`ContractCommitmentCost`](/specification/datasets/contract_commitment/columns/contractcommitmentcost.md)
-  * [`ContractCommitmentId`](/specification/datasets/contract_commitment/columns/contractcommitmentid.md)
-  * [`ContractCommitmentPeriodEnd`](/specification/datasets/contract_commitment/columns/contractcommitmentperiodend.md)
-  * [`ContractCommitmentPeriodStart`](/specification/datasets/contract_commitment/columns/contractcommitmentperiodstart.md)
-  * [`ContractCommitmentQuantity`](/specification/datasets/contract_commitment/columns/contractcommitmentquantity.md)
-  * [`ContractCommitmentType`](/specification/datasets/contract_commitment/columns/contractcommitmenttype.md)
-  * [`ContractCommitmentUnit`](/specification/datasets/contract_commitment/columns/contractcommitmentunit.md)
-  * [`ContractId`](/specification/datasets/contract_commitment/columns/contractid.md)
-  * [`ContractPeriodEnd`](/specification/datasets/contract_commitment/columns/contractperiodend.md)
-  * [`ContractPeriodStart`](/specification/datasets/contract_commitment/columns/contractperiodstart.md)
+* [`CostAndUsage`](/specification/datasets/costandusage/dataset.md)
+  * [`AllocatedMethodDetails`](/specification/datasets/costandusage/columns/allocatedmethoddetails.md)
+  * [`AllocatedMethodId`](/specification/datasets/costandusage/columns/allocatedmethodid.md)
+  * [`AllocatedResourceId`](/specification/datasets/costandusage/columns/allocatedresourceid.md)
+  * [`AllocatedResourceName`](/specification/datasets/costandusage/columns/allocatedresourcename.md)
+  * [`AllocatedTags`](/specification/datasets/costandusage/columns/allocatedtags.md)
+  * [`ContractApplied`](/specification/datasets/costandusage/columns/contractapplied.md)
+  * [`HostProviderName`](/specification/datasets/costandusage/columns/hostprovidername.md)
+  * [`ServiceProviderName`](/specification/datasets/costandusage/columns/serviceprovidername.md)
+* [`ContractCommitment`](/specification/datasets/contractcommitment/dataset.md)
+  * [`BillingCurrency`](/specification/datasets/contractcommitment/columns/billingcurrency.md)
+  * [`ContractCommitmentCategory`](/specification/datasets/contractcommitment/columns/contractcommitmentcategory.md)
+  * [`ContractCommitmentCost`](/specification/datasets/contractcommitment/columns/contractcommitmentcost.md)
+  * [`ContractCommitmentId`](/specification/datasets/contractcommitment/columns/contractcommitmentid.md)
+  * [`ContractCommitmentPeriodEnd`](/specification/datasets/contractcommitment/columns/contractcommitmentperiodend.md)
+  * [`ContractCommitmentPeriodStart`](/specification/datasets/contractcommitment/columns/contractcommitmentperiodstart.md)
+  * [`ContractCommitmentQuantity`](/specification/datasets/contractcommitment/columns/contractcommitmentquantity.md)
+  * [`ContractCommitmentType`](/specification/datasets/contractcommitment/columns/contractcommitmenttype.md)
+  * [`ContractCommitmentUnit`](/specification/datasets/contractcommitment/columns/contractcommitmentunit.md)
+  * [`ContractId`](/specification/datasets/contractcommitment/columns/contractid.md)
+  * [`ContractPeriodEnd`](/specification/datasets/contractcommitment/columns/contractperiodend.md)
+  * [`ContractPeriodStart`](/specification/datasets/contractcommitment/columns/contractperiodstart.md)
 
 #### New attributes
 
-* [`InvoiceHandling`](/specification/attributes/invoice_handling.md)
-* [`JsonObjectFormat`](/specification/attributes/json_object_format.md)
-* [`DataGeneratorCalculatedSplitCostAllocationHandling`](/specification/attributes/data_generator_calculated_split_cost_allocation_handling.md)
+* `InvoiceHandling`
+* [`JsonObjectFormat`](/specification/attributes/jsonobjectformat.md)
+* [`DataGeneratorCalculatedSplitCostAllocationHandling`](/specification/attributes/datageneratorcalculatedsplitcostallocationhandling.md)
 
 #### New appendix entries
 
-* [Dataset Instance metadata example](/specification/appendix/metadata_examples/dataset_instance_metadata_example.md)
-* [Recency metadata example](/specification/appendix/metadata_examples/recency_metadata_example.md)
-* [Recency metadata updating over time](/specification/appendix/metadata_examples/recency_metadata_updating_over_time_dataset_example.md)
-* [Recency metadata updating not over time](/specification/appendix/metadata_examples/recency_metadata_updating_non_over_time_dataset_example.md)
-* [Schema Dataset Instance ID example](/specification/appendix/metadata_examples/schema_dataset_instance_id_example.md)
+* [Dataset Instance metadata example](/specification/appendix/metadata-examples/dataset-instance-metadata-example.md)
+* [Recency metadata example](/specification/appendix/metadata-examples/recency-metadata-example.md)
+* Recency metadata updating over time
+* Recency metadata updating not over time
+* [Schema Dataset Instance ID example](/specification/appendix/metadata-examples/schema-dataset-instance-id-example.md)
 
 #### New metadata column definition properties
 
-* [`DatasetInstance`](/specification/metadata/dataset_instance/dataset_instance_overview.md)
-  * [`DatasetInstanceId`](/specification/metadata/dataset_instance/dataset_instance_id.md)
-  * [`DatasetInstanceName`](/specification/metadata/dataset_instance/dataset_instance_name.md)
-  * [`FocusDatasetId`](/specification/metadata/dataset_instance/focus_dataset_id.md)
-* [`Recency`](/specification/metadata/recency/recency_overview.md)
-  * [`DatasetInstanceComplete`](/specification/metadata/recency/dataset_instance_complete.md)
-  * [`DatasetInstanceId`](/specification/metadata/recency/dataset_instance_id.md)
-  * [`DatasetInstanceLastUpdated`](/specification/metadata/recency/dataset_instance_last_updated.md)
-  * [`RecencyLastUpdated`](/specification/metadata/recency/recency_last_updated.md)
-  * [`TimeSectors`](/specification/metadata/recency/time_sectors/time_sectors_overview.md)
-    * [`TimeSectorComplete`](/specification/metadata/recency/time_sectors/time_sector_complete.md)
-    * [`TimeSectorEnd`](/specification/metadata/recency/time_sectors/time_sector_end.md)
-    * [`TimeSectorLastUpdated`](/specification/metadata/recency/time_sectors/time_sector_last_updated.md)
-    * [`TimeSectorStart`](/specification/metadata/recency/time_sectors/time_sector_start.md)
+* [`DatasetInstance`](/specification/metadata/datasetinstance/dataset-instance-overview.md)
+  * [`DatasetInstanceId`](/specification/metadata/datasetinstance/datasetinstanceid.md)
+  * [`DatasetInstanceName`](/specification/metadata/datasetinstance/datasetinstancename.md)
+  * [`FocusDatasetId`](/specification/metadata/datasetinstance/focusdatasetid.md)
+* [`Recency`](/specification/metadata/recency/recency-overview.md)
+  * [`DatasetInstanceComplete`](/specification/metadata/recency/datasetinstancecomplete.md)
+  * [`DatasetInstanceId`](/specification/metadata/recency/datasetinstanceid.md)
+  * [`DatasetInstanceLastUpdated`](/specification/metadata/recency/datasetinstancelastupdated.md)
+  * [`RecencyLastUpdated`](/specification/metadata/recency/recencylastupdated.md)
+  * [`TimeSectors`](/specification/metadata/recency/timesectors/time-sectors-overview.md)
+    * [`TimeSectorComplete`](/specification/metadata/recency/timesectors/timesectorcomplete.md)
+    * [`TimeSectorEnd`](/specification/metadata/recency/timesectors/timesectorend.md)
+    * [`TimeSectorLastUpdated`](/specification/metadata/recency/timesectors/timesectorlastupdated.md)
+    * [`TimeSectorStart`](/specification/metadata/recency/timesectors/timesectorstart.md)
 
 #### New glossary entries
 
@@ -332,47 +574,47 @@ v1.4 adds 2 datasets (`BillingPeriod`, `InvoiceDetail`), 47 new columns, 6 new a
 
 #### New requirements model
 
-The specification's normative requirements are now maintained in a structured, graph-based collection of rules.  Version 1.2 of the requirements model is available as of this writing; 1.3 will be released during the 1.4 development cycle.  This requirements model is designed to be leveraged by a conformance validator, maintained [here](https://github.com/finopsfoundation/focus_validator).  For more information on the requirements model, see [here](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/working_draft/specification/requirements_model/README.md).
+The specification's normative requirements are now maintained in a structured, graph-based collection of rules.  Version 1.2 of the requirements model is available as of this writing; 1.3 will be released during the 1.4 development cycle.  This requirements model is designed to be leveraged by a conformance validator, maintained [here](https://github.com/finopsfoundation/focus_validator).  For more information on the requirements model, see [here](https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/blob/working_draft/specification/requirements-model/README.md).
 
 ### Changed
 
 #### Changed datasets
 
-* [`CostAndUsage`](/specification/datasets/cost_and_usage/dataset.md)
+* [`CostAndUsage`](/specification/datasets/costandusage/dataset.md)
   * FOCUS had only one dataset prior to 1.3, and thus it did not have a name.  See below for a list of changed columns.
 * Datasets are now explicitly associated with attributes via normative requirements; this was previously implied.
 * Datasets now have their column set laid out in tabular format within their respective entries.
 
 #### Changed columns
 
-* [`CostAndUsage`](/specification/datasets/cost_and_usage/dataset.md)
-  * [`CommitmentDiscountQuantity`](/specification/datasets/cost_and_usage/columns/commitmentdiscountquantity.md)
+* [`CostAndUsage`](/specification/datasets/costandusage/dataset.md)
+  * [`CommitmentDiscountQuantity`](/specification/datasets/costandusage/columns/commitmentdiscountquantity.md)
     * CommitmentDiscountQuantity MUST be null when SkuPriceId is null.  This requirement was previously implied, but not directly stated.
-  * [`ConsumedQuantity`](/specification/datasets/cost_and_usage/columns/consumedquantity.md)
+  * [`ConsumedQuantity`](/specification/datasets/costandusage/columns/consumedquantity.md)
     * ConsumedQuantity MUST be null when SkuPriceId is null.  This requirement was previously implied, but not directly stated.
-  * [`ContractedCost`](/specification/datasets/cost_and_usage/columns/contractedcost.md)
+  * [`ContractedCost`](/specification/datasets/costandusage/columns/contractedcost.md)
     * ContractedCost MUST equal the product of ContractedUnitPrice and PricingQuantity when ContractedUnitPrice is not null and PricingQuantity is not null.  This requirement was previously implied, but not directly stated.
-  * [`ContractedUnitPrice`](/specification/datasets/cost_and_usage/columns/contractedunitprice.md)
+  * [`ContractedUnitPrice`](/specification/datasets/costandusage/columns/contractedunitprice.md)
     * ContractedUnitPrice MUST be null when SkuPriceId is null.  This requirement was previously implied, but not directly stated.
     * ContractedUnitPrice MUST NOT be null when SkuPriceId is not null.  This requirement was previously implied, but not directly stated.
-  * [`InvoiceId`](/specification/datasets/cost_and_usage/columns/invoiceid.md)
+  * [`InvoiceId`](/specification/datasets/costandusage/columns/invoiceid.md)
     * The sum of BilledCost for a given InvoiceId MUST match the sum of the payable amount provided in the corresponding invoice with the same id generated by the InvoiceIssuerName.  This requirement was previously implied, but not directly stated.
-  * [`InvoiceIssuerName`](/specification/datasets/cost_and_usage/columns/invoiceissuername.md)
+  * [`InvoiceIssuerName`](/specification/datasets/costandusage/columns/invoiceissuername.md)
     * The display name has changed from `Invoice Issuer` to `Invoice Issuer Name`. The column ID and definition remains the same.
-  * [`ListCost`](/specification/datasets/cost_and_usage/columns/listcost.md)
+  * [`ListCost`](/specification/datasets/costandusage/columns/listcost.md)
     * Discrepancies are no longer allowed for corrections.  Now, in all cases, ListCost MUST equal the product of ListUnitPrice and PricingQuantity when ListUnitPrice is not null and PricingQuantity is not null.
-  * [`ListUnitPrice`](/specification/datasets/cost_and_usage/columns/listunitprice.md)
+  * [`ListUnitPrice`](/specification/datasets/costandusage/columns/listunitprice.md)
     * ListUnitPrice MUST be null when SkuPriceId is null.  This requirement was previously implied, but not directly stated.
     * ListUnitPrice MUST NOT be null when SkuPriceId is not null.  This requirement was previously implied, but not directly stated.
-  * [`PricingCategory`](/specification/datasets/cost_and_usage/columns/pricingcategory.md)
+  * [`PricingCategory`](/specification/datasets/costandusage/columns/pricingcategory.md)
     *  PricingCategory MUST be null when SkuPriceId is null.  This requirement was previously implied, but not directly stated.
-  * [`PricingCurrencyContractedUnitPrice`](/specification/datasets/cost_and_usage/columns/pricingcurrencycontractedunitprice.md)
+  * [`PricingCurrencyContractedUnitPrice`](/specification/datasets/costandusage/columns/pricingcurrencycontractedunitprice.md)
     * PricingCurrencyContractedUnitPrice MUST be null when SkuPriceId is null.  This requirement was previously implied, but not directly stated.
     * PricingCurrencyContractedUnitPrice MUST NOT be null when SkuPriceId is not null.  This requirement was previously implied, but not directly stated.
-  * [`PricingCurrencyListUnitPrice`](/specification/datasets/cost_and_usage/columns/pricingcurrencylistunitprice.md)
+  * [`PricingCurrencyListUnitPrice`](/specification/datasets/costandusage/columns/pricingcurrencylistunitprice.md)
     * PricingCurrencyListUnitPrice MUST be null when SkuPriceId is null.  This requirement was previously implied, but not directly stated.
     * PricingCurrencyListUnitPrice MUST NOT be null when SkuPriceId is not null.  This requirement was previously implied, but not directly stated.
-  * [`PricingQuantity`](/specification/datasets/cost_and_usage/columns/pricingquantity.md)
+  * [`PricingQuantity`](/specification/datasets/costandusage/columns/pricingquantity.md)
     * PricingQuantity MUST be null when SkuPriceId is null.  This requirement was previously implied, but not directly stated.
     * PricingQuantity MUST be a valid decimal value when not null.  This requirement was previously implied, but not directly stated.
 
@@ -383,7 +625,7 @@ The specification's normative requirements are now maintained in a structured, g
 #### Changed appendix entries
 
 * Metadata examples now include use of `DatasetInstanceId`.
-* [Participating Entity Identification](/specification/appendix/participating_entity_identification.md) replaces Origination of Cost Data.  
+* [Participating Entity Identification](/specification/appendix/participating-entity-identification.md) replaces Origination of Cost Data.  
   * The layout and functionality is the same, but the entities have been renamed, and new entries have been included.
 
 #### Changed metadata
@@ -404,10 +646,10 @@ The specification's normative requirements are now maintained in a structured, g
 #### Deprecated columns
 This functionality will be removed in a future release of FOCUS.
 
-* [`CostAndUsage`](/specification/datasets/cost_and_usage/dataset.md)
-  * [`ProviderName`](/specification/datasets/cost_and_usage/columns/providername.md)
+* [`CostAndUsage`](/specification/datasets/costandusage/dataset.md)
+  * `ProviderName`
     * Due to definitional conflicts between the Provider and Publisher columns, this column is deprecated and will be removed in a future release. This column was replaced with the new ServiceProviderName column.  
-  * [`PublisherName`](/specification/datasets/cost_and_usage/columns/publishername.md)
+  * `PublisherName`
     * Due to definitional conflicts between the Provider and Publisher columns, this column is deprecated and will be removed in a future release.
 
 <br>
