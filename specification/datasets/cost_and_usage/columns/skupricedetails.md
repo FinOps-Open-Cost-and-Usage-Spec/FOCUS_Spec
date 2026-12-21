@@ -54,6 +54,8 @@ SkuPriceDetails MUST adhere to the following requirements:
   * TokenDirection MUST be "Output" when the *SKU Price* meters tokens generated in a response.
 * When included, TokenContextWindow MUST adhere to the following requirements:
   * TokenContextWindow MUST NOT be null.
+  * TokenContextWindow MUST NOT be an empty string.
+  * TokenContextWindow MUST NOT consist solely of whitespace characters.
 
 ## FOCUS-Defined Properties
 
