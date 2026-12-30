@@ -27,7 +27,7 @@ SELECT
   BillingCurrency,
   SUM(BilledCost) AS TotalBilledCost
 FROM CostAndUsage
-WHERE BillingPeriodStart >= ? and BillingPeriodEnd < ?
+WHERE BillingPeriodStart >= ? and BillingPeriodEnd <= ?
 GROUP BY
   BillingPeriodStart,
   BillingPeriodEnd,

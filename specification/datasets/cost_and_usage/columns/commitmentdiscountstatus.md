@@ -10,7 +10,7 @@ CommitmentDiscountStatus MUST adhere to the following requirements:
 * CommitmentDiscountStatus MUST adhere to the following nullability requirements:
   * CommitmentDiscountStatus MUST be null when CommitmentDiscountId is null.
   * CommitmentDiscountStatus MUST NOT be null when CommitmentDiscountId is not null and [ChargeCategory](#datamodel.costandusage.chargecategory) is "Usage".
-* CommitmentDiscountStatus MUST be one of the allowed values.
+* CommitmentDiscountStatus MUST be one of the allowed values when CommitmentDiscountStatus is not null.
 * CommitmentDiscountStatus MUST be "Used" when the *charge* utilizes a specific amount of a given CommitmentDiscountId.
 * CommitmentDiscountStatus MUST be "Unused" when the *charge* represents the unused portion of the given CommitmentDiscountId.
 
