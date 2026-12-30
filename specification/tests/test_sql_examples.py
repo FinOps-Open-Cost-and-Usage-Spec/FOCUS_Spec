@@ -20,8 +20,10 @@ within an owner: one service provider, one invoice issuer, or one invoice. A
 query that groups, joins, or filters by such an ID must do the same with the
 column that names the owner. Otherwise it can add up the rows of two owners
 that use the same ID. The test does not look at window functions, HAVING,
-COUNT(DISTINCT), IN, GROUP BY ALL, a filter on an ID inside JSON, or a renamed
-ID. It takes two steps that are each limited to one owner as the same owner.
+COUNT(DISTINCT), GROUP BY ALL, ROLLUP, CUBE, GROUPING SETS, a filter other than
+``=``, a filter on an ID inside JSON, or a renamed ID. It takes two steps that
+are each limited to one owner as the same owner. It does not see that a step
+drops an owner that an earlier step shows, also with ``*``.
 
 Values for ``?``: a time range covers all example data. Queries with other
 inputs have their values in ``INPUTS``.
@@ -226,12 +228,13 @@ def _load(con):
         try:
             with path.open(encoding="utf-8-sig", newline="") as file:
                 reader = csv.DictReader(file)
+                headers = reader.fieldnames or []
                 rows = [(reader.line_num, r) for r in reader if any(r.values())]
         except (UnicodeDecodeError, csv.Error) as exc:
             problems.append(f"{name}: {exc}")
             continue
         known, values = {}, []
-        for header in reader.fieldnames or []:
+        for header in headers:
             if header.lower() in columns:
                 known[header] = columns[header.lower()]
             elif header not in OLD_COLUMNS and not header.startswith("x_"):
@@ -294,6 +297,8 @@ def _run(con, key, sql):
     if key not in INPUTS and count and not ranged:
         pytest.fail(f"Add the {count} values of this query to INPUTS as {key}", pytrace=False)
     values = INPUTS.get(key) or [RANGE_START, RANGE_END][:count]
+    if len(values) != count:
+        pytest.fail(f"The query takes {count} values, and INPUTS has {len(values)}. Change its entry {key}", pytrace=False)
     result = con.execute(query, values)
     return result.fetchall(), [c[0] for c in result.description], copied
 
@@ -428,7 +433,9 @@ class _Sources:
 
     def one_value(self, columns=()):
         """True if the tables of these columns, or else all tables, have one fixed owner."""
-        return self.same([*({self.of(c) for c in columns} or self.names), "one value"])
+        # The table of a column without a table name is a guess, so all tables count then.
+        tables = {self.of(c) for c in columns} if all(c.table for c in columns) else set()
+        return self.same([*(tables or self.names), "one value"])
 
 
 def _one_owner(query, owner, ctes):
