@@ -26,7 +26,7 @@
           },
           {
             "CheckFunction": "CheckModelRule",
-            "ModelRuleId": "CommitmentDiscountCategory-C-005-M"
+            "ModelRuleId": "CommitmentDiscountCategory-C-005-C"
           }
         ]
       },
@@ -35,7 +35,7 @@
         "CostAndUsage-D-016-C",
         "CommitmentDiscountCategory-C-001-M",
         "CommitmentDiscountCategory-C-002-C",
-        "CommitmentDiscountCategory-C-005-M"
+        "CommitmentDiscountCategory-C-005-C"
       ]
     }
   },
@@ -145,7 +145,7 @@
       ]
     }
   },
-  "CommitmentDiscountCategory-C-005-M": {
+  "CommitmentDiscountCategory-C-005-C": {
     "Function": "Validation",
     "Reference": "CommitmentDiscountCategory",
     "EntityType": "Column",
@@ -155,7 +155,7 @@
     "ApplicabilityCriteria": [],
     "Type": "Static",
     "ValidationCriteria": {
-      "MustSatisfy": "CommitmentDiscountCategory MUST be one of the allowed values.",
+      "MustSatisfy": "CommitmentDiscountCategory MUST be one of the allowed values when CommitmentDiscountCategory is not null.",
       "Keyword": "MUST",
       "Requirement": {
         "CheckFunction": "OR",
@@ -172,7 +172,11 @@
           }
         ]
       },
-      "Condition": {},
+      "Condition": {
+        "CheckFunction": "CheckNotValue",
+        "ColumnName": "CommitmentDiscountCategory",
+        "Value": null
+      },
       "Dependencies": []
     }
   }
