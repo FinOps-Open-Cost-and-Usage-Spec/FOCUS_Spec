@@ -33,7 +33,7 @@ SELECT
   SUM(BilledCost) AS TotalBilledCost,
   SUM(EffectiveCost) AS TotalEffectiveCost
 FROM CostAndUsage
-WHERE ChargePeriodStart >= ? AND ChargePeriodEnd < ?
+WHERE ChargePeriodStart >= ? AND ChargePeriodEnd <= ?
   AND CommitmentDiscountStatus = 'Unused'
 GROUP BY
   ServiceProviderName,
@@ -54,7 +54,7 @@ SELECT
   SUM(BilledCost) AS TotalBilledCost,
   SUM(EffectiveCost) AS TotalEffectiveCost
 FROM CostAndUsage
-WHERE ChargePeriodStart >= ? AND ChargePeriodEnd < ?
+WHERE ChargePeriodStart >= ? AND ChargePeriodEnd <= ?
   AND CapacityReservationStatus = 'Unused'
 GROUP BY
   ServiceProviderName,

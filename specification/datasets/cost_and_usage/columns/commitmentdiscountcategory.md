@@ -10,7 +10,7 @@ CommitmentDiscountCategory MUST adhere to the following requirements:
 * CommitmentDiscountCategory MUST adhere to the following nullability requirements:
   * CommitmentDiscountCategory MUST be null when CommitmentDiscountId is null.
   * CommitmentDiscountCategory MUST NOT be null when CommitmentDiscountId is not null.
-* CommitmentDiscountCategory MUST be one of the allowed values.
+* CommitmentDiscountCategory MUST be one of the allowed values when CommitmentDiscountCategory is not null.
 
 ## Allowed Values
 
