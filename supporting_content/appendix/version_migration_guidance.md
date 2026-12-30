@@ -47,12 +47,12 @@ The following additive changes do not require migration but may affect data pipe
   * [`CommitmentProgramEligibilityDetails`](/specification/datasets/cost_and_usage/columns/commitmentprogrameligibilitydetails.md)
   * [`InvoiceDetailId`](/specification/datasets/cost_and_usage/columns/invoicedetailid.md)
 * **New Attributes:**
-  * [`CorrectionHandling`](/specification/attributes/correction_handling.md)
-  * [`CustomColumnHandling`](/specification/attributes/custom_column_handling.md)
-  * [`DatasetCompleteness`](/specification/attributes/dataset_completeness.md)
-  * [`DatasetConfiguration`](/specification/attributes/dataset_configuration.md)
-  * [`DeliveryHandling`](/specification/attributes/delivery_handling.md)
-  * [`FocusColumnHandling`](/specification/attributes/focus_column_handling.md)
+  * [`CorrectionHandling`](/specification/attributes/correctionhandling.md)
+  * [`CustomColumnHandling`](/specification/attributes/customcolumnhandling.md)
+  * [`DatasetCompleteness`](/specification/attributes/datasetcompleteness.md)
+  * [`DatasetConfiguration`](/specification/attributes/datasetconfiguration.md)
+  * [`DeliveryHandling`](/specification/attributes/deliveryhandling.md)
+  * [`FocusColumnHandling`](/specification/attributes/focuscolumnhandling.md)
 * **New Appendix Entries:**
   * [Discount Handling](/specification/appendix/discount_handling.md)
   * [Rounding Variance Tolerance](/specification/appendix/rounding_variance_tolerance.md)

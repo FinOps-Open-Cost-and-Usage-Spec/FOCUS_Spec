@@ -77,8 +77,8 @@ After creating the PR, add this comment on `research.md` to remind reviewers:
 
 | Type | Create | Update |
 |------|--------|--------|
-| **Column** | `columns/<name>.md`, `model_rules/columns/<name>.json`, `supporting_content/columns/<name>.md` | `columns.mdpp` |
-| **Attribute** | `attributes/<name>.md`, `model_rules/attributes/<name>.json`, `supporting_content/attributes/<name>.md` | `attributes.mdpp`, `dataset.md`, `costandusage.json` |
+| **Column** | `columns/<name>.md`, `model-rules/columns/<name>.json`, `supporting_content/columns/<name>.md` | `columns.mdpp` |
+| **Attribute** | `attributes/<name>.md`, `model-rules/attributes/<name>.json`, `supporting_content/attributes/<name>.md` | `attributes.mdpp`, `dataset.md`, `costandusage.json` |
 
 ## Pattern Files
 
