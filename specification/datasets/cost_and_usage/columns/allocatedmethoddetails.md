@@ -32,7 +32,7 @@ The AllocatedMethodDetailsObject MUST adhere to the following requirements:
 * AllocatedMethodDetailsObject.Elements[\*].AllocatedRatio MUST represent the allocated charge's percentage of the origin charge.
 * The sum of AllocatedMethodDetailsObject.Elements[\*].AllocatedRatio across all allocated charges related to a single origin charge MUST be equal to 1 (100%).
 * AllocatedMethodDetailsObject.Elements[\*].UsageUnit SHOULD conform to [UnitFormat](#attributes.unitformat) requirements.
-* AllocatedMethodDetailsObject.Elements[\*].UsageUnit MUST represent the unit or component of data generator's documented [AllocationMethod](#datamodel.costandusage.allocatedmethodid) which was used to determine the AllocatedMethodDetailsObject.Elements[\*].AllocatedRatio value.
+* AllocatedMethodDetailsObject.Elements[\*].UsageUnit MUST represent the unit or component of the data generator's documented [*allocated method*](#glossary:allocated-method) which was used to determine the AllocatedMethodDetailsObject.Elements[\*].AllocatedRatio value.
 * AllocatedMethodDetailsObject.Elements[\*].UsageQuantity SHOULD capture the quantity or volume of the AllocatedMethodDetailsObject.Elements[\*].UsageUnit measured by the data generator that was used to determine the AllocatedMethodDetailsObject.Elements[\*].AllocatedRatio value.
 
 ### Object Schema Structure
@@ -51,8 +51,8 @@ The `Elements` array contains one or more objects, each of which contains the fo
 
 | Key | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
-| `AllocatedRatio` | Numeric | True | Communicates the percentage of the [*Origin Charge*](#glossary:origin-charge) that this [*Allocated Charge*](#glossary:allocated-charge) derived from the corresponding [Allocated Method Id](#datamodel.costandusage.allocatedmethodid) and Usage Unit property. |
-| `UsageUnit` | String | Conditional | Communicates the aspect of the documented Allocation Method Id being used to calculate the Allocated Ratio property and what is being measured by Usage Quantity property. <br><br>**Condition:** must be present if Usage Quantity is provided. |
+| `AllocatedRatio` | Numeric | True | Communicates the percentage of the [*origin charge*](#glossary:origin-charge) that this [*allocated charge*](#glossary:allocated-charge) derived from the corresponding [Allocated Method ID](#datamodel.costandusage.allocatedmethodid) and Usage Unit property. |
+| `UsageUnit` | String | Conditional | Communicates the aspect of the documented Allocated Method ID being used to calculate the Allocated Ratio property and what is being measured by Usage Quantity property. <br><br>**Condition:** must be present if Usage Quantity is provided. |
 | `UsageQuantity` | Numeric | False | Communicates the volume that was consumed or used, denominated in the Usage Unit property value. |
 
 ### Object Implementation Guidance
