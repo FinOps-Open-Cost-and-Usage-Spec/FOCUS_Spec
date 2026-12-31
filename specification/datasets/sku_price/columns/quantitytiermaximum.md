@@ -39,7 +39,7 @@ The inclusive upper boundary of a quantity-based pricing tier, measured in the d
 | Constraint                 | Value                                                |
 | :------------------------- | :--------------------------------------------------- |
 | Dataset                    | [SKU Price](#datamodel.skuprice)                     |
-| Operating Model Conditions | [Includes Quantity Tier Pricing](#operatingmodelconditions.includesquantitytierpricing) |
+| Operating model conditions | [Includes Quantity Tier Pricing](#operatingmodelconditions.includesquantitytierpricing) |
 | Column type                | Metric                                               |
 | Feature level              | Conditional                                          |
 | Allows nulls               | True                                                 |
