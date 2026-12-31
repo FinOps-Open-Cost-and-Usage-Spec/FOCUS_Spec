@@ -19,8 +19,10 @@ The "Editorial Style Guidelines" section ensures consistency and clarity across 
   * [Tables](#tables)
 * [Column Editorial Rules](#column-editorial-rules)
   * [Column Examples](#column-examples)
+* [Supported Features Editorial Rules](#supported-features-editorial-rules)
+  * [Example Queries](#example-queries)
+  * [Column Lists](#column-lists)
 
-<!-- * [Supported Features Editorial Rules](#supported-features-editorial-rules) -->
 <!-- * [Retired Rule IDs (Optional)](#retired-rule-ids-optional) -->
 
 ## How to Read These Rules
@@ -84,6 +86,25 @@ These guidelines can be modified through a Pull Request (PR), which the members 
 <!-- ED-STR-06 -->
 <!-- ED-STR-06: no working_draft source -->
 
+<!-- added: not in proposal; rule ID not yet assigned -->
+* **Entity Names in Headings:** Document titles and section headings are non-normative content. The Display Name rules in [Entity and Glossary References](#entity-and-glossary-references) apply to them, even when the table, query, or code under the heading uses Entity IDs (e.g., `### Effective Cost by Allocated Resource ID`, not `### Effective Cost by AllocatedResourceId`).
+* **Metadata Names:** A metadata field's Metadata Name serves as its Display Name in headings (e.g., FOCUS Version, not FocusVersion).
+* **Entities Without a Display Name:** When an entity has no Display Name (e.g., a JSON object property such as ProgramType), the heading uses the name as the schema defines it.
+* **Heading Scope:** The three rules above apply to all document titles and section headings in specification content, including headings on supported features pages and in appendix example sections.
+* **Example** (Markdown, illustrative):
+
+  ```md
+  Correct:
+    ### Get Total Effective Cost by Allocated Resource ID
+    ### Cost Columns: Billed Cost vs. Effective Cost vs. List Cost
+    ### Naming Conventions for ProgramType Values
+
+  Incorrect:
+    ### Get Total Effective Cost by AllocatedResourceId
+    ### Cost Columns: BilledCost vs. EffectiveCost vs. ListCost
+    ### Naming Conventions for Program Type Values
+  ```
+
 ### Entity and Glossary References
 
 <!-- ED-REF-03 (absorbs ED-REF-01, ED-REF-02) -->
@@ -98,9 +119,11 @@ These guidelines can be modified through a Pull Request (PR), which the members 
 * **Entity IDs as Plain Text:** Entity IDs in prose, list items and table cells MUST NOT be bold or italic.
 
 <!-- ED-REF-06 (absorbs ED-REF-07) -->
+<!-- Exception for Column Lists: added, not in proposal -->
 <!-- exception to the scope of #2847: exemptions added from the review on PR #2848 (A-08, list proposed by jpradocueva, narrowed to the agreed items); further exemptions are left for A-08 -->
 * **Entity Display Name References:** References to FOCUS entities in non-normative content (i.e., outside Requirements sections) MUST use Display Names when available. Entities without a name section, such as object properties and FOCUS-defined keys, have no Display Name.
   * **Exception:** This rule does not apply to ID sections (`Column ID`, `Attribute ID`, `Dataset ID`, `Data Model ID`, `Metadata ID`, `Operating Model Condition ID` and `Object ID`), code and formulas (code blocks and code spans), Content Constraints tables, tables with sample data (e.g., in the appendix), or link targets (anchors).
+  * **Exception for Column Lists:** On a supported features page, each column entry under the Directly Dependent Columns and Supporting Columns headings MUST be a Column ID (e.g., BilledCost, not Billed Cost).
 
 <!-- ED-REF-08 -->
 * **Display Names Formatting:** Display Names SHOULD follow normal text conventions, including spaces between words (e.g., Commitment Discount ID).
@@ -137,6 +160,9 @@ These guidelines can be modified through a Pull Request (PR), which the members 
 
 <!-- ED-LNK-03 -->
 * In the **Glossary** file, entity references MUST be linked only on their first occurrence within each glossary entry, rather than once per source markdown file.
+
+<!-- added: not in proposal; rule ID not yet assigned -->
+* In the **Directly Dependent Columns** and **Supporting Columns** lists on a supported features page, column entries MUST NOT be linked, even when an entry is the first occurrence in the source markdown file.
 
 ### Wording
 
@@ -351,6 +377,9 @@ To ensure consistent language when describing relationships and evaluations betw
 <!-- ED-COD-05: no working_draft source -->
 * **Valid SQL:** Every block fenced as `sql` in `datasets/` and `supported_features/` MUST be valid SQL, and its column references MUST be FOCUS Column IDs, custom columns (`x_` prefix) or names defined in the query (e.g., column aliases, CTE names, table aliases).
 
+<!-- added: not in proposal; rule ID not yet assigned -->
+* **Column Values in SQL:** Column values inside SQL code MUST use single quotation marks, as SQL string literals require (e.g., `WHERE ChargeCategory = 'Usage'`). The double quotation marks that the Column Values rule in [Entity and Glossary References](#entity-and-glossary-references) sets apply to values used in a sentence, not to code.
+
 ### Tables
 
 <!-- ED-TBL-01 -->
@@ -442,6 +471,24 @@ The volume of a given *SKU* associated with a *resource* or *service* used or pu
 1.0-preview
 ```
 
-<!-- ## Supported Features Editorial Rules -->
+## Supported Features Editorial Rules
+
+### Example Queries
+
+<!-- added: not in proposal; rule ID not yet assigned -->
+* **Single Query Heading:** On a supported features page with one example query, the query MUST appear under the level-2 heading `## Example SQL Query`.
+* **Multiple Query Headings:** On a supported features page with more than one example query, the queries MUST appear under the level-2 heading `## Example SQL Queries`, with one level-3 subheading per query.
+* **Query Subheadings:** Each query subheading SHOULD name the scenario the query covers (e.g., `### Effective Cost by Service and Region`).
+
+<!-- added: not in proposal; rule ID not yet assigned -->
+* **Query Descriptions:** Prose that introduces or explains an example query is non-normative content. The rules in [Entity and Glossary References](#entity-and-glossary-references) and [Linking](#linking) apply to it, even when the query uses Entity IDs (e.g., Charge Category of "Usage", not ChargeCategory of `Usage`).
+
+### Column Lists
+
+<!-- added: not in proposal; rule ID not yet assigned -->
+* **Column Coverage:** On a supported features page, every column listed under Directly Dependent Columns or Supporting Columns MUST appear in at least one example query on the same page.
+* **Column Coverage in the Appendix:** Column Coverage also applies to an appendix example section that lists columns (e.g., under a Directly Dependent Columns or Supporting Columns heading) and shows example queries.
+
+> **Note:** When no query uses a listed column, add the column to a query where it is central to the feature, or remove it from the list.
 
 <!-- ## Retired Rule IDs (Optional) -->
