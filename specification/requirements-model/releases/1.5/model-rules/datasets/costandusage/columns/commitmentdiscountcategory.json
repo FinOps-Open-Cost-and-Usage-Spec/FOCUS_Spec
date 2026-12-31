@@ -191,7 +191,7 @@
     "DatasetId": "CostAndUsage",
     "DatasetName": "Cost and Usage",
     "ValidationCriteria": {
-      "MustSatisfy": "CommitmentDiscountCategory MUST be one of the allowed values.",
+      "MustSatisfy": "CommitmentDiscountCategory MUST be one of the allowed values when CommitmentDiscountCategory is not null.",
       "Keyword": "MUST",
       "Requirement": {
         "CheckFunction": "OR",

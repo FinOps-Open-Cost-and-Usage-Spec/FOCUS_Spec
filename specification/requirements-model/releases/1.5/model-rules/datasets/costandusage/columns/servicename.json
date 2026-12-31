@@ -311,12 +311,13 @@
     "DatasetId": "CostAndUsage",
     "DatasetName": "Cost and Usage",
     "ValidationCriteria": {
-      "MustSatisfy": "ServiceName SHOULD be associated with the ServiceSubcategory \"Other\" when no suitable ServiceSubcategory is available.",
+      "MustSatisfy": "ServiceName SHOULD be associated with the ServiceSubcategory \"Other ([ServiceCategory])\" corresponding to its ServiceCategory (e.g., \"Other (Compute)\") when no suitable ServiceSubcategory is available.",
       "Keyword": "SHOULD",
       "Requirement": {},
       "Condition": {},
       "Dependencies": [
-        "CAU-ServiceSubcategory-C-002-M"
+        "CAU-ServiceSubcategory-C-002-M",
+        "CAU-ServiceCategory-C-002-M"
       ]
     }
   }

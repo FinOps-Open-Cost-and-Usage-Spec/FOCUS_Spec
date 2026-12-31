@@ -40,7 +40,7 @@ FROM CostAndUsage
 WHERE
   SkuPriceId = ?
   AND ChargePeriodStart >= ?
-  AND ChargePeriodEnd < ?
+  AND ChargePeriodEnd <= ?
 ```
 
 ## Version Introduced
